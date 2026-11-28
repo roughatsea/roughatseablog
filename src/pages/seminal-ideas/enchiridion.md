@@ -6,7 +6,7 @@ author: Epictetus
 thinker: epictetus
 discipline: Ancient Greek philosophy and ethics
 year: '2nd century CE; compilation date uncertain'
-updated: '2026-11-23'
+updated: '2026-11-28'
 ---
 
 *Edition and scope: Enchiridion, also spelled Encheiridion, means a handbook. This Greek compilation of Epictetus’s teaching is traditionally credited to his student Arrian. Its exact date is uncertain; “second century CE” is a historical placement, not a verified year of first publication. We read all 53 sections in W. A. Oldfather’s English translation, The Discourses as Reported by Arrian, the Manual, and Fragments, volume II, first printed in 1928. Wikisource reproduces a later reprint; its edition record identifies the 1959 printing. References below are the Manual’s numbered sections, not pages of the Discourses. Oldfather’s vocabulary, including “moral purpose” and “externals,” needs interpretation. We use the digital transcription and its notes, without claiming a separate examination of the print facsimile. The ancient text and this English translation are public domain in the United States. Other translations may divide paragraphs or render technical words differently.*
@@ -210,6 +210,8 @@ Use [Oldfather’s numbered Manual](https://en.wikisource.org/wiki/Epictetus,_th
 
 At the next disrupted undertaking, name the result you still have reason to pursue and the conduct you would refuse to use to obtain it. Whether you can keep that distinction when the result matters is the handbook’s practical test.
 
+Compare [the Zhuangzi on death and the limits of preservation](/seminal-ideas/zhuangzi/#death-and-the-limits-of-preservation). Chapter 3 places care for life beside a provocative account of mourning. Read its approach to loss alongside the handbook’s demands without merging the traditions or treating grief as a moral failure. This is an editorial comparison, not a documented influence claim.
+
 ## Sources
 
 **Primary text and edition:** Epictetus, *The Encheiridion, or Manual*, in *The Discourses as Reported by Arrian, the Manual, and Fragments*, translated from Greek by W. A. Oldfather, volume II, Loeb Classical Library, first printed 1928. [Complete digital transcription and translator’s notes](https://en.wikisource.org/wiki/Epictetus,_the_Discourses_as_reported_by_Arrian,_the_Manual,_and_Fragments/Manual); [edition record and reprint statements](https://en.wikisource.org/wiki/Epictetus,_the_Discourses_as_reported_by_Arrian,_the_Manual,_and_Fragments). The reproduced volume identifies the 1959 reprint. All 53 sections were read. The short quotation is from §16. Ancient composition and English translation dates are distinct; exact ancient compilation date is not supplied as a fact. Oldfather’s prefatory judgments and notes are distinguished from Epictetus’s teaching.
@@ -219,3 +221,4 @@ At the next disrupted undertaking, name the result you still have reason to purs
 **Further philosophical orientation:** Keith Seddon, [“Epictetus,” Internet Encyclopedia of Philosophy](https://iep.utm.edu/epictetu/), especially §§2–4 on the writings, Stoic ethics, and living according to nature. This contextual account explains the framework; its proposals about ancient dating are not converted into a secure publication year.
 
 **Editorial standing:** Definitions, reconstructed arguments, contemporary examples, objections, exercises, answers, and cross-catalogue comparisons are editorial unless attributed. Reception establishes historical interest rather than philosophical truth. No scientific validation, therapeutic efficacy, or undocumented line of influence is claimed. The *Discourses* and works by other Stoics mentioned here are contextual references, not additional completed catalogue lessons.
+

@@ -124,6 +124,9 @@ export const thinkers = [{
 }, {
   slug: 'ida-b-wells', name: 'Ida B. Wells', years: '1862–1931',
   introduction: 'An American journalist and organizer whose anti-lynching investigations challenge racialized accusations and institutional impunity. This guide examines evidence, unequal protection, press power, and strategies of collective resistance.'
+}, {
+  slug: 'zhuangzi', name: 'Zhuangzi tradition', years: 'Zhuang Zhou: late 4th century BCE; collection has multiple authors',
+  introduction: 'A Chinese philosophical and literary tradition associated with Zhuang Zhou and other writers. This guide reads chapter 3 on limited life, cultivated responsiveness, confinement, and loss while preserving uncertainty about authorship and translation.'
 }];
 
 export const works = [{
@@ -637,6 +640,19 @@ export const works = [{
     { name: 'The press as evidence and participant', anchor: 'the-press-as-evidence-and-participant', question: 'What can a hostile source establish without being trusted in everything?' },
     { name: 'Impunity and organized resistance', anchor: 'impunity-and-organized-resistance', question: 'What changes condemnation into effective protection and accountability?' }
   ]
+}, {
+  slug: 'zhuangzi', thinker: 'zhuangzi', title: 'Zhuangzi', year: 'Ancient China; composition and compilation dates uncertain',
+  question: 'How can a limited life move well through conditions it cannot command?',
+  description: 'Read chapter 3 on Cook Ding, trained attention, freedom, loss, and the limits of adapting, with explicit distinctions between the ancient text and its translators.',
+  disciplines: ['Chinese philosophy', 'Ethics', 'Philosophical literature'],
+  concepts: [
+    { name: 'A limited life and unlimited knowing', anchor: 'a-limited-life-and-unlimited-knowing', question: 'When does the pursuit of completeness consume the life it should serve?' },
+    { name: 'Cook Ding and the openings in things', anchor: 'cook-ding-and-the-openings-in-things', question: 'What does responsive action discover that force alone misses?' },
+    { name: 'Mastery includes slowing down', anchor: 'mastery-includes-slowing-down', question: 'When does expertise require interrupting its own ease?' },
+    { name: 'Provision, confinement, and the one-footed man', anchor: 'provision-confinement-and-the-one-footed-man', question: 'What can bodily provision leave unresolved about living well?' },
+    { name: 'Death and the limits of preservation', anchor: 'death-and-the-limits-of-preservation', question: 'How can care for life acknowledge that life ends?' }
+  ]
 }];
+
 
 
