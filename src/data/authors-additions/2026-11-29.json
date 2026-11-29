@@ -1,0 +1,61 @@
+{
+  "date": "2026-11-29",
+  "authorId": "dunsany-lord",
+  "authorName": "Lord Dunsany",
+  "selection": "Irish fantasy follows nineteenth-century English literary fiction; absent by name and ID on fresh main.",
+  "sources": [
+    {
+      "url": "https://sf-encyclopedia.com/entry/dunsany_lord",
+      "verified": "Lifespan 24 July 1878–25 October 1957. First English book editions for all eight markers: 1905, 1906, 1908, 1910, 1912, 1916, 1924, 1926. Distinguishes the 1910 Sacnoth chapbook, 1954 Welleran collection, 1916 alternate title, and Futuroscope composition in 1955 versus posthumous publication in 2003."
+    },
+    {
+      "url": "https://poets.org/poet/lord-dunsany",
+      "verified": "Academy of American Poets biography independently confirms birth/death dates, Irish Literary Revival context, The Gods of Pegāna (1905) and The King of Elfland’s Daughter (1924)."
+    },
+    {
+      "url": "https://www.sfadb.com/Lord_Dunsany_Chronology",
+      "verified": "Locus Science Fiction Foundation chronology corroborates book years 1905, 1906, 1908, 1910, 1912, 1924, 1926 and identifies The Hoard of the Gibbelins in The Sketch, January 25, 1911. Its label of The Book of Wonder as a novel is not adopted; SFE identifies a collection."
+    }
+  ],
+  "verifiedScope": {
+    "lifespan": "1878–1957",
+    "publishingSpan": "1905–1926",
+    "proxy": "Selected fantasy-book first-publication window, from The Gods of Pegāna to The Charwoman’s Shadow, used as a publishing proxy rather than a full-career span or a claim of uninterrupted writing. The eight markers use original English-language book years: six story collections and two novels. Collection dates do not date each story’s first magazine appearance; for example, The Hoard of the Gibbelins appeared in The Sketch in 1911 before The Book of Wonder in 1912. Tales of Wonder and its American title The Last Book of Wonder both date to 1916. The Sword of Welleran marker dates the 1908 collection, not the separate 1910 chapbook of The Fortress Unvanquishable, Save for Sacnoth or the differently constituted 1954 collection. Composition, serialization, translations, later editions and omnibuses are not dated here. Plays, poetry, nonfiction, other fiction and posthumous releases are outside this selection. Later Jorkens books do not extend this scoped bar; The Pleasures of a Futuroscope was written in 1955 but first published posthumously in 2003.",
+    "workDates": [
+      [
+        1905,
+        "The Gods of Pegāna"
+      ],
+      [
+        1906,
+        "Time and the Gods"
+      ],
+      [
+        1908,
+        "The Sword of Welleran and Other Stories"
+      ],
+      [
+        1910,
+        "A Dreamer’s Tales"
+      ],
+      [
+        1912,
+        "The Book of Wonder"
+      ],
+      [
+        1916,
+        "Tales of Wonder (The Last Book of Wonder)"
+      ],
+      [
+        1924,
+        "The King of Elfland’s Daughter"
+      ],
+      [
+        1926,
+        "The Charwoman’s Shadow"
+      ]
+    ],
+    "chartRange": "Existing collection-derived 1525–2025 domain includes this author; no chart change.",
+    "influence": "No documented-influence claim."
+  }
+}
