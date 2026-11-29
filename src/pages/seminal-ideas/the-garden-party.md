@@ -6,7 +6,7 @@ author: Katherine Mansfield
 thinker: mansfield
 discipline: Literature and ethical interpretation
 year: 1922
-updated: '2026-11-18'
+updated: '2026-11-29'
 ---
 
 *Edition and scope: The complete title story, printed as “The Garden-Party,” in The Garden Party and Other Stories, New York: Alfred A. Knopf, eighth printing, December 1923, copyright 1922, pp. 59–82, transcribed by A Celebration of Women Writers at the University of Pennsylvania. English original; no translator. The printing’s publication statement dates the American volume to May 1922. The story first appeared in three newspaper installments in February 1922; the edition used here is a later collected printing, not those installments. References identify scenes and distinctive passage subjects within this short, unnumbered story; the printed page range belongs to this edition. The entire story is discussed, including its ending. Interpretations and contemporary examples are editorial unless attributed.*
@@ -114,6 +114,8 @@ A more skeptical reading asks why the dead man’s appearance becomes a marvelou
 Neither reading should suppress the other’s strongest evidence. Laura is not merely her mother’s duplicate. She is also not shown escaping the conditions that formed her. The difference between being unsettled and becoming dependable is the story’s continuing pressure.
 
 Compare [Mencius on the four beginnings of virtue](/seminal-ideas/mencius/#the-four-beginnings-of-virtue). His account explicitly distinguishes an initial humane response from its cultivation into stable conduct. Mansfield depicts competing attention and an uncertain outcome rather than arguing for a universal good nature. This is an editorial comparison, not a documented claim of influence.
+
+Compare [Chekhov’s The Student](/seminal-ideas/the-student/#an-epiphany-and-its-unfinished-warrant), where a young person’s encounter with others produces a sweeping feeling of revelation. Both stories invite us to distinguish a real emotional change from the conclusions and future conduct it can establish. This is an editorial comparison, not a claim of influence between these particular works.
 
 ### Does beauty expose suffering or conceal it?
 

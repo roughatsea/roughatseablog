@@ -127,6 +127,9 @@ export const thinkers = [{
 }, {
   slug: 'zhuangzi', name: 'Zhuangzi tradition', years: 'Zhuang Zhou: late 4th century BCE; collection has multiple authors',
   introduction: 'A Chinese philosophical and literary tradition associated with Zhuang Zhou and other writers. This guide reads chapter 3 on limited life, cultivated responsiveness, confinement, and loss while preserving uncertainty about authorship and translation.'
+}, {
+  slug: 'chekhov', name: 'Anton Chekhov', years: '1860–1904',
+  introduction: 'A Russian writer whose short fiction examines how ordinary encounters change perception without settling every question they raise. This guide reads The Student on storytelling, sympathetic recognition, historical continuity, and the reach of a moment of hope.'
 }];
 
 export const works = [{
@@ -652,7 +655,20 @@ export const works = [{
     { name: 'Provision, confinement, and the one-footed man', anchor: 'provision-confinement-and-the-one-footed-man', question: 'What can bodily provision leave unresolved about living well?' },
     { name: 'Death and the limits of preservation', anchor: 'death-and-the-limits-of-preservation', question: 'How can care for life acknowledge that life ends?' }
   ]
+}, {
+  slug: 'the-student', thinker: 'chekhov', title: 'The Student', year: 1894,
+  question: 'What does a moving encounter justify us in believing?',
+  description: 'Read Chekhov on embodied judgment, storytelling, sympathetic recognition, historical continuity, and an ending whose hope exceeds what it proves.',
+  disciplines: ['Russian literature', 'Ethical interpretation', 'Narrative'],
+  concepts: [
+    { name: 'A mood becomes a history', anchor: 'a-mood-becomes-a-history', question: 'When does a present feeling become a verdict on every age?' },
+    { name: 'Storytelling makes a distant life present', anchor: 'storytelling-makes-a-distant-life-present', question: 'How does a retelling bring an inherited event within reach?' },
+    { name: 'Sympathy and the limits of knowing another', anchor: 'sympathy-and-the-limits-of-knowing-another', question: 'What can tears disclose without explaining themselves?' },
+    { name: 'The chain between past and present', anchor: 'the-chain-between-past-and-present', question: 'Does recognition establish a complete account of history?' },
+    { name: 'An epiphany and its unfinished warrant', anchor: 'an-epiphany-and-its-unfinished-warrant', question: 'Can hope matter while its largest claim remains unproved?' }
+  ]
 }];
+
 
 
 
