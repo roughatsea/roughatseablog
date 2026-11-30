@@ -29,12 +29,10 @@ In this chapter, **economy of fuel** means obtaining a result with less fuel, or
 
 **Editorial calculation:** A workshop initially produces 100 standardized units, using one fuel unit for each. Its total is 100 fuel units. A redesign halves fuel per unit. Different production responses yield different totals:
 
-| Output after redesign | Fuel per output unit | Total fuel | Comparison with the original 100 |
-| --- | --- | --- | --- |
-| 100 | 0.5 | 50 | Falls by half |
-| 150 | 0.5 | 75 | Falls, with some savings offset |
-| 200 | 0.5 | 100 | Unchanged |
-| 250 | 0.5 | 125 | Rises despite the improvement |
+- **Output stays at 100 units:** At 0.5 fuel units each, total fuel is 50. Consumption falls by half.
+- **Output rises to 150 units:** At 0.5 fuel units each, total fuel is 75. Consumption falls, with some savings offset.
+- **Output doubles to 200 units:** At 0.5 fuel units each, total fuel is 100. Consumption is unchanged.
+- **Output rises to 250 units:** At 0.5 fuel units each, total fuel is 125. Consumption rises despite the improvement.
 
 These are constructed cases, not Jevons’s data. They isolate the logical issue. In modern terminology, **rebound** describes demand responses that offset expected efficiency savings; **backfire** is the case in which consumption exceeds the relevant no-improvement comparison. Jevons argues for the stronger outcome in his industrial setting. The table shows why that outcome is possible, while also showing that efficiency alone does not make it inevitable.
 
