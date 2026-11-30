@@ -34,7 +34,7 @@ In this chapter, **economy of fuel** means obtaining a result with less fuel, or
 - **Output doubles to 200 units:** At 0.5 fuel units each, total fuel is 100. Consumption is unchanged.
 - **Output rises to 250 units:** At 0.5 fuel units each, total fuel is 125. Consumption rises despite the improvement.
 
-These are constructed cases, not Jevons’s data. They isolate the logical issue. In modern terminology, **rebound** describes demand responses that offset expected efficiency savings; **backfire** is the case in which consumption exceeds the relevant no-improvement comparison. Jevons argues for the stronger outcome in his industrial setting. The table shows why that outcome is possible, while also showing that efficiency alone does not make it inevitable.
+These are constructed cases, not Jevons’s data. They isolate the logical issue. In modern terminology, **rebound** describes demand responses that offset expected efficiency savings; **backfire** is the case in which consumption exceeds the relevant no-improvement comparison. Jevons argues for the stronger outcome in his industrial setting. These cases show why that outcome is possible, while also showing that efficiency alone does not make it inevitable.
 
 ### Cheaper power and expanding uses
 
