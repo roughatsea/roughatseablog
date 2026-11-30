@@ -6,7 +6,7 @@ author: Adam Smith
 thinker: smith
 discipline: Economics and political thought
 year: 1776
-updated: '2026-11-15'
+updated: '2026-11-30'
 ---
 
 *Edition and scope: An Inquiry into the Nature and Causes of the Wealth of Nations first appeared in 1776. This guide closely reads Book I, chapters I–III, in the Econlib transcription of Edwin Cannan’s 1904 edition, based on Smith’s fifth edition (1789), rather than claiming to reproduce the first edition. It also reads the education discussion in Book V, chapter I, Part III, Article II, particularly the sequence beginning “Ought the public, therefore, to give no attention”. References below identify books, chapters, and named subdivisions, not screen positions. English original; no translator. Smith’s text and Cannan’s edition are public domain in the United States. This is a complete guided lesson on a defined central argument, not a survey of all five books. Examples, reconstructions, objections, and evaluations are editorial unless attributed.*
@@ -153,6 +153,8 @@ There is also a limit inside Smith’s historical geography. Chapter III combine
 
 [Wollstonecraft on national coeducation](/seminal-ideas/a-vindication-of-the-rights-of-woman/#national-coeducation) makes education a public concern while challenging the preparation of women for dependence. Set that argument beside Smith’s favorable account of customary female education. A similarity about learned capacities can coexist with a consequential disagreement about what women should be prepared to do.
 
+Compare [Jevons on cheaper power and expanding uses](/seminal-ideas/the-coal-question/#cheaper-power-and-expanding-uses). Where Smith asks how exchange and market reach sustain specialization, Jevons asks how cheaper production can enlarge activity enough to increase total resource use. A productive gain and a conservation gain require different comparisons. This is an editorial connection, not a claim of direct influence.
+
 ### Common distortions
 
 - **“Division of labour means everyone works harder.”** Smith explains changes in skill, transitions, and machinery, not merely effort.
@@ -203,3 +205,4 @@ At the next ordinary object you use, name several kinds of work required to make
 **Context:** University of Glasgow, [“The Wealth of Nations”](https://www.gla.ac.uk/explore/adamsmith300/lifeworkandlegacy/keyworks/wealthofnations/), opened for publication, intellectual significance, and the relation between specialization and public institutions. Samuel Fleischacker, [“Adam Smith’s Moral and Political Philosophy,” Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/smith-moral-political/), substantive revision May 29, 2025, especially §5, opened for the interpretive relationship among liberty, justice, and government duties. These contextual accounts guide orientation rather than replace the primary argument.
 
 **Editorial standing:** Definitions, reconstructed steps, modern scenarios, objections, self-checks, and catalogue comparisons are this guide’s teaching apparatus. Historical importance does not prove an economic claim. No present-day productivity estimate, psychological result, undocumented intellectual influence, or universal policy prescription is inferred from Smith’s examples.
+

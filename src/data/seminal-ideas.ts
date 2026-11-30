@@ -130,6 +130,9 @@ export const thinkers = [{
 }, {
   slug: 'chekhov', name: 'Anton Chekhov', years: '1860–1904',
   introduction: 'A Russian writer whose short fiction examines how ordinary encounters change perception without settling every question they raise. This guide reads The Student on storytelling, sympathetic recognition, historical continuity, and the reach of a moment of hope.'
+}, {
+  slug: 'jevons', name: 'William Stanley Jevons', years: '1835–1882',
+  introduction: 'An English economist and logician who examines how technical improvements change incentives and the scale of production. This guide reads The Coal Question on fuel economy, expanding uses, connected industries, and the limits of predicting resource conservation from efficiency alone.'
 }];
 
 export const works = [{
@@ -667,7 +670,20 @@ export const works = [{
     { name: 'The chain between past and present', anchor: 'the-chain-between-past-and-present', question: 'Does recognition establish a complete account of history?' },
     { name: 'An epiphany and its unfinished warrant', anchor: 'an-epiphany-and-its-unfinished-warrant', question: 'Can hope matter while its largest claim remains unproved?' }
   ]
+}, {
+  slug: 'the-coal-question', thinker: 'jevons', title: 'The Coal Question', year: 1865,
+  question: 'When can using less fuel for each task increase total fuel use?',
+  description: 'Read Jevons on fuel economy, cheaper power, expanding production, capital costs, and the difference between a possible rebound and an inevitable outcome.',
+  disciplines: ['Economics', 'Energy', 'History of technology'],
+  concepts: [
+    { name: 'Fuel economy and total consumption', anchor: 'fuel-economy-and-total-consumption', question: 'What changes when the amount of work is allowed to grow?' },
+    { name: 'Cheaper power and expanding uses', anchor: 'cheaper-power-and-expanding-uses', question: 'Which activities become worthwhile after a technical improvement?' },
+    { name: 'Efficiency across connected industries', anchor: 'efficiency-across-connected-industries', question: 'Where can a saving reappear as additional demand?' },
+    { name: 'Capital costs and technical limits', anchor: 'capital-costs-and-technical-limits', question: 'Does the machine using least fuel also cost least to operate and own?' },
+    { name: 'Relative advantage and the exhaustion question', anchor: 'relative-advantage-and-the-exhaustion-question', question: 'Does an invention available to everyone preserve one country’s advantage?' }
+  ]
 }];
+
 
 
 
