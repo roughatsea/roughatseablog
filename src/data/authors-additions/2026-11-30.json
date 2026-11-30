@@ -1,0 +1,65 @@
+{
+  "date": "2026-11-30",
+  "authorId": "leacock-stephen",
+  "authorName": "Stephen Leacock",
+  "selection": "Canadian humor follows Irish fantasy; absent by name and ID on fresh main.",
+  "sources": [
+    {
+      "url": "https://rpo.library.utoronto.ca/poets/leacock-stephen",
+      "verified": "University of Toronto Libraries biography: born December 30, 1869; died March 28, 1944. Book years 1910, 1911, 1912, 1914; Elements of Political Science 1906 and verse book Hellements of Hickonomics 1936 fall outside the selection."
+    },
+    {
+      "url": "https://archivalcollections.library.mcgill.ca/index.php/leacock-stephen-1869-1945",
+      "verified": "McGill Archives authority record confirms 1869–1944 and the four early humor books dated 1910, 1911, 1912, 1914. The URL ends in 1945 but the displayed authorized name, lifespan and record text say 1944; no death date is inferred from the slug."
+    },
+    {
+      "url": "https://sf-encyclopedia.com/entry/leacock_stephen",
+      "verified": "SFE bibliography: Literary Lapses 1910; Nonsense Novels 1911; The Hohenzollerns in America 1919; Winsome Winnie 1920; British and American Iron Man and Tin Woman editions 1929; Afternoons in Utopia 1932. These are collection book years rather than first publication dates for every constituent sketch. Also corroborates full birth/death dates."
+    },
+    {
+      "url": "https://onlinelibrary.wiley.com/doi/abs/10.1002/9781444337822.wbetcfv3l004",
+      "verified": "Gerald Lynch’s scholarly reference article identifies Sunshine Sketches and Arcadian Adventures as short-story cycles, confirms Literary Lapses self-publication in 1910, and lists later My Remarkable Uncle (1942) and posthumous Last Leaves (1945), supporting the selection’s limits."
+    }
+  ],
+  "verifiedScope": {
+    "lifespan": "1869–1944",
+    "publishingSpan": "1910–1932",
+    "proxy": "Selected book-publication window for humorous sketches and story cycles, from Literary Lapses to Afternoons in Utopia, used as a publishing proxy rather than a full-career span or a claim of uninterrupted writing. All eight markers use first English-language book years, not composition, the first magazine appearance of each collected piece, serialization, translations or later editions. Nonsense Novels is a collection of parodies, rather than a single novel; Sunshine Sketches of a Little Town and Arcadian Adventures with the Idle Rich are linked story cycles. The Iron Man and the Tin Woman appeared under differing British and American subtitles in 1929, without changing its marker year. Other humorous books are omitted, so the 1932 endpoint does not mark the end of Leacock’s writing. Economics, political science, history, biography, criticism, verse and posthumous collections are outside this selection; his earlier Elements of Political Science (1906) and later verse book Hellements of Hickonomics (1936) do not extend the bar.",
+    "workDates": [
+      [
+        1910,
+        "Literary Lapses"
+      ],
+      [
+        1911,
+        "Nonsense Novels"
+      ],
+      [
+        1912,
+        "Sunshine Sketches of a Little Town"
+      ],
+      [
+        1914,
+        "Arcadian Adventures with the Idle Rich"
+      ],
+      [
+        1919,
+        "The Hohenzollerns in America"
+      ],
+      [
+        1920,
+        "Winsome Winnie and Other New Nonsense Novels"
+      ],
+      [
+        1929,
+        "The Iron Man and the Tin Woman"
+      ],
+      [
+        1932,
+        "Afternoons in Utopia"
+      ]
+    ],
+    "chartRange": "Existing collection-derived 1525–2025 domain includes this author; no chart change.",
+    "influence": "No documented-influence claim."
+  }
+}
