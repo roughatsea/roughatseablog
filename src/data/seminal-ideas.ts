@@ -133,6 +133,9 @@ export const thinkers = [{
 }, {
   slug: 'jevons', name: 'William Stanley Jevons', years: '1835–1882',
   introduction: 'An English economist and logician who examines how technical improvements change incentives and the scale of production. This guide reads The Coal Question on fuel economy, expanding uses, connected industries, and the limits of predicting resource conservation from efficiency alone.'
+}, {
+  slug: 'eunice-foote', name: 'Eunice Newton Foote', years: '1819–1888',
+  introduction: 'An American experimenter, inventor, and advocate for women’s rights whose 1856 paper compared the heating of gases and proposed a connection with climate. This guide distinguishes her reported measurements, atmospheric inference, and the limits of the apparatus.'
 }];
 
 export const works = [{
@@ -682,7 +685,20 @@ export const works = [{
     { name: 'Capital costs and technical limits', anchor: 'capital-costs-and-technical-limits', question: 'Does the machine using least fuel also cost least to operate and own?' },
     { name: 'Relative advantage and the exhaustion question', anchor: 'relative-advantage-and-the-exhaustion-question', question: 'Does an invention available to everyone preserve one country’s advantage?' }
   ]
+}, {
+  slug: 'circumstances-affecting-the-heat-of-the-suns-rays', thinker: 'eunice-foote', title: 'Circumstances Affecting the Heat of the Sun’s Rays', year: 1856,
+  question: 'How far can a carefully compared measurement carry an explanation?',
+  description: 'Read Foote on paired receivers, density, moisture, carbon dioxide, and the inference from a heated apparatus to an atmosphere.',
+  disciplines: ['Experimental science', 'Climate science history', 'Scientific reasoning'],
+  concepts: [
+    { name: 'Paired comparison and common starting conditions', anchor: 'paired-comparison-and-common-starting-conditions', question: 'Which differences does a shared setup reduce?' },
+    { name: 'Density and an unmeasured quantity', anchor: 'density-and-an-unmeasured-quantity', question: 'What does a manipulated condition establish when its amount is unknown?' },
+    { name: 'Moisture and the meaning of a control', anchor: 'moisture-and-the-meaning-of-a-control', question: 'What else might change when a treatment is applied?' },
+    { name: 'Gas composition and the reported response', anchor: 'gas-composition-and-the-reported-response', question: 'Does a higher thermometer reading identify its physical cause?' },
+    { name: 'From a heated receiver to an atmosphere', anchor: 'from-a-heated-receiver-to-an-atmosphere', question: 'Which additional reasoning connects an experiment to a planet?' }
+  ]
 }];
+
 
 
 

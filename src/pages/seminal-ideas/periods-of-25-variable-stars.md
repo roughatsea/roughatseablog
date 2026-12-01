@@ -6,7 +6,7 @@ author: Henrietta Swan Leavitt
 thinker: leavitt
 discipline: Astronomy and scientific reasoning
 year: 1912
-updated: '2026-11-14'
+updated: '2026-12-01'
 ---
 
 *Edition, attribution, and scope: This lesson reads all three pages of Harvard College Observatory Circular 173, dated 3 March 1912, in the NASA Astrophysics Data System scan supplied by the John G. Wolbach Library. English original; no translation. The opening explicitly credits the statement to “Miss Leavitt”; Edward C. Pickering signs the circular on p. 3. The catalogue centers Leavitt’s investigation while preserving that publication arrangement, rather than silently replacing the signature. References use printed pp. 1–3, Table I, and Figures 1–2. We distinguish the circular’s photographic magnitude scale from modern absolute magnitude, its observational relation from a physical theory, and its proposals from later uses. Equations, numerical examples, methodological labels, and evaluations are editorial unless attributed.*
@@ -187,6 +187,8 @@ These are editorial comparisons, not claims of direct historical influence.
 - [Poincaré on verification after conviction](/seminal-ideas/mathematical-creation/#verification-after-conviction) distinguishes an arresting idea from completed knowledge. The circular’s residuals and requests for further measurements keep a visually persuasive relation answerable to evidence.
 - [Nightingale on observation before summaries](/seminal-ideas/notes-on-nursing/#observation-before-reassuring-summaries) asks which particulars support a report. Here, “brighter stars have longer periods” is meaningful only after identifying the stars, measurements, and conditions to which the summary applies.
 
+Compare [Foote on paired comparison](/seminal-ideas/circumstances-affecting-the-heat-of-the-suns-rays/#paired-comparison-and-common-starting-conditions). Her receivers deliberately share features that Leavitt’s stellar sample can only approximate through its setting. Both investigations require explaining which ambiguity a comparison reduces and which uncertainties remain. This is an editorial comparison of methods, not a claim of influence.
+
 ### Common distortions
 
 - **“Brightness tells us distance directly.”** A faint appearance can reflect output, distance, or other dimming; a calibrated estimate of intrinsic brightness is needed.
@@ -246,3 +248,4 @@ For the next attractive graph you encounter, write down the measured quantity, t
 **Magnitude terminology:** NASA/MSFC, [“Star Light, Star Bright,” student sheets](https://wwwastro.msfc.nasa.gov/solar/AIMS/activities/star_bright_student.html), background section, for the modern distinction between apparent magnitude and absolute magnitude at ten parsecs. This definition is not attributed to the historical circular.
 
 **Editorial standing:** Definitions, reconstructed steps, hypothetical lamps and surveys, the equal-output distance calculation, objections, and cross-entry comparisons are editorial. Measurement, empirical inference, physical explanation, calibration, and historical influence remain separate claims requiring their own evidence.
+
