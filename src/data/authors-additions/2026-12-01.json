@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-01",
+  "authorId": "mishima-yukio",
+  "authorName": "Yukio Mishima",
+  "selection": "Japanese literary fiction follows Canadian humor; absent by name and ID on fresh main.",
+  "sources": [
+    {
+      "url": "https://www.ebsco.com/research-starters/history/yukio-mishima/",
+      "verified": "EBSCO reference biography confirms 1925–1970 and original/English dates: Confessions 1949/1958; Sound of Waves 1954/1956; Golden Pavilion 1956/1959; After the Banquet 1960/1963; Sailor 1963/1965; Spring Snow 1969/1972; Runaway Horses 1969/1973; Temple of Dawn 1970/1973; Decay of the Angel 1971/1974."
+    },
+    {
+      "url": "https://www.penguinrandomhouse.com/authors/20849/yukio-mishima/",
+      "verified": "Publisher biography confirms 1925 birth, 1970 death, Forest in Full Bloom 1944, Confessions 1949, and tetralogy book years 1969, 1969, 1970, 1971. Final volume completed before death but its book appeared the following year."
+    },
+    {
+      "url": "https://ndlsearch.ndl.go.jp/books/R100000002-I000001248141",
+      "verified": "National Diet Library record 000001248141: Haru no yuki / Spring Snow, Shinchosha, 1969, 369 pages; supports book year rather than earlier serial dates."
+    },
+    {
+      "url": "https://ndlsearch.ndl.go.jp/books/R100000039-I12537194",
+      "verified": "National Diet Library record 000001248335: Akatsuki no tera / Temple of Dawn, Shinchosha, 1970, 341 pages."
+    },
+    {
+      "url": "https://ci.nii.ac.jp/ncid/BN04808436",
+      "verified": "National Institute of Informatics union catalogue dates the original Shinchosha Temple of Dawn volume to July 1970 (1970.7), before the November death. The book marker is not its 1973 English translation."
+    }
+  ],
+  "verifiedScope": {
+    "lifespan": "1925–1970",
+    "publishingSpan": "1949–1970",
+    "proxy": "Selected novel book-publication window, from Confessions of a Mask to The Temple of Dawn, used as a publishing proxy rather than a full-career span or a claim of uninterrupted writing. All eight markers use original Japanese book years, not composition, magazine serialization, later editions or English translations; English titles are supplied for readability. Confessions of a Mask appeared in Japanese in 1949 and in English in 1958. Spring Snow and Runaway Horses use their 1969 book years rather than earlier serial appearances. The Temple of Dawn appeared as a Japanese book in July 1970, before Mishima’s death that November; its English translation followed in 1973. The Decay of the Angel was completed in 1970 but its 1971 Japanese book was posthumous and does not extend the bar. Earlier and unselected novels, short fiction, plays, essays and other posthumous publications are outside this selection. The Forest in Full Bloom (1944) therefore does not move this selected novel window.",
+    "workDates": [
+      [
+        1949,
+        "Confessions of a Mask"
+      ],
+      [
+        1954,
+        "The Sound of Waves"
+      ],
+      [
+        1956,
+        "The Temple of the Golden Pavilion"
+      ],
+      [
+        1960,
+        "After the Banquet"
+      ],
+      [
+        1963,
+        "The Sailor Who Fell from Grace with the Sea"
+      ],
+      [
+        1969,
+        "Spring Snow (book edition)"
+      ],
+      [
+        1969,
+        "Runaway Horses (book edition)"
+      ],
+      [
+        1970,
+        "The Temple of Dawn (book edition)"
+      ]
+    ],
+    "chartRange": "Existing collection-derived 1525–2025 domain includes this author; no chart change.",
+    "influence": "No documented-influence claim."
+  }
+}
