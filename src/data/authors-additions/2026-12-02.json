@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-02",
+  "authorId": "wolfe-gene",
+  "authorName": "Gene Wolfe",
+  "selection": "American science fantasy follows Japanese literary fiction; absent by name and ID on fresh main.",
+  "sources": [
+    {
+      "url": "https://www.ebsco.com/research-starters/literature-and-writing/book-new-sun-gene-wolfe/",
+      "verified": "Nicholas Birns’s reference article lists first book years 1980, 1981, 1982, 1983, 1987, separately identifying paired omnibus publications."
+    },
+    {
+      "url": "https://sfwa.org/nebulas/grand-masters/?honoree=gene-wolfe",
+      "verified": "SFWA profile confirms birth May 7, 1931, death April 14, 2019, and American science-fiction/fantasy authorship."
+    },
+    {
+      "url": "https://us.macmillan.com/series/thebookofthenewsun",
+      "verified": "Publisher groups the four original volumes and The Urth of the New Sun in this series and describes its blend of science fiction and fantasy."
+    },
+    {
+      "url": "https://gwern.net/doc/fiction/gene-wolfe/2007-hall.pdf",
+      "verified": "Melissa Mia Hall’s author interview, originally published in Amazing Science Fiction Stories September 1981 and reprinted in Liverpool University Press’s Shadows of the New Sun (2007), pp. 36–43. On p. 43 Wolfe says all four volumes were in second draft before he marketed the first. Publication years are not composition dates."
+    },
+    {
+      "url": "https://chicagoliteraryhof.org/inductees/profile/gene-wolfe",
+      "verified": "Chicago Literary Hall of Fame independently confirms lifespan and all five book years, distinguishes the Long Sun/Short Sun sequences, and lists the posthumous Interlibrary Loan (2020)."
+    }
+  ],
+  "verifiedScope": {
+    "lifespan": "1931–2019",
+    "publishingSpan": "1980–1987",
+    "proxy": "New Sun first-book-publication span, covering the four original Book of the New Sun volumes and the separate sequel The Urth of the New Sun, used as a publishing proxy rather than a full-career span or a claim of uninterrupted writing. The five markers use first English-language book years, not composition, magazine appearances, translations, later national editions or omnibus dates. Wolfe told interviewer Melissa Mia Hall that all four original volumes had reached second draft before he offered The Shadow of the Torturer to publishers; their successive release years therefore do not date their initial composition. The paired omnibus editions and later complete bundles do not reset the original books’ dates. The connected Long Sun and Short Sun sequences, other novels, short fiction, nonfiction and posthumous releases are outside this New Sun scope. The 1987 endpoint does not mark the end of Wolfe’s writing; Interlibrary Loan appeared posthumously in 2020 and does not extend this bar.",
+    "workDates": [
+      [
+        1980,
+        "The Shadow of the Torturer"
+      ],
+      [
+        1981,
+        "The Claw of the Conciliator"
+      ],
+      [
+        1982,
+        "The Sword of the Lictor"
+      ],
+      [
+        1983,
+        "The Citadel of the Autarch"
+      ],
+      [
+        1987,
+        "The Urth of the New Sun (sequel)"
+      ]
+    ],
+    "chartRange": "Existing collection-derived 1525–2025 domain includes this author; no chart change.",
+    "influence": "No documented-influence claim."
+  }
+}
