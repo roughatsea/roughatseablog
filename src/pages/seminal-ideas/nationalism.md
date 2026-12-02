@@ -6,7 +6,7 @@ author: Rabindranath Tagore
 thinker: tagore
 discipline: Political thought, social philosophy, and literature
 year: 1917
-updated: '2026-11-20'
+updated: '2026-12-02'
 ---
 
 *Edition and references: this lesson reads the English text in Project Gutenberg eBook 40766, reproducing the London Macmillan 1918 printing. Its imprint records the first edition as 1917. “West,” “Japan,” and “India” below abbreviate the three lecture titles; Japan has parts I and II. Printed page numbers refer only to this 1918 printing. The prose credits no separate translator. The closing poem identifies a Bengali original; the printing does not name a separate translator for its English version. Examples, stepwise reconstructions, objections, and comparisons are editorial unless attributed.*
@@ -237,6 +237,8 @@ Read [Martí’s Nuestra América on learning without copying](/seminal-ideas/nu
 
 Compare [Ambedkar’s early inquiry into hereditary enclosure](/seminal-ideas/castes-in-india/#mechanism-and-historical-origin). His account of marriage rules, imitation, and exclusion sharpens the question of how social subjection persists, while his origin theory also requires historical scrutiny. This is an editorial comparison, not a claim of influence.
 
+Compare [Gandhi’s Hind Swaraj on self-rule beyond a change of rulers](/seminal-ideas/hind-swaraj/#self-rule-beyond-a-change-of-rulers). Both works ask what national liberation leaves unresolved in social life. Gandhi’s much stronger rejection of modern civilization differs from Tagore’s defense of active cultural learning and limited modern defense. This is an editorial comparison, not a claim that one text caused the other.
+
 For the next decision made in an institution's name, write down the affected people before writing down the institution's interests. The organization may still have a defensible case. It should have to make it.
 
 ## Sources
@@ -252,3 +254,4 @@ For the next decision made in an institution's name, write down the affected peo
 **Scope of the wider corpus:** The [Columbia University Press-distributed listing for *Rabindranath Tagore and his Discourses on Politics, Nationalism and Decolonization*](https://cup.columbia.edu/book/rabindranath-tagore-and-his-discourses-on-politics-nationalism-and-decolonization/9783838221366/) describes twelve earlier political essays from 1890–1910. Only the publisher's description was consulted. It cautions against treating the 1917 volume as the entirety of Tagore's political thinking; no claim here depends on having read those translated essays.
 
 **Editorial standing:** Definitions, the five-move reconstruction, contemporary examples, objections, comparisons, and exercises organize a reading of Tagore's argument. His civilizational histories, claims about collective psychology, aesthetic judgments, and confidence in a moral law of history remain claims to evaluate. No contemporary empirical validation, inevitable historical outcome, or undocumented chain of influence is asserted.
+

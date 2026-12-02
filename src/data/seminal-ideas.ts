@@ -136,6 +136,9 @@ export const thinkers = [{
 }, {
   slug: 'eunice-foote', name: 'Eunice Newton Foote', years: '1819–1888',
   introduction: 'An American experimenter, inventor, and advocate for women’s rights whose 1856 paper compared the heating of gases and proposed a connection with climate. This guide distinguishes her reported measurements, atmospheric inference, and the limits of the apparatus.'
+}, {
+  slug: 'gandhi', name: 'M. K. Gandhi', years: '1869–1948',
+  introduction: 'An Indian political thinker and organizer whose account of self-rule connects resistance to everyday conduct. This guide examines civilization, cooperation, means and ends, and nonviolent refusal while questioning the burdens and exclusions of his demanding ideal.'
 }];
 
 export const works = [{
@@ -697,7 +700,21 @@ export const works = [{
     { name: 'Gas composition and the reported response', anchor: 'gas-composition-and-the-reported-response', question: 'Does a higher thermometer reading identify its physical cause?' },
     { name: 'From a heated receiver to an atmosphere', anchor: 'from-a-heated-receiver-to-an-atmosphere', question: 'Which additional reasoning connects an experiment to a planet?' }
   ]
+}, {
+  slug: 'hind-swaraj', thinker: 'gandhi', title: 'Hind Swaraj or Indian Home Rule', year: 1909,
+  question: 'What must change for independence to become self-rule?',
+  description: 'Read Gandhi on civilization, cooperation, means and ends, nonviolent resistance, and the people who bear the costs of a demanding ideal.',
+  disciplines: ['Indian political thought', 'Ethics', 'Social criticism'],
+  concepts: [
+    { name: 'Self-rule beyond a change of rulers', anchor: 'self-rule-beyond-a-change-of-rulers', question: 'Which relationships of domination can survive a transfer of office?' },
+    { name: 'Civilization and the rule of desire', anchor: 'civilization-and-the-rule-of-desire', question: 'Does increasing a society’s powers establish that its purposes are good?' },
+    { name: 'Cooperation and the power to refuse', anchor: 'cooperation-and-the-power-to-refuse', question: 'Which activities make unwanted authority possible, and who can withhold them?' },
+    { name: 'Means and ends', anchor: 'means-and-ends', question: 'What future relationship does a method of resistance already begin to build?' },
+    { name: 'Soul-force and fallible conscience', anchor: 'soul-force-and-fallible-conscience', question: 'How should the possibility of being wrong constrain resistance?' },
+    { name: 'Swadeshi and the organization of work', anchor: 'swadeshi-and-the-organization-of-work', question: 'Does local ownership establish freedom for the people doing the work?' }
+  ]
 }];
+
 
 
 
