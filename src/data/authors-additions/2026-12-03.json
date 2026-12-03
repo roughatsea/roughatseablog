@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-03",
+  "timezone": "America/Phoenix",
+  "authorId": "andersen-hans-christian",
+  "authorName": "Hans Christian Andersen",
+  "selection": "Nineteenth-century Danish fairy-tale fantasy, following Gene Wolfe's twentieth-century American science fantasy.",
+  "lifespan": {
+    "born": 1805,
+    "died": 1875,
+    "note": "Royal Danish Library: born 2 April 1805; died 4 August 1875.",
+    "source": "https://www.kb.dk/en/inspiration/hans-christian-andersens-manuscripts-and-letters/life-hans-christian-andersen"
+  },
+  "publishingSpan": {
+    "start": 1835,
+    "end": 1845,
+    "scope": "Selected fairy-tale first-publication span, from The Tinderbox to The Little Match Girl, used as a publishing proxy rather than his full career or a claim of uninterrupted writing. Markers date the original Danish releases of these eight tales, not composition, serialization, English translations, adaptations or later collections; English titles are supplied for readability. The Ugly Duckling was released on 11 November 1843 in a collection dated 1844, and The Snow Queen on 21 December 1844 in a collection dated 1845. The Little Match Girl appeared in December 1845 in Dansk Folkekalender for 1846; neither the almanac's cover year nor its later 1848 collection appearance sets the marker. Earlier publications, including The Dead Man (1830), and later tales, including Aunty Toothache (1872), are outside this selection. Posthumous releases do not extend the bar."
+  },
+  "works": [
+    {
+      "title": "The Tinderbox",
+      "year": 1835,
+      "firstPublication": "1835-05-08",
+      "source": "https://andersen.sdu.dk/vaerk/register/info_e.html?vid=6"
+    },
+    {
+      "title": "The Princess and the Pea",
+      "year": 1835,
+      "firstPublication": "1835-05-08",
+      "source": "https://andersen.sdu.dk/vaerk/register/info_e.html?vid=8"
+    },
+    {
+      "title": "Thumbelina",
+      "year": 1835,
+      "firstPublication": "1835-12-16",
+      "source": "https://andersen.sdu.dk/vaerk/register/info_e.html?vid=10"
+    },
+    {
+      "title": "The Little Mermaid",
+      "year": 1837,
+      "firstPublication": "1837-04-07",
+      "source": "https://andersen.sdu.dk/vaerk/register/info_e.html?vid=16"
+    },
+    {
+      "title": "The Emperor's New Clothes",
+      "year": 1837,
+      "firstPublication": "1837-04-07",
+      "source": "https://andersen.sdu.dk/vaerk/register/info_e.html?vid=17"
+    },
+    {
+      "title": "The Ugly Duckling",
+      "year": 1843,
+      "firstPublication": "1843-11-11",
+      "source": "https://andersen.sdu.dk/vaerk/register/info_e.html?vid=66"
+    },
+    {
+      "title": "The Snow Queen",
+      "year": 1844,
+      "firstPublication": "1844-12-21",
+      "source": "https://andersen.sdu.dk/vaerk/register/info_e.html?vid=68"
+    },
+    {
+      "title": "The Little Match Girl",
+      "year": 1845,
+      "firstPublication": "1845-12",
+      "source": "https://andersen.sdu.dk/vaerk/register/info_e.html?vid=79"
+    }
+  ],
+  "verifiedNotes": [
+    "All eight markers are original Danish first-publication dates in the H.C. Andersen Centre register at the University of Southern Denmark. English titles are display labels, not dates of English translation.",
+    "The Ugly Duckling: actual release 11 November 1843; collection title page dated 1844. The Snow Queen: actual release 21 December 1844; collection dated 1845.",
+    "The Little Match Girl: December 1845 release in Dansk Folkekalender for 1846, confirmed by Birger Frank Nielsen's bibliography; later collected in 1848.",
+    "The 1835–1845 bar is a selected-tales proxy. Earlier work and later tales through 1872 are excluded; no influence claim is inferred from overlap."
+  ],
+  "sources": [
+    "https://andersen.sdu.dk/vaerk/register/eventyr_e.html",
+    "https://andersen.sdu.dk/forskning/bib/bfn/vis.html?p=486&show=1"
+  ]
+}
