@@ -139,6 +139,9 @@ export const thinkers = [{
 }, {
   slug: 'gandhi', name: 'M. K. Gandhi', years: '1869–1948',
   introduction: 'An Indian political thinker and organizer whose account of self-rule connects resistance to everyday conduct. This guide examines civilization, cooperation, means and ends, and nonviolent refusal while questioning the burdens and exclusions of his demanding ideal.'
+}, {
+  slug: 'helen-keller', name: 'Helen Keller', years: '1880–1968',
+  introduction: 'An American deafblind author and activist whose writing joins personal experience to questions of education, work, and public responsibility. This guide examines her early defense of optimism alongside its tensions concerning suffering, speech, and historical progress.'
 }];
 
 export const works = [{
@@ -713,7 +716,20 @@ export const works = [{
     { name: 'Soul-force and fallible conscience', anchor: 'soul-force-and-fallible-conscience', question: 'How should the possibility of being wrong constrain resistance?' },
     { name: 'Swadeshi and the organization of work', anchor: 'swadeshi-and-the-organization-of-work', question: 'Does local ownership establish freedom for the people doing the work?' }
   ]
+}, {
+  slug: 'optimism', thinker: 'helen-keller', title: 'Optimism: An Essay', year: 1903,
+  question: 'Can hope acknowledge suffering without making suffering compulsory?',
+  description: 'Read Keller on testimony, useful work, evidence of progress, and encouragement that must remain answerable to suffering and criticism.',
+  disciplines: ['Ethics', 'Disability writing', 'Social criticism'],
+  concepts: [
+    { name: 'Testimony against assumed misery', anchor: 'testimony-against-assumed-misery', question: 'What does another person’s account disclose that an inventory of limitations misses?' },
+    { name: 'Hope without denial', anchor: 'hope-without-denial', question: 'Which harms must an honest optimism acknowledge and address?' },
+    { name: 'Small work and shared agency', anchor: 'small-work-and-shared-agency', question: 'Can a modest contribution matter without making productivity the measure of a person?' },
+    { name: 'Progress and the selection of evidence', anchor: 'progress-and-the-selection-of-evidence', question: 'What changed besides the number of recorded problems?' },
+    { name: 'Encouragement and the freedom to complain', anchor: 'encouragement-and-the-freedom-to-complain', question: 'When does asking for hope suppress information needed for reform?' }
+  ]
 }];
+
 
 
 

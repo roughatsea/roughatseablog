@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-03",
+  "workId": "optimism",
+  "thinkerId": "helen-keller",
+  "lessonPath": "src/pages/seminal-ideas/optimism.md",
+  "publicPath": "/seminal-ideas/optimism/",
+  "sourceUrls": [
+    "https://www.disabilitymuseum.org/dhm/lib/detail.html?id=2382&page=all",
+    "https://www.disabilitymuseum.org/dhm/lib/catcard.html?id=2382",
+    "https://www.afb.org/about-afb/history/helen-keller/books-essays-speeches/optimism-1903",
+    "https://www.afb.org/about-afb/history/helen-keller/biography-and-chronology/biography",
+    "https://www.afb.org/about-afb/history/helen-keller/helen-keller-archive"
+  ]
+}

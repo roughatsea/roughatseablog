@@ -6,7 +6,7 @@ author: William James
 thinker: william-james
 discipline: Moral psychology, ethics, and philosophy of experience
 year: 1899
-updated: '2026-11-09'
+updated: '2026-12-03'
 ---
 
 *Edition and scope: This guide reads the complete “On a Certain Blindness in Human Beings,” the second of the Talks to Students in William James’s Talks to Teachers on Psychology: and to Students on Some of Life’s Ideals, together with the collection’s preface. The work appeared in 1899; the Project Gutenberg eBook 16287 transcription used here reproduces a New York, Henry Holt and Company title page dated 1925, with copyright dates 1899 and 1900. Those dates name different things. English original; no translator of James’s essay. The essay has no numbered internal sections, so references below use its title and distinctive episodes or paragraph openings, rather than importing another edition’s pages. James embeds and sometimes abridges other writers; those excerpts are evidence of what he selects and argues through, not a claim that this guide has independently verified every source or translation. Examples, definitions, and evaluations are editorial unless attributed.*
@@ -197,6 +197,8 @@ These are comparisons of questions and methods, not claims of documented influen
 
 Compare [Poincaré on mathematical beauty as a selective sieve](/seminal-ideas/mathematical-creation/#mathematical-beauty-as-a-selective-sieve). His hypothesis gives feeling a role in directing mathematical attention, while his warning about false insights keeps felt certainty distinct from proof. This is an editorial comparison, not a claim of historical influence.
 
+Compare [Keller’s Optimism on testimony against assumed misery](/seminal-ideas/optimism/#testimony-against-assumed-misery). Her first-person account challenges a spectator’s judgment of a life through missing capacities, while her stronger claims about the benefits of suffering require the same scrutiny as James’s prison examples. This is an editorial comparison, not a claim of influence.
+
 ### Common distortions
 
 - **“You must enjoy everyone else’s interests.”** Respect can coexist with not sharing an enthusiasm.
@@ -254,3 +256,4 @@ Before dismissing the next harmless pursuit as empty, make one smaller claim: yo
 **Bibliographic comparison:** [Open British National Bibliography record for the 2009 Penguin selection](https://obnb.uk/p15265305-on-a-certain-blindness-in-human-beings), ISBN 9780141043944, opened for its descriptive note identifying the essay as taken from the 1899 collection. This later selection was not the primary text read, and its pagination is not used.
 
 **Editorial standing:** Definitions, argument reconstruction, examples, objections, applications, comparisons, and self-check answers are editorial. Accounts quoted by James remain distinguishable from his own observations and from independently corroborated history. No scientific proof of universal empathy, clinical treatment, or prescription of suffering is asserted. The neighboring student addresses are not represented as complete lessons here.
+
