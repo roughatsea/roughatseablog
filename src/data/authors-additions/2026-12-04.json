@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-04",
+  "timezone": "America/Phoenix",
+  "authorId": "naipaul-vs",
+  "authorName": "V. S. Naipaul",
+  "selection": "Caribbean-born literary fiction, following nineteenth-century Danish fairy-tale fantasy.",
+  "lifespan": {
+    "born": 1932,
+    "died": 2018,
+    "source": "https://www.penguinrandomhouse.com/books/119623/magic-seeds-by-v-s-naipaul/",
+    "note": "Publisher biography confirms birth in Trinidad in 1932 and death in 2018."
+  },
+  "publishingSpan": {
+    "start": 1957,
+    "end": 2004,
+    "scope": "Selected novel first-book-publication window, from The Mystic Masseur to Magic Seeds, used as a publishing proxy rather than a full-career span or a claim of uninterrupted writing. The eight markers use original English-language book years, not composition, serialization, translations, adaptations or reissues. The Enigma of Arrival is included as an autobiographical novel. Magic Seeds uses the 2004 Picador edition, before the 2005 Vintage paperback and 2010 ebook. Unselected fiction, short-story collections, journalism, travel writing, essays and posthumous releases are outside this selection. Later nonfiction, including The Masque of Africa (2010), does not extend the bar."
+  },
+  "works": [
+    {
+      "year": 1957,
+      "title": "The Mystic Masseur"
+    },
+    {
+      "year": 1961,
+      "title": "A House for Mr Biswas"
+    },
+    {
+      "year": 1967,
+      "title": "The Mimic Men"
+    },
+    {
+      "year": 1975,
+      "title": "Guerrillas"
+    },
+    {
+      "year": 1979,
+      "title": "A Bend in the River"
+    },
+    {
+      "year": 1987,
+      "title": "The Enigma of Arrival"
+    },
+    {
+      "year": 2001,
+      "title": "Half a Life"
+    },
+    {
+      "year": 2004,
+      "title": "Magic Seeds"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://www.cambridge.org/core/books/abs/v-s-naipaul-and-world-literature/works-cited-and-select-bibliography/4F8730C26B6B8D8AC4D748D8B14A3DFF",
+      "verified": "Cambridge University Press bibliography identifies the eight original book editions and years."
+    },
+    {
+      "url": "https://www.penguinrandomhouse.com/books/119623/magic-seeds-by-v-s-naipaul/",
+      "verified": "Current edition dates: Vintage paperback November 8, 2005; ebook February 10, 2010. These are later than the 2004 Picador edition."
+    },
+    {
+      "url": "https://www.penguinrandomhouse.com/books/119636/the-enigma-of-arrival-by-v-s-naipaul/",
+      "verified": "Publisher identifies The Enigma of Arrival as an autobiographical novel."
+    }
+  ],
+  "verifiedNotes": [
+    "Years describe book publication, not composition or serial appearances. All selected books were published during Naipaul's lifetime.",
+    "The selection excludes other fiction and nonfiction; no documented influence is inferred from chronology."
+  ]
+}
