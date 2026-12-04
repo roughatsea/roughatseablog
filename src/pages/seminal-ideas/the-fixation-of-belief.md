@@ -6,7 +6,7 @@ author: Charles Sanders Peirce
 thinker: peirce
 discipline: Epistemology, logic, and philosophy of science
 year: 1877
-updated: '2026-11-26'
+updated: '2026-12-04'
 ---
 
 *Edition and references: this lesson reads the complete English transcription at Peirce.org of the essay published in Popular Science Monthly 12 (November 1877), pp. 1–15. No translator is involved. References use its Roman-numbered sections I–V and, within the long section V, distinctive paragraph openings. The transcription does not supply continuous original page markers or a copy-text apparatus; original pagination is therefore bibliographic information, not our passage locator. Examples, argument reconstructions, objections, and comparisons are editorial unless attributed.*
@@ -173,6 +173,7 @@ Peirce’s place in the development of American pragmatism and the continuing ph
 
 These are comparisons of arguments, not documented claims of influence.
 
+- [Al-Ghazālī on doubt and foundations](/seminal-ideas/deliverance-from-error/#doubt-and-the-limits-of-foundations) reports a radical challenge to the principles on which proof depends, followed by restored trust through divine illumination. Put that account beside Peirce’s refusal of ritual universal doubt: what does each ask inquiry to establish, and what grounds can another investigator inspect?
 - [Clifford on sincerity and responsible inquiry](/seminal-ideas/the-ethics-of-belief/#sincerity-truth-and-responsible-inquiry) separates a fortunate outcome from justified confidence. Peirce asks which methods of producing confidence can answer to facts. Both appeared in 1877, but shared date and subject do not establish that one essay caused the other.
 - [Mill on living conviction and dead dogma](/seminal-ideas/on-liberty/#living-conviction-and-dead-dogma) asks what discussion contributes to understanding. Peirce adds a constraint: conversation can still circulate agreeable ideas unless something beyond preference can correct them.
 - [Poincaré on verification after conviction](/seminal-ideas/mathematical-creation/#verification-after-conviction) distinguishes the arrival of an insight from establishing it. Peirce’s guiding principles likewise put pressure on the move from feeling compelled to accept a conclusion to having adequate grounds.
@@ -241,4 +242,5 @@ Compare [Dewey on suggestions, reasoning, and testable consequences](/seminal-id
 **Scholarly context:** [“Charles Sanders Peirce,” *Stanford Encyclopedia of Philosophy*](https://plato.stanford.edu/entries/peirce/), first published June 22, 2001, substantive revision February 11, 2021, especially §1 and §4. The entry supplies Peirce’s dates, 1839–1914, his scientific career, the essay’s relation to the following paper on conceptual clarity, and context for public inquiry and fallibilism. These contextual points do not replace close reading of the 1877 argument or establish that every later Peircean position already appears in it.
 
 **Editorial standing:** The reconstructions, contemporary examples, comparison tables, objections, exercises, and answers are editorial. The essay’s descriptions of habit, doubt, the four methods, independent reality, and eventual convergence are Peirce’s claims to assess. No modern psychological experiment, guaranteed convergence of actual investigators, or undocumented influence between catalogue entries is asserted.
+
 

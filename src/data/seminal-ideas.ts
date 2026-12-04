@@ -142,6 +142,9 @@ export const thinkers = [{
 }, {
   slug: 'helen-keller', name: 'Helen Keller', years: '1880–1968',
   introduction: 'An American deafblind author and activist whose writing joins personal experience to questions of education, work, and public responsibility. This guide examines her early defense of optimism alongside its tensions concerning suffering, speech, and historical progress.'
+}, {
+  slug: 'al-ghazali', name: 'Abū Ḥāmid al-Ghazālī', years: 'c.1056–1111; birth year disputed',
+  introduction: 'A Muslim philosopher, theologian, and jurist from Ṭūs, in present-day Iran, whose intellectual autobiography examines certainty and religious transformation. This guide distinguishes inherited belief, rational inquiry, expertise, and spiritual practice while making the limits of its condensed English translation explicit.'
 }];
 
 export const works = [{
@@ -728,7 +731,20 @@ export const works = [{
     { name: 'Progress and the selection of evidence', anchor: 'progress-and-the-selection-of-evidence', question: 'What changed besides the number of recorded problems?' },
     { name: 'Encouragement and the freedom to complain', anchor: 'encouragement-and-the-freedom-to-complain', question: 'When does asking for hope suppress information needed for reform?' }
   ]
+}, {
+  slug: 'deliverance-from-error', thinker: 'al-ghazali', title: 'Deliverance from Error', year: 'c.1108; composition date uncertain',
+  question: 'What supports a conviction besides the fact that it feels settled?',
+  description: 'Read al-Ghazālī on inherited belief, radical doubt, the boundaries of expertise, and spiritual practice, with explicit limits for Field’s condensed 1909 translation.',
+  disciplines: ['Islamic philosophy', 'Theology', 'Spiritual autobiography'],
+  concepts: [
+    { name: 'Inherited belief and the demand for certainty', anchor: 'inherited-belief-and-the-demand-for-certainty', question: 'What distinguishes a conviction’s origin from its grounds?' },
+    { name: 'Doubt and the limits of foundations', anchor: 'doubt-and-the-limits-of-foundations', question: 'How can inquiry assess the principles on which proof depends?' },
+    { name: 'Understanding before criticism', anchor: 'understanding-before-criticism', question: 'What must a critic understand before claiming to refute an argument?' },
+    { name: 'Expertise and the boundaries of authority', anchor: 'expertise-and-the-boundaries-of-authority', question: 'Which claims have earned the authority their advocate possesses elsewhere?' },
+    { name: 'Knowing a teaching and changing a life', anchor: 'knowing-a-teaching-and-changing-a-life', question: 'What can someone explain without yet being able to practice?' }
+  ]
 }];
+
 
 
 
