@@ -6,7 +6,7 @@ author: John Dewey
 thinker: dewey
 discipline: Philosophy of education, logic, and inquiry
 year: 1910
-updated: '2026-11-26'
+updated: '2026-12-05'
 ---
 
 *Edition and scope: John Dewey, How We Think (D. C. Heath, 1910), English original; no translation. This guide closely reads complete chapters I, VI, and VII in the Mead Project transcription hosted at Brock University. References give chapter, subsection where available, and that edition’s printed pages, preserved by the transcription: I, pp. 1–13; VI, pp. 68–78; VII, pp. 79–100. The transcription contains typographical and encoding irregularities; it has not been independently collated against a printed copy. Dewey extensively rewrote the book in 1933. Our chapter and page references belong to 1910 and should not be carried into that revision. This is a focused guide to the earlier book’s account of reflection, not a claim to cover every chapter or all of Dewey’s educational philosophy. The original text is public domain in the United States. Contemporary examples and evaluations are editorial unless attributed.*
@@ -146,6 +146,8 @@ The same principle applies to the student reports in VI. They reveal the kinds o
 
 These connections compare arguments; they do not assert direct influence between the particular works.
 
+- [Bacon on study and experience](/seminal-ideas/of-studies/#study-and-experience-correct-one-another) asks how learned rules acquire practical boundaries. Dewey gives a more developed account of relating general ideas to particulars; compare the arguments without treating the shared concern as proof of influence.
+
 - [Peirce on genuine doubt](/seminal-ideas/the-fixation-of-belief/#genuine-doubt-and-the-settlement-of-opinion) asks how a settled opinion differs from reliable inquiry. Dewey’s selected chapters develop a teachable account of what investigating an actual difficulty involves. The shared emphasis on inquiry should not erase differences between their projects.
 - [Poincaré on verification after conviction](/seminal-ideas/mathematical-creation/#verification-after-conviction) distinguishes an idea’s arrival from establishing it. Dewey likewise gives suggestion a role while requiring its development and checking. Neither account guarantees the production of an original idea.
 - [Follett’s law of the situation](/seminal-ideas/the-giving-of-orders/#the-law-of-the-situation) directs attention toward shared investigation in coordinated work. Read it alongside the question of who defines a problem and whose knowledge can change it.
@@ -208,3 +210,4 @@ For the next explanation you find convincing, identify one feasible observation 
 **Philosophical context and biographical dates:** [“John Dewey,” *Stanford Encyclopedia of Philosophy*](https://plato.stanford.edu/entries/dewey/), first published 2018, substantively revised March 31, 2024. Gives his dates as 1859–1952 and situates inquiry within his broader work. The present guide’s claims about the selected argument rest on the 1910 chapters; references to his wider project are contextual rather than a substitute for reading it.
 
 **Editorial standing:** Argument reconstruction, modern examples, objections, comparisons, reading prompts, and answers are editorial. The chapters offer philosophical and educational analysis with illustrative reports, not a modern experimental validation of a five-step method. We assert no measured learning gains, universal account of cognition, or undocumented direct influence among the linked catalogue works.
+

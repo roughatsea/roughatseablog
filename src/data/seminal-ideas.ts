@@ -145,6 +145,9 @@ export const thinkers = [{
 }, {
   slug: 'al-ghazali', name: 'Abū Ḥāmid al-Ghazālī', years: 'c.1056–1111; birth year disputed',
   introduction: 'A Muslim philosopher, theologian, and jurist from Ṭūs, in present-day Iran, whose intellectual autobiography examines certainty and religious transformation. This guide distinguishes inherited belief, rational inquiry, expertise, and spiritual practice while making the limits of its condensed English translation explicit.'
+}, {
+  slug: 'francis-bacon', name: 'Francis Bacon', years: '1561–1626',
+  introduction: 'An English philosopher, lawyer, statesman, and essayist whose counsel on study connects learning with judgment. This guide examines reading, experience, discussion, writing, and the limits of prescriptions for training the mind.'
 }];
 
 export const works = [{
@@ -743,7 +746,20 @@ export const works = [{
     { name: 'Expertise and the boundaries of authority', anchor: 'expertise-and-the-boundaries-of-authority', question: 'Which claims have earned the authority their advocate possesses elsewhere?' },
     { name: 'Knowing a teaching and changing a life', anchor: 'knowing-a-teaching-and-changing-a-life', question: 'What can someone explain without yet being able to practice?' }
   ]
+}, {
+  slug: 'of-studies', thinker: 'francis-bacon', title: 'Of Studies', year: '1597; expanded text 1625',
+  question: 'How does reading become judgment?',
+  description: 'Read Bacon on the purposes of study, experience, selective attention, discussion, writing, and the limits of training the mind by prescription.',
+  disciplines: ['Philosophy of education', 'Intellectual practice', 'The essay'],
+  concepts: [
+    { name: 'Delight, ornament, and ability', anchor: 'delight-ornament-and-ability', question: 'Which purpose is this reading serving, and when does it become an excess?' },
+    { name: 'Study and experience correct one another', anchor: 'study-and-experience-correct-one-another', question: 'What qualifies a learned rule without making local habit infallible?' },
+    { name: 'Reading to weigh and consider', anchor: 'reading-to-weigh-and-consider', question: 'Have you understood the argument before deciding its verdict?' },
+    { name: 'Different books deserve different attention', anchor: 'different-books-deserve-different-attention', question: 'Which omissions would matter if your reading were delegated?' },
+    { name: 'Reading, discussion, writing, and targeted practice', anchor: 'reading-discussion-writing-and-targeted-practice', question: 'What does each activity demand, and what improvement does it establish?' }
+  ]
 }];
+
 
 
 
