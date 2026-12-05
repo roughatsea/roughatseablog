@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-05",
+  "timezone": "America/Phoenix",
+  "authorId": "jerome-k-jerome",
+  "authorName": "Jerome K. Jerome",
+  "selection": "English humor and prose books, following Caribbean-born literary fiction.",
+  "lifespan": {
+    "born": 1859,
+    "died": 1927,
+    "source": "https://www.penguinrandomhouse.com/authors/61327/jerome-k-jerome/",
+    "verified": "Publisher biography confirms 1859–1927."
+  },
+  "publishingSpan": {
+    "start": 1885,
+    "end": 1919,
+    "scope": "Selected prose-book first-publication window, from On the Stage—and Off to All Roads Lead to Calvary, used as a publishing proxy rather than a full-career span or a claim of uninterrupted writing. The eight markers include essays, theatrical reminiscences, comic travel narratives and novels; this is not a novel-only bar. Years date original English-language books, not composition, earlier serialization, translations, adaptations or reprints. On the Stage—and Off was serialized in The Play in 1883 before its 1885 book. The Idle Thoughts of an Idle Fellow had periodical appearances in 1884–1886 before its 1886 book; Three Men in a Boat ran in Home Chimes in 1888–1889 before its 1889 book. Diary of a Pilgrimage uses the 1891 book, after its 1890 Daily Graphic serial. Three Men on the Bummel uses its 1900 book, distinct from that year's To-Day serial. Plays, other unselected books, later memoirs, journalism and posthumous releases do not extend this scoped bar."
+  },
+  "works": [
+    {
+      "year": 1885,
+      "title": "On the Stage—and Off",
+      "source": "https://www.jeromekjerome.com/bibliography/books/on-the-stage-and-off-the-brief-career-of-a-would-be-actor/",
+      "verified": "London, Field & Tuer, 1885; earlier serial in The Play, January–May 1883."
+    },
+    {
+      "year": 1886,
+      "title": "The Idle Thoughts of an Idle Fellow",
+      "source": "https://www.jeromekjerome.com/bibliography/books/the-idle-thoughts-of-an-idle-fellow/",
+      "verified": "First London Field & Tuer book dated bibliographically to 1886; periodical installments preceded it."
+    },
+    {
+      "year": 1889,
+      "title": "Three Men in a Boat",
+      "source": "https://www.jeromekjerome.com/bibliography/books/three-men-in-a-boat-to-say-nothing-of-the-dog/",
+      "verified": "Bristol, J. W. Arrowsmith, 1889; Home Chimes serial September 1888–June 1889."
+    },
+    {
+      "year": 1891,
+      "title": "Diary of a Pilgrimage (book edition)",
+      "source": "https://www.jeromekjerome.com/bibliography/books/diary-of-a-pilgrimage/",
+      "verified": "Bristol, Arrowsmith, 1891; Daily Graphic serial August–September 1890 is distinct."
+    },
+    {
+      "year": 1900,
+      "title": "Three Men on the Bummel",
+      "source": "https://www.jeromekjerome.com/bibliography/books/three-men-on-the-bummel/",
+      "verified": "Bristol, J. W. Arrowsmith, 1900; To-Day serial January–April 1900 is distinct."
+    },
+    {
+      "year": 1902,
+      "title": "Paul Kelver",
+      "source": "https://www.jeromekjerome.com/bibliography/books/paul-kelver/",
+      "verified": "London, Hutchinson, 1902; English Catalogue September 1902."
+    },
+    {
+      "year": 1909,
+      "title": "They and I",
+      "source": "https://www.jeromekjerome.com/bibliography/books/they-and-i/",
+      "verified": "London, Hutchinson, 1909; English Catalogue September 1909."
+    },
+    {
+      "year": 1919,
+      "title": "All Roads Lead to Calvary",
+      "source": "https://www.jeromekjerome.com/bibliography/books/all-roads-lead-to-calvary/",
+      "verified": "London, Hutchinson, 1919; English Catalogue October 1919."
+    }
+  ],
+  "sources": [
+    "https://www.jeromekjerome.com/bibliography/"
+  ],
+  "verifiedNotes": [
+    "All eight book dates were checked in the Jerome K Jerome Society's detailed bibliography, with edition descriptions and catalog/review evidence.",
+    "Selected prose books only; original book years are distinguished from serials, translations and later editions. No influence claim is inferred from overlap."
+  ]
+}
