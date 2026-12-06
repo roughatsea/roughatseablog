@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-06",
+  "timezone": "America/Phoenix",
+  "authorId": "bioy-casares-adolfo",
+  "authorName": "Adolfo Bioy Casares",
+  "selection": "Argentine fantastic fiction, following English humor; six solo novels and novellas.",
+  "lifespan": {
+    "born": 1914,
+    "died": 1999,
+    "source": "https://www.fundacionkonex.org/b1901-adolfo-bioy-casares",
+    "verified": "Fundación Konex records birth September 15, 1914 and death March 8, 1999; Cervantes chronology agrees."
+  },
+  "publishingSpan": {
+    "start": 1940,
+    "end": 1985,
+    "scope": "Selected solo novel and novella first-book-publication window, from La invención de Morel to La aventura de un fotógrafo en La Plata, used as a publishing proxy rather than a full-career span or a claim of uninterrupted writing. The six markers use original Spanish book years and retain Spanish titles, not composition, serialization, translations, reissues or film adaptations. Bioy began outlining La invención de Morel in 1937 before its 1940 book; he began La aventura de un fotógrafo en La Plata in 1982–1983 before its 1985 publication. Earlier books, later unselected fiction, short-story collections, collaborative works, essays, memoirs and posthumous publications are outside this selection; the 1985 endpoint does not mark the end of his writing."
+  },
+  "works": [
+    {
+      "year": 1940,
+      "title": "La invención de Morel",
+      "firstEdition": "Buenos Aires: Losada"
+    },
+    {
+      "year": 1945,
+      "title": "Plan de evasión",
+      "firstEdition": "Buenos Aires: Sur"
+    },
+    {
+      "year": 1954,
+      "title": "El sueño de los héroes",
+      "firstEdition": "Buenos Aires: Losada"
+    },
+    {
+      "year": 1969,
+      "title": "Diario de la guerra del cerdo",
+      "firstEdition": "Buenos Aires: Emecé"
+    },
+    {
+      "year": 1973,
+      "title": "Dormir al sol",
+      "firstEdition": "Buenos Aires: Emecé"
+    },
+    {
+      "year": 1985,
+      "title": "La aventura de un fotógrafo en La Plata",
+      "firstEdition": "Buenos Aires: Emecé"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://www.cervantesvirtual.com/portales/adolfo_bioy_casares/su_obra_bibliografia/",
+      "verified": "Carlos Dámaso Martínez's scholarly bibliography supplies all six original Spanish book years and publishers."
+    },
+    {
+      "url": "https://www.cervantesvirtual.com/portales/adolfo_bioy_casares/autor_cronologia/",
+      "verified": "Confirms the lifespan, publication chronology and composition/publication distinctions: Morel outlined in 1937, published 1940; Fotógrafo begun 1982–1983, published 1985."
+    }
+  ],
+  "verifiedNotes": [
+    "Markers date original books, not initial composition, serial installments, English translations or screen adaptations. All selected releases occurred during the author's lifetime.",
+    "This is a selected novel-and-novella window, excluding earlier and later books, stories, collaborations, nonfiction and posthumous releases. Temporal overlap is not used to assert influence."
+  ]
+}
