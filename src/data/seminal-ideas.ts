@@ -148,6 +148,9 @@ export const thinkers = [{
 }, {
   slug: 'francis-bacon', name: 'Francis Bacon', years: '1561–1626',
   introduction: 'An English philosopher, lawyer, statesman, and essayist whose counsel on study connects learning with judgment. This guide examines reading, experience, discussion, writing, and the limits of prescriptions for training the mind.'
+}, {
+  slug: 'crystal-eastman', name: 'Crystal Eastman', years: '1881–1928',
+  introduction: 'An American lawyer, feminist, socialist, and reformer whose account of freedom connects paid work to the organization of care. This guide examines occupational choice, household responsibility, voluntary motherhood, and public support without treating proposals as proven outcomes.'
 }];
 
 export const works = [{
@@ -758,7 +761,20 @@ export const works = [{
     { name: 'Different books deserve different attention', anchor: 'different-books-deserve-different-attention', question: 'Which omissions would matter if your reading were delegated?' },
     { name: 'Reading, discussion, writing, and targeted practice', anchor: 'reading-discussion-writing-and-targeted-practice', question: 'What does each activity demand, and what improvement does it establish?' }
   ]
+}, {
+  slug: 'now-we-can-begin', thinker: 'crystal-eastman', title: 'Now We Can Begin', year: 1920,
+  question: 'What arrangements make an announced freedom usable in an ordinary life?',
+  description: 'Read Eastman on freedom after suffrage, class and sex, household responsibility, reproductive choice, and economic independence for caregivers.',
+  disciplines: ['Feminist political thought', 'Economics of care', 'Social criticism'],
+  concepts: [
+    { name: 'Freedom after the vote', anchor: 'freedom-after-the-vote', question: 'Which conditions remain missing after a right is won?' },
+    { name: 'Class emancipation does not settle sex equality', anchor: 'class-emancipation-does-not-settle-sex-equality', question: 'What mechanism would change the distribution of care and authority?' },
+    { name: 'Earning and household responsibility', anchor: 'earning-and-household-responsibility', question: 'Who notices, plans, and remains responsible when a task is delegated?' },
+    { name: 'Voluntary motherhood and occupational choice', anchor: 'voluntary-motherhood-and-occupational-choice', question: 'How can choosing a role differ from being assigned it?' },
+    { name: 'Motherhood endowment and individual independence', anchor: 'motherhood-endowment-and-individual-independence', question: 'Can care be supported without surrendering individual economic standing?' }
+  ]
 }];
+
 
 
 

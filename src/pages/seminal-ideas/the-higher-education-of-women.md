@@ -6,7 +6,7 @@ author: Anna Julia Cooper
 thinker: anna-julia-cooper
 discipline: Education, Black feminist thought, and social philosophy
 year: 1892
-updated: '2026-11-11'
+updated: '2026-12-06'
 ---
 
 *Edition and scope: This guide reads the complete “The Higher Education of Women,” pp. 48–79 of Anna Julia Cooper’s A Voice from the South, By a Black Woman of the South (Xenia, Ohio: The Aldine Printing House, 1892), together with the opening “Our Raison d’Être.” The primary reading is Project Gutenberg eBook 61741, which preserves printed page markers. The contents calls the essay “The Higher Education of Woman”; its heading uses “Women,” the title followed here. The registry records the 1892 book publication, while the Stanford Encyclopedia of Philosophy dates the essay’s composition to 1890–1891. English original; no translator. References below use the essay and its 1892 printed pages, not modern collected-edition pagination. Embedded speeches and quotations are Cooper’s selections and reports, not independently verified transcripts. Historical racial terms are retained only when needed to identify the text. Examples and evaluations are editorial unless attributed.*
@@ -215,6 +215,7 @@ This lesson makes no claim that a particular later thinker took an idea directly
 
 ### Comparisons within the catalogue
 
+- [Eastman on freedom after the vote](/seminal-ideas/now-we-can-begin/#freedom-after-the-vote) likewise asks which material arrangements make a declared opportunity usable. Read her proposals about work and care alongside Cooper’s demand for support, while preserving Cooper’s specific attention to Black women. This is a comparison of arguments, not a claim of influence.
 - [Wollstonecraft on educated dependence](/seminal-ideas/a-vindication-of-the-rights-of-woman/#educated-dependence) examines how the formation imposed on women becomes evidence for keeping them dependent. Cooper adds a pointed question about the funding and expected futures of Black women. This is a comparison, not a claim of direct influence.
 - [Du Bois on freedom after emancipation](/seminal-ideas/the-souls-of-black-folk/#freedom-after-emancipation) distinguishes legal change from the institutions needed to make freedom effective. Cooper’s scholarship proposal similarly asks what a declared opportunity requires in practice; her attention to gender also prevents “the race” from becoming an undifferentiated subject.
 - [Zitkala-Sa on education and forced assimilation](/seminal-ideas/the-school-days-of-an-indian-girl/#education-and-forced-assimilation) shows why useful learning cannot by itself justify the conditions imposed upon a learner. Together the works invite questions about what education enables, what it demands in return, and who gets to decide.
@@ -276,3 +277,4 @@ For an editorial exercise, take one sentence of institutional encouragement—�
 **Historical context:** Mia L. Carey, [“Dr. Anna Julia Cooper (1859–1964) and A Voice from the South,” National Park Service](https://home.nps.gov/articles/000/cooper-a-voice-from-the-south.htm), updated January 9, 2025. Consulted for the book’s place in Black women’s intellectual history and its discussion of education and agency. Its birth-year choice differs from the Stanford entry. Broad claims about historical priority are not needed for this lesson’s evaluation of the argument.
 
 **Editorial standing:** The numbered reconstructions, working definitions, academy and scholarship examples, evidence assessment, objections, comparisons, and self-check answers are editorial teaching. No modern empirical validation of fixed gender capacities or guaranteed educational effects is claimed.
+
