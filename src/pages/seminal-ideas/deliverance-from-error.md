@@ -6,7 +6,7 @@ author: Abū Ḥāmid al-Ghazālī
 thinker: al-ghazali
 discipline: Islamic philosophy, theology, and spiritual autobiography
 year: 'c.1108; composition date uncertain'
-updated: '2026-12-04'
+updated: '2026-12-07'
 ---
 
 *Edition and references: this lesson reads all eight sections of the Wikisource transcription of Claud Field’s The Confessions of Al Ghazzali (London: John Murray, 1909), a condensed English rendering of the Arabic al-Munqidh min al-ḍalāl, commonly called Deliverance from Error. This is a guide through that rendering, with its limitations made explicit; it does not claim to have read or collated the complete Arabic work. “§1” through “§8” identify the linked transcription’s divisions, not a universal Arabic numbering. The medieval work was composed near the end of al-Ghazālī’s life; c.1108 is an approximate bibliographic date, not a known first-printing date. Examples, reconstructions, comparisons, and evaluation are editorial unless attributed.*
@@ -184,6 +184,8 @@ The accounts of doubt, motive, and transformation are primarily philosophical ar
 
 These are comparisons of arguments, not claims of documented influence.
 
+- [Chōmei on attachment to a refuge](/seminal-ideas/hojoki/#attachment-can-migrate-into-the-refuge) questions whether adopting a recluse’s way of life has fulfilled its religious purpose. Compare that self-examination with al-Ghazālī’s scrutiny of motives, while preserving the different traditions and the unresolved character of Chōmei’s ending.
+
 - [Peirce on genuine doubt](/seminal-ideas/the-fixation-of-belief/#genuine-doubt-and-the-settlement-of-opinion) resists making universal doubt a ceremonial starting point. Al-Ghazālī reports a radical difficulty with foundations, followed by restored trust. Comparing them clarifies the difference between removing every imaginable doubt and investigating a particular unsettled question.
 - [Clifford on testimony and expertise](/seminal-ideas/the-ethics-of-belief/#testimony-and-the-limits-of-expertise) likewise asks what makes another person’s authority relevant to a claim. Al-Ghazālī’s separation of mathematics from metaphysics makes the boundary of competence especially sharp.
 - [Poincaré on verification after conviction](/seminal-ideas/mathematical-creation/#verification-after-conviction) separates an insight’s arrival from its justification. That distinction helps assess what al-Ghazālī’s account of recovered confidence establishes for a reader who did not undergo the experience.
@@ -253,3 +255,4 @@ For a separate exercise, choose a virtue you can explain more easily than practi
 **Approximate composition date and fuller translations:** Kojiro Nakamura, [“al-Ghazali, Abu Hamid,” *Routledge Encyclopedia of Philosophy* (1998), reproduced at MuslimPhilosophy.com](https://muslimphilosophy.com/ip/rep/H028.htm), §1 and “List of works.” The bibliography dates *al-Munqidh* c.1108 and records translations by W. Montgomery Watt and R. J. McCarthy. Those translations are further-reading pointers, not texts read for this lesson. The precise medieval composition/publication date is uncertain; 1909 dates Field’s English edition. The older article’s sweeping account of philosophy’s decline is not adopted here.
 
 **Editorial standing:** The reconstruction, contemporary cases, objections, cross-entry comparisons, exercises, and answers are editorial. Reports of illumination, spiritual transformation, and prophetic knowledge are al-Ghazālī’s claims as encountered through Field. No modern scientific validation, clinical diagnosis, undocumented influence, or complete coverage of the Arabic original is asserted.
+

@@ -151,6 +151,9 @@ export const thinkers = [{
 }, {
   slug: 'crystal-eastman', name: 'Crystal Eastman', years: '1881–1928',
   introduction: 'An American lawyer, feminist, socialist, and reformer whose account of freedom connects paid work to the organization of care. This guide examines occupational choice, household responsibility, voluntary motherhood, and public support without treating proposals as proven outcomes.'
+}, {
+  slug: 'kamo-no-chomei', name: 'Kamo no Chōmei', years: 'c.1155–1216',
+  introduction: 'A Japanese poet and Buddhist recluse whose account of disasters and a small dwelling questions the security of people and places. This guide examines impermanence, dependence, cultivated solitude, and attachment to the refuge itself through Sadler’s English translation.'
 }];
 
 export const works = [{
@@ -773,7 +776,20 @@ export const works = [{
     { name: 'Voluntary motherhood and occupational choice', anchor: 'voluntary-motherhood-and-occupational-choice', question: 'How can choosing a role differ from being assigned it?' },
     { name: 'Motherhood endowment and individual independence', anchor: 'motherhood-endowment-and-individual-independence', question: 'Can care be supported without surrendering individual economic standing?' }
   ]
+}, {
+  slug: 'hojoki', thinker: 'kamo-no-chomei', title: 'Hōjōki', year: 1212,
+  question: 'Can a refuge become another attachment?',
+  description: 'Read Chōmei on impermanence, calamity, dependence, a portable hut, cultivated solitude, and the self-questioning that unsettles his retreat.',
+  disciplines: ['Japanese literature', 'Buddhist reflection', 'Dwelling'],
+  concepts: [
+    { name: 'Impermanence and the appearance of continuity', anchor: 'impermanence-and-the-appearance-of-continuity', question: 'What changes within a place that seems to endure?' },
+    { name: 'Calamity exposes dependence', anchor: 'calamity-exposes-dependence', question: 'Which conditions make possessions useful as means of life?' },
+    { name: 'A dwelling fitted to a changing life', anchor: 'a-dwelling-fitted-to-a-changing-life', question: 'Which needs does an arrangement serve, and which demands does it create?' },
+    { name: 'Cultivated solitude is not an empty life', anchor: 'cultivated-solitude-is-not-an-empty-life', question: 'What supports the meaning found in a quiet life?' },
+    { name: 'Attachment can migrate into the refuge', anchor: 'attachment-can-migrate-into-the-refuge', question: 'Has the chosen remedy become something its chooser cannot examine?' }
+  ]
 }];
+
 
 
 
