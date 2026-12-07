@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-07",
+  "timezone": "America/Phoenix",
+  "authorId": "russ-joanna",
+  "authorName": "Joanna Russ",
+  "selection": "American feminist science fiction, following Argentine fantastic fiction; five adult SF novels.",
+  "lifespan": {
+    "born": 1937,
+    "died": 2011,
+    "source": "https://depts.washington.edu/engl/newsletter/2012-2/russ.php",
+    "verified": "University of Washington memorial: born February 22, 1937; died April 29, 2011."
+  },
+  "publishingSpan": {
+    "start": 1968,
+    "end": 1978,
+    "scope": "Adult science-fiction novel first-book-publication span, from Picnic on Paradise to The Two of Them, used as a publishing proxy rather than a full-career span or a claim of uninterrupted writing. The five markers use original English-language book years, not composition, magazine serialization, translations, omnibus collections or reissues. Picnic on Paradise appeared as a book in 1968 before its inclusion in the 1976 Alyx collection. The Female Man was written in 1971 but published in 1975. We Who Are About To... ran in Galaxy in January–February 1976 before its 1977 book. The children's fantasy Kittatinny (1978), the realist On Strike Against God (1980), short fiction, novella chapbooks, collections, criticism, essays and posthumous releases are outside this adult-SF-novel scope. The 1978 endpoint does not mark the end of her literary activity."
+  },
+  "works": [
+    {
+      "year": 1968,
+      "title": "Picnic on Paradise",
+      "firstBookEdition": "New York: Ace Books"
+    },
+    {
+      "year": 1970,
+      "title": "And Chaos Died",
+      "firstBookEdition": "New York: Ace Books"
+    },
+    {
+      "year": 1975,
+      "title": "The Female Man",
+      "firstBookEdition": "New York: Bantam Books"
+    },
+    {
+      "year": 1977,
+      "title": "We Who Are About To... (book edition)",
+      "firstBookEdition": "New York: Dell Books"
+    },
+    {
+      "year": 1978,
+      "title": "The Two of Them",
+      "firstBookEdition": "New York: Berkley/G. P. Putnam's Sons"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://sf-encyclopedia.com/entry/russ_joanna",
+      "verified": "Bibliography identifies all five first book editions. Text distinguishes the 1976 Galaxy serialization from the 1977 book and The Female Man's 1971 composition from 1975 publication."
+    },
+    {
+      "url": "https://www.loa.org/books/780-novels-amp-stories/",
+      "verified": "Publisher confirms Picnic on Paradise (1968), The Female Man (1975), We Who Are About To... (1977), and the realist character of On Strike Against God (1980)."
+    }
+  ],
+  "verifiedNotes": [
+    "Original English book years are used; serials, composition, translations and later collected editions do not reset markers.",
+    "The scope excludes children's fantasy, realist fiction, short fiction, novella chapbooks and nonfiction; later works do not extend this adult-SF-novel bar. No influence is inferred from chronology."
+  ]
+}
