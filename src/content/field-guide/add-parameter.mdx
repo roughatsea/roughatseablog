@@ -1,15 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Add Parameter
-description: "Add Parameter lets callers supply information that a function previously obtained internally or could not receive."
+description: "Add an argument when a real caller owns a decision the function currently makes for everybody."
+question: "Who gets to choose the greeting's prefix?"
 prerequisites: "Function declarations, arguments, and callers."
 ---
 
 export const checks = {"csharp":{"original":"Check.That(Greetings.For(\"Mira\") == \"Hello, Mira\");","revised":"Check.That(Greetings.For(\"Mira\", \"Hello\") == \"Hello, Mira\"); Check.That(Greetings.For(\"Mira\", \"Ahoy\") == \"Ahoy, Mira\");"},"python":{"original":"assert greeting('Mira') == 'Hello, Mira'","revised":"assert greeting('Mira', 'Hello') == 'Hello, Mira'\nassert greeting('Mira', 'Ahoy') == 'Ahoy, Mira'"}};
 
-**Add Parameter** lets callers provide another piece of information to a function. It can expose an existing internal choice, remove dependence on hidden state, or prepare the function for a new requirement. Every caller must receive a deliberate migration, not an arbitrary value that merely makes the code compile. [1](#source-1)
+A greeter always emits `Hello, Mira`. An announcement now needs `Ahoy, Mira` using exactly the same punctuation and name handling. Adding a prefix parameter gives the announcement that choice. The other callers still need to agree on who supplies the ordinary greeting.
 
-## Original version: the greeting chooses its own prefix
+## Migrate the existing behavior first
+
+Pass `Hello` through the new signature at the old call sites and check their output. Then let the announcement pass `Ahoy`. A failure after the first change points to the signature migration itself.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -34,9 +40,7 @@ def greeting(name):
 
 </section>
 
-All callers receive the same prefix. A harbor screen cannot request “Ahoy” without changing the function or rewriting the returned text.
-
-## Revised version: make the prefix an input
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -55,8 +59,6 @@ Console.WriteLine(Greetings.For("Mira", "Hello"));
 Console.WriteLine(Greetings.For("Mira", "Ahoy"));
 ```
 
-Existing callers preserve their result by supplying `"Hello"`. A caller supplying `"Ahoy"` intentionally requests new behavior.
-
 </section>
 
 <section data-pilot-language="python">
@@ -71,17 +73,9 @@ print(greeting("Mira", "Hello"))
 print(greeting("Mira", "Ahoy"))
 ```
 
-The old behavior is represented by an explicit argument rather than a hard-coded choice. The new variation belongs to the caller.
-
 </section>
 
-## Separate the signature migration from the new feature
-
-Changing every old call to pass the existing prefix can preserve current output. Introducing different prefixes is the feature change that the new signature enables. Keeping those steps distinct makes a failure easier to diagnose.
-
-A default argument or compatibility overload can ease migration, but only when its meaning is unambiguous. In a public C# API, optional argument defaults are commonly embedded at compiled call sites; changing a default is not equivalent to changing a runtime lookup.
-
-Also ask whether the callee should receive this value. Passing a whole application context just to obtain one setting can hide the real dependency, while adding many unrelated flags can make an API harder to understand. Prefer the smallest input that expresses what the operation genuinely needs.
+A default or forwarding overload can keep old consumers working while a public API evolves. Do not generalize this into arbitrary templates based on two prefixes. If different languages also reorder the name or use different punctuation, the decision to expose is the greeting format, not just its first word.
 
 ## Sources
 

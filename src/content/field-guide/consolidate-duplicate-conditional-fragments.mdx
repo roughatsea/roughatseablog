@@ -1,17 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Consolidate Duplicate Conditional Fragments
-description: "Move work repeated in every branch outside the conditional, while preserving its order relative to branch-specific work."
+description: "Pull shared work out of alternate branches when its timing and frequency stay the same on every path."
+question: "Can these identical save calls move outside the branch?"
 prerequisites: "Conditionals, statement order, and side effects."
 ---
 
 export const checks = {"csharp":{"original":"Check.That(Checkout.Finish(true) == \"premium|saved\"); Check.That(Checkout.Finish(false) == \"regular|saved\");","revised":"Check.That(Checkout.Finish(true) == \"premium|saved\"); Check.That(Checkout.Finish(false) == \"regular|saved\");"},"python":{"original":"assert finish(True) == 'premium|saved'\nassert finish(False) == 'regular|saved'","revised":"assert finish(True) == 'premium|saved'\nassert finish(False) == 'regular|saved'"}};
 
-**Consolidate Duplicate Conditional Fragments** moves identical work out of conditional branches when that work should occur regardless of which branch is selected. The placement must preserve execution order. [1](#source-1)
+A checkout records which price plan it used and then records that the result was saved. The premium and regular branches end in the same append. Someone updating the saved event now has two places to edit and could accidentally leave one plan reporting the old event.
 
-## Original version: both branches save afterward
+## Compare the full event sequences
 
-A tiny checkout example records its actions in a list. The list is a visible execution trace, not a real database: it lets us compare both what happens and in which order.
+Premium must record `premium` followed by `saved`. Regular must record `regular` followed by `saved`. Move the common append after the conditional and both traces still match. A test of event counts alone would miss a reordered save. Compare the sequence as well.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -54,9 +58,7 @@ def finish(premium):
 
 </section>
 
-The selected branch records a membership-specific action, then records saving. Saving occurs exactly once in either branch.
-
-## Refactored version: perform the common work once
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -91,15 +93,7 @@ def finish(premium):
 
 </section>
 
-Both versions produce `premium|saved` or `regular|saved`. The common statement is after the conditional because it was after the branch-specific action in both original branches.
-
-## Identical text is not enough
-
-A repeated operation might use values changed inside each branch. It can be moved afterward if those values still mean the same thing there, but moving it before the branch would change behavior.
-
-Likewise, early returns, exceptions, and resource cleanup can make a statement unreachable on some paths. Do not move it into `finally` unless it really should run even after a failure; that is stronger than “run after either successful branch.”
-
-Extract only the common work whose ordering and conditions are understood. A good test observes the relevant side effects, not merely a final return value. The trace above makes the order visible without introducing a logging or database framework into a small refactoring lesson.
+Move the shared operation across one boundary at a time. An early return before one branch's save, an exception handler, or a transaction scoped to a branch can make identical source lines execute under different conditions. The safe move preserves which paths reach the operation and what has happened when they do.
 
 ## Sources
 

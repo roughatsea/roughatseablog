@@ -2,16 +2,14 @@
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Slide Statements
 description: "Move related statements next to each other when their dependencies and side effects allow the order to change safely."
-prerequisites: "Local variables, statement order, and side effects."
+question: "Can I move this formatting line out of the middle of the price calculation?"
 ---
 
 export const checks = {"csharp":{"original":"Check.That(Orders.Label(\" Mira \", 3, 20, 5) == \"Mira: 55\");","revised":"Check.That(Orders.Label(\" Mira \", 3, 20, 5) == \"Mira: 55\");"},"python":{"original":"assert label(' Mira ', 3, 20, 5) == 'Mira: 55'","revised":"assert label(' Mira ', 3, 20, 5) == 'Mira: 55'"}};
 
-**Slide Statements** moves related statements next to each other. Grouping work by purpose can make code easier to follow and prepare it for another refactoring, such as extracting a method. The move is safe only when the changed order preserves required behavior. [1](#source-1)
+An order label computes a subtotal, trims the customer’s name, applies a coupon, then formats the label. The two price operations belong together. Before moving the trimming line, inspect what it reads and what later work relies on its result.
 
-## Original version: name formatting interrupts a calculation
-
-An order label combines a trimmed customer name with a discounted total. Inputs are a non-null string and small integers; the arithmetic fits within a C# integer.
+## The current code
 
 <section data-pilot-language="csharp">
 
@@ -42,9 +40,9 @@ def label(name, quantity, price, coupon):
 
 </section>
 
-The total depends on the subtotal, but an unrelated name operation sits between them. A reader switches from pricing to formatting and back again.
+## Finish the total before formatting the display name
 
-## Refactored version: finish the calculation together
+**Slide Statements** moves the name cleanup past the subtraction. Each calculation depends on separate, stable inputs in this example. Three items priced at 20 with a coupon of 5 still produce `Mira: 55` when the input name has surrounding spaces. [1](#source-1)
 
 <section data-pilot-language="csharp">
 
@@ -61,6 +59,10 @@ public static class Orders
 }
 ```
 
+```csharp group=revised role=run
+Console.WriteLine(Orders.Label(" Mira ", 3, 20, 5)); // Mira: 55
+```
+
 </section>
 
 <section data-pilot-language="python">
@@ -73,19 +75,13 @@ def label(name, quantity, price, coupon):
     return display_name + ": " + str(total)
 ```
 
+```python group=revised role=run
+print(label(" Mira ", 3, 20, 5))  # Mira: 55
+```
+
 </section>
 
-The pricing statements are adjacent. Trimming still occurs before formatting, and the result remains `Mira: 55` for three items at twenty coins with a five-coin coupon.
-
-## Check what each statement reads, writes, and can fail to do
-
-The statements moved here operate on independent local values. Neither changes the inputs used by the other. The stated input assumptions also avoid meaningful differences in exception order.
-
-Real statements can write shared state, read time, perform I/O, throw, or change a value another statement uses. Moving “save” ahead of “validate,” for example, is not a harmless reorganization. Even two property reads can matter when getters have side effects or their underlying objects change.
-
-Move one small group at a time and verify the relevant results and effects. If two statements cannot be moved together without elaborate workarounds, that may reveal a real dependency rather than a formatting inconvenience.
-
-The benefit is not visual tidiness alone. Once the price calculation is contiguous, a reader can understand it as one step or extract it without carrying an unrelated formatting operation along.
+In a real method, “the variables differ” is only the start of the check. Two calls may write to the same file, consume the same iterator, or throw different errors. If both can fail, swapping them can change the error the caller sees even when all successful outputs match.
 
 ## Sources
 

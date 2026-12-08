@@ -2,16 +2,14 @@
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Form Template Method
 description: "Extract the differing steps of similar algorithms, then put their common sequence in a base method that calls those steps."
-prerequisites: "Inheritance, overriding, and ordered method calls."
+question: "How can two reports share a printing sequence while choosing different titles?"
 ---
 
 export const checks = {"csharp":{"original":"Check.That(new PlainReport().Render(\" Mira \") == \"Mira\\nEND\"); Check.That(new BracketReport().Render(\" Mira \") == \"[Mira]\\nEND\");","revised":"Check.That(new PlainReport().Render(\" Mira \") == \"Mira\\nEND\"); Check.That(new BracketReport().Render(\" Mira \") == \"[Mira]\\nEND\");"},"python":{"original":"assert PlainReport().render(' Mira ') == 'Mira\\nEND'\nassert BracketReport().render(' Mira ') == '[Mira]\\nEND'","revised":"assert PlainReport().render(' Mira ') == 'Mira\\nEND'\nassert BracketReport().render(' Mira ') == '[Mira]\\nEND'"}};
 
-**Form Template Method** reorganizes similar algorithms so their common sequence lives in one base method while differing steps are supplied by subclasses. The resulting structure is the Template Method pattern; this refactoring describes how to get there from duplicated algorithms. [1](#source-1)
+Both report renderers trim the title, format it, and put `END` on the next line. One prints a plain title. The other wraps it in brackets. If the footer moves, both paths must agree on where it goes.
 
-## Original version: two reports repeat the same sequence
-
-Both reports trim a title, format it, and append an end marker. Only the title decoration differs. The examples assume a non-null string.
+## The current code
 
 <section data-pilot-language="csharp">
 
@@ -53,9 +51,9 @@ class BracketReport:
 
 </section>
 
-If normalization or the end marker changes, both algorithms must stay aligned.
+## Extract the step that actually differs
 
-## Refactored version: one sequence, one replaceable step
+**Form Template Method** is the editing move. Align the two sequences, give the title-formatting step a name, then move the common sequence into the parent. Reading the parent now tells you what happens in what order. Reading a child tells you how one clean title is displayed. [1](#source-1)
 
 <section data-pilot-language="csharp">
 
@@ -79,7 +77,11 @@ public sealed class BracketReport : Report
 }
 ```
 
-`Render` fixes the order: trim, decorate, append. Subclasses only supply `Decorate`. The nonvirtual public method is not itself an override point in this C# design.
+```csharp group=revised role=run
+Console.WriteLine(new BracketReport().Render(" Mira "));
+// [Mira]
+// END
+```
 
 </section>
 
@@ -105,17 +107,15 @@ class BracketReport(Report):
         return "[" + title + "]"
 ```
 
-Subclasses inherit `render` and provide `_decorate`. Python still allows a subclass to override `render`; the intended extension contract is a design convention unless additional tooling enforces it.
+```python group=revised role=run
+print(BracketReport().render(" Mira "))
+# [Mira]
+# END
+```
 
 </section>
 
-## Extract the real shared algorithm
-
-The common steps must occur in the same meaningful order. Do not force two merely similar workflows into a base class full of flags and empty hook methods.
-
-Here the texts before and after are identical, including the newline. In a larger operation, tests should also observe exceptions and side effects around the varying steps.
-
-For one small variation, passing a formatting function may be simpler and more flexible than inheritance. Template Method is useful when the stable sequence itself is an important reusable contract and the allowed variation can be expressed through a few understandable steps.
+Try the input ` Mira ` with spaces. Both versions must trim before adding brackets and place the footer after the title. If a future report needs a completely different sequence, let it own that sequence. A growing collection of switches and empty hooks would make the supposedly common procedure a poor guide.
 
 ## Sources
 

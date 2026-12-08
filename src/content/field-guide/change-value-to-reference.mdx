@@ -1,17 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Change Value to Reference
-description: "Change Value to Reference makes objects representing the same real-world identity share one authoritative instance instead of carrying independent copies."
+description: "Resolve an entity's identifier to a shared instance when all current views should observe edits to it."
+question: "Why does changing a customer's name update only one of their tickets?"
 prerequisites: "Objects, references, dictionaries, and identity."
 ---
 
 export const checks = {"csharp":{"original":"var a = new Ticket(new Customer(7, \"Mira\")); var b = new Ticket(new Customer(7, \"Mira\")); a.Customer.Name = \"Mira Sol\"; Check.That(b.Customer.Name == \"Mira\");","revised":"var customers = new Customers(); var a = new Ticket(customers.Get(7)); var b = new Ticket(customers.Get(7)); Check.That(ReferenceEquals(a.Customer, b.Customer)); a.Customer.Name = \"Mira Sol\"; Check.That(b.Customer.Name == \"Mira Sol\");"},"python":{"original":"a = Ticket(Customer(7, 'Mira'))\nb = Ticket(Customer(7, 'Mira'))\na.customer.name = 'Mira Sol'\nassert b.customer.name == 'Mira'","revised":"customers = Customers()\na = Ticket(customers.get(7))\nb = Ticket(customers.get(7))\nassert a.customer is b.customer\na.customer.name = 'Mira Sol'\nassert b.customer.name == 'Mira Sol'"}};
 
-**Change Value to Reference** makes objects representing the same identity share one authoritative instance instead of carrying independent copies. A customer with identifier 7 should not become two different current customers merely because that customer bought two tickets. [1](#source-1)
+Make two tickets for customer 7. Give each a separately constructed customer called Mira. Change the name through the first ticket and read it through the second. Both objects still say their customer ID is 7, but only one now says Mira Sol. Equality of IDs did nothing to connect the two writes.
 
-Here, *value* and *reference* describe how the application treats identity. This is not an instruction to replace a C# `struct` with a `class`; every customer below is already a class instance.
+## Decide what a ticket promises to show
 
-## Original version: two copies of the same customer
+A customer directory can return the same object each time a given ID is requested within one working context. Construct both tickets through it and the second read sees the name change. This makes current-profile display straightforward and gives the directory responsibility for entity lookup and lifetime.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -37,8 +41,6 @@ first.Customer.Name = "Mira Sol";
 Console.WriteLine(second.Customer.Name); // Mira
 ```
 
-Both instances say their identifier is 7, but they are separate mutable objects. Correcting the first name does not correct the second.
-
 </section>
 
 <section data-pilot-language="python">
@@ -62,13 +64,9 @@ first.customer.name = "Mira Sol"
 print(second.customer.name)  # Mira
 ```
 
-Matching identifiers do not automatically make the two objects share changes. They remain independent instances.
-
 </section>
 
-## Revised version: obtain the existing customer
-
-A small directory owns one customer instance per identifier. Tickets ask that directory for the customer instead of constructing another copy.
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -102,8 +100,6 @@ first.Customer.Name = "Mira Sol";
 Console.WriteLine(second.Customer.Name); // Mira Sol
 ```
 
-The two ticket properties point to the same object. There is now one in-memory name to update within this directory's lifetime.
-
 </section>
 
 <section data-pilot-language="python">
@@ -136,17 +132,9 @@ first.customer.name = "Mira Sol"
 print(second.customer.name)  # Mira Sol
 ```
 
-Both lookups return the same instance. Changing its name is visible through either ticket.
-
 </section>
 
-## Decide whether sharing is actually the requirement
-
-A current customer record often has identity. A historical ticket's printed passenger name may instead need to remain a snapshot. Sharing the current record would be wrong for that second requirement.
-
-The example intentionally changes how later edits propagate. Before making this move in real code, identify which consumers require a live identity and which require a saved value. Reconcile conflicting copies and choose who may update the authoritative instance.
-
-This directory is local, not a global singleton or a distributed consistency solution. Another process can still hold a different copy. Database transactions, cache invalidation, concurrent access, and object lifetime require their own decisions. Sharing removes one kind of duplication while introducing a responsibility to manage shared state deliberately.
+A ticket issued as a historical receipt may need exactly the opposite behavior. Print the name recorded at purchase even after the customer updates the profile. In that case store a snapshot. Shared in-memory identity also ends with the process or working context. Other processes need a persistence and refresh policy.
 
 ## Sources
 

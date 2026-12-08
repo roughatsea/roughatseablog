@@ -1,15 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Replace Type Code with State/Strategy
-description: "Replace a behavior-selecting code with an object that supplies the behavior, so the choice can change without changing the containing object's class."
+description: "Delegate to a replaceable behavior when a mode can change during an object's lifetime."
+question: "How can one player change movement behavior during play?"
 prerequisites: "Objects, interfaces or compatible methods, and composition."
 ---
 
 export const checks = {"csharp":{"original":"var player = new Player(); Check.That(player.Speed() == 3); player.Running = true; Check.That(player.Speed() == 6);","revised":"var player = new Player(new Walking()); Check.That(player.Speed() == 3); player.Use(new Running()); Check.That(player.Speed() == 6);"},"python":{"original":"player = Player()\nassert player.speed() == 3\nplayer.running = True\nassert player.speed() == 6","revised":"player = Player(Walking())\nassert player.speed() == 3\nplayer.use(Running())\nassert player.speed() == 6"}};
 
-**Replace Type Code with State/Strategy** replaces a code that selects behavior with an object that supplies that behavior. The containing object keeps its identity while the behavior object can be replaced. This is useful when the choice changes during the object's lifetime or does not belong in its inheritance hierarchy. [1](#source-1)
+A player walks at speed 3 and runs at speed 6. The original decision fits in one expression. A flag is cheap while speed is the only question. If adding swimming starts changing speed, stamina consumption and animation separately, the flag can turn into a mode check scattered across the player.
 
-## Original version: a player checks its movement flag
+## Keep the player and swap its movement
+
+Supply walking behavior, ask for speed, switch the same player to running, and ask again. The result changes from 3 to 6 while the player's identity stays put. This differs from picking a permanent player subtype at construction. That separation of the player from its replaceable movement behavior is called composition.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -36,9 +42,7 @@ class Player:
 
 </section>
 
-Walking yields speed 3; running yields 6. A real movement mode might also determine stamina use, animation, or terrain restrictions. Repeating the same flag check for all those operations could become troublesome.
-
-## Refactored version: the movement object supplies the answer
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -70,8 +74,6 @@ Console.WriteLine(player.Speed()); // 3
 player.Use(new Running());
 Console.WriteLine(player.Speed()); // 6
 ```
-
-The player is still the same object. Only its `movement` reference changes. `Speed` asks the current movement object for the result.
 
 </section>
 
@@ -106,17 +108,9 @@ player.use(Running())
 print(player.speed())  # 6
 ```
 
-Compatible `speed` methods provide interchangeable behavior without requiring an explicit base class. Callers must supply an object honoring that expectation.
-
 </section>
 
-## State and Strategy emphasize different reasons for the choice
-
-This example is Strategy-like: outside code chooses how movement works. A State design would emphasize the player's current condition and permitted transitions—for example, running stops when stamina is exhausted. Merely naming a class `State` does not implement transition rules.
-
-For only two fixed speeds, the original flag or a numeric setting may remain clearer. The refactoring becomes useful when behavior varies in several meaningful ways. It adds objects and a selection step; it does not eliminate the need to decide which behavior applies.
-
-The examples assume non-null compatible movement objects. Validation, transition restrictions, shared-state safety, and resource ownership must be added deliberately if the domain needs them.
+If an outside controller chooses among interchangeable movement policies, Strategy describes the design. If movement governs which transitions are legal and responds to events according to the current mode, State describes that emphasis. For the two fixed speeds by themselves, a flag or a data table is still an economical choice.
 
 ## Sources
 

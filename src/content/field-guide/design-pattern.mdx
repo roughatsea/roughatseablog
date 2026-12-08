@@ -1,25 +1,16 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Design Pattern
-description: "A design pattern is a reusable approach to a recurring kind of programming problem, not a block of code to paste into every program."
+question: "What does calling something an Adapter tell another engineer?"
+description: "Identify the client, the incompatible component, and the translation that connects them."
 prerequisites: "Classes, objects, constructors, and method calls. An interface is introduced in the example."
 ---
 
 export const checks = {"csharp":{"adapter":"Check.That(Math.Abs(new CelsiusAdapter(new OldThermometer(68)).ReadCelsius() - 20) < 0.000001); Check.That(new CelsiusAdapter(new OldThermometer(32)).ReadCelsius() == 0); Check.That(new CelsiusAdapter(new OldThermometer(212)).ReadCelsius() == 100);"},"python":{"adapter":"assert abs(CelsiusAdapter(OldThermometer(68)).read_celsius() - 20) < 0.000001\nassert CelsiusAdapter(OldThermometer(32)).read_celsius() == 0\nassert CelsiusAdapter(OldThermometer(212)).read_celsius() == 100"}};
 
-A **design pattern** is a reusable approach to a recurring kind of programming problem. It describes how pieces of code can work together. It is not a finished library, a particular language feature, or a badge that makes a program better. [1](#source-1)
-
-The easiest way to understand a pattern is to meet the problem first.
-
-## A thermometer that speaks the wrong units
-
-Suppose your application expects temperatures in Celsius, but an older thermometer provides Fahrenheit through a differently named method. You cannot change the thermometer's library. You can, however, put a small object between the library and your application.
-
-The object will call the old method, convert the value, and present the method your application expects. That arrangement is the **Adapter** pattern: a small piece of code translates an existing interface into a usable one.
+A temperature display expects Celsius. A working thermometer supplies Fahrenheit. You can change every display calculation or put the conversion at the point where the thermometer enters the system.
 
 <section data-pilot-language="csharp">
-
-`IThermometer` is an interface: it says that an object must provide `ReadCelsius`. The example's `OldThermometer` stands in for a library object whose reading we can set for a demonstration.
 
 ```csharp group=adapter role=types
 public interface IThermometer
@@ -64,13 +55,9 @@ IThermometer thermometer = new CelsiusAdapter(new OldThermometer(68));
 Console.WriteLine(thermometer.ReadCelsius()); // 20
 ```
 
-The calling code uses `ReadCelsius`. Only `CelsiusAdapter` knows about `ReadFahrenheit` and the conversion. The older object has not been modified or made into a subclass.
-
 </section>
 
 <section data-pilot-language="python">
-
-The application expects an object with `read_celsius`. Python does not require a declared interface for that method call. The example's `OldThermometer` stands in for a library object whose reading we can set for a demonstration.
 
 ```python group=adapter role=types
 class OldThermometer:
@@ -95,27 +82,13 @@ thermometer = CelsiusAdapter(OldThermometer(68))
 print(thermometer.read_celsius())  # 20.0
 ```
 
-The calling code uses `read_celsius`. Only `CelsiusAdapter` knows about `read_fahrenheit` and the conversion. The older object has not been modified or made into a subclass.
-
 </section>
 
-## What makes this a pattern?
+At a reading of 68, the thermometer still reports 68 and the display receives 20. The **Adapter** is the object in the middle. It offers the operation the client expects, delegates the reading to the existing device, and translates the result. With a new device that already speaks Celsius, the display can use it directly.
 
-The temperature formula is not the pattern. The reusable idea is **translating between what an existing component provides and what its caller needs**.
-
-The same arrangement could translate a vendor's `FetchText` operation into your application's `Read` operation, or turn a payment provider's response into your own result type. The details differ, but the participants have recognizable jobs: a caller, an existing component, and something that translates between them.
-
-A pattern name lets programmers discuss that arrangement without describing it from scratch every time. But the name is useful only after everyone understands the jobs it refers to.
-
-## A pattern still has a cost
-
-The adapter adds another object and another method call to follow. That is useful when several callers need the translation or when you want to keep vendor-specific details out of the application. If one small function reads a thermometer once, a direct conversion in that function may be sufficient.
-
-You also need to check meaning, not just method names. A temperature source that returns yesterday's reading is not interchangeable with one promising a current reading merely because both return numbers.
-
-Learn patterns as explanations of possible designs. Start with the difficulty in front of you, choose an arrangement that addresses it, and use the name to communicate what you did. Starting with “which pattern can I put here?” reverses that order.
+A **design pattern** names a recurring arrangement like this. “Use an Adapter” communicates which part is awkward, who should absorb the mismatch, and which code should remain able to use its old contract. If all you have is a number and one place to convert it, a unit-conversion function can do the job. The object boundary pays for itself when it also shields clients from the device interface.
 
 ## Sources
 
-1. <span id="source-1"></span>[Microsoft — Cloud design patterns](https://learn.microsoft.com/en-us/azure/architecture/patterns/), examples of patterns described through problems, solutions, and trade-offs.
-2. Erich Gamma, Richard Helm, Ralph Johnson, and John Vlissides, *Design Patterns: Elements of Reusable Object-Oriented Software*, Adapter chapter. The thermometer example here is original.
+- [Microsoft — Cloud design patterns](https://learn.microsoft.com/en-us/azure/architecture/patterns/)
+- Erich Gamma, Richard Helm, Ralph Johnson, and John Vlissides, *Design Patterns: Elements of Reusable Object-Oriented Software*, Adapter chapter

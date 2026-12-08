@@ -1,17 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Move Field
-description: "Move Field relocates stored data to the object whose responsibilities it supports."
+description: "Put a field on the object whose rules and lifetime govern that value."
+question: "Why do I need a video to find the encoder's bitrate?"
 prerequisites: "Objects, fields, constructors, and properties."
 ---
 
 export const checks = {"csharp":{"original":"Check.That(new Video(\"Harbor\", 128).EncodingLabel() == \"opus 128\");","revised":"Check.That(new Video(\"Harbor\", 128).EncodingLabel() == \"opus 128\");"},"python":{"original":"assert Video('Harbor', 128).encoding_label() == 'opus 128'","revised":"assert Video('Harbor', 128).encoding_label() == 'opus 128'"}};
 
-**Move Field** relocates stored data to a more appropriate object and redirects the code that reads or writes it. The question is which object should own the value, not which file has spare room. [1](#source-1)
+An encoder has a codec setting, while the video object carries the bitrate. To produce the text `opus 128`, the formatter reads one fact from each object. A second export profile for the same video makes that ownership especially awkward. Which profile should the video's bitrate describe?
 
-## Original version: an encoding setting is stored on the video
+## Move the setting into the profile
 
-A video has a title and encoding settings. Its codec is in an encoding object, but its bitrate is stored separately on the video.
+Hand the bitrate to the encoding options at construction. The video can keep accepting the same arguments and returning the same label while internally holding the new owner. This preserves one source of truth. Leaving a writable copy on both objects would require a synchronization rule.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -59,9 +63,7 @@ class Video:
 
 </section>
 
-The label combines two encoding facts stored in different objects. Any operation that needs the complete encoding choice must collect those facts again.
-
-## Refactored version: keep the encoding facts together
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -89,8 +91,6 @@ public sealed class Video
 }
 ```
 
-The constructor still accepts the same arguments, but stores bitrate in `EncodingOptions`. `EncodingLabel` reads it from that new location.
-
 </section>
 
 <section data-pilot-language="python">
@@ -112,17 +112,9 @@ class Video:
         return self._encoding.codec + " " + str(self._encoding.bitrate)
 ```
 
-The public construction and label result stay the same. Bitrate now lives with the codec it configures.
-
 </section>
 
-## Keep one authoritative value
-
-Do not leave independently writable copies in both objects. During migration, an old property can forward to the new field; two separate values can drift apart.
-
-Check whether the receiving object is shared. Moving a per-video setting into one encoding object used by many videos could unintentionally make them share future edits. This example creates an encoding object for each video.
-
-Stored schemas, serialization, and external consumers may also need migration. Moving an in-memory field is not automatically a safe database change. The useful result is clearer ownership with the same required behavior, not simply a smaller class.
+Check the old field's meaning first. A source file's measured bitrate and an encoder's target bitrate can legitimately differ. If those are what the two callers need, model two distinct values. Moving one field is correct only when the original readers meant the same thing.
 
 ## Sources
 

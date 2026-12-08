@@ -1,27 +1,19 @@
 #!/usr/bin/env python3
 """Read-only checks of the live published replacements; save evidence for review."""
-from html.parser import HTMLParser
+import argparse
 from pathlib import Path
 import json
+import runpy
 import time
 from urllib.request import Request, urlopen
 
-class Page(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.published = 0
-        self.headings = 0
-        self.noindex = False
-    def handle_starttag(self, tag, attrs):
-        attrs = dict(attrs)
-        if tag == 'article' and attrs.get('data-publication') == 'published':
-            self.published += 1
-        if tag == 'h1':
-            self.headings += 1
-        if tag == 'meta' and attrs.get('name') == 'robots' and 'noindex' in attrs.get('content', ''):
-            self.noindex = True
-
-slugs = ['open-closed-principle', 'switch-statements', 'deadlocks-and-lock-discipline']
+gate = runpy.run_path(str(Path(__file__).with_name('test-field-guide-complete.py')))
+articles = gate['load_inventory']()
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('slugs', nargs='*', help='Canonical article slugs to check on the published site')
+slugs = parser.parse_args().slugs or ['open-closed-principle', 'switch-statements', 'deadlocks-and-lock-discipline']
+if set(slugs) - set(articles):
+    parser.error('Unknown article: ' + ', '.join(sorted(set(slugs) - set(articles))))
 out = Path('verification/field-guide/production')
 out.mkdir(parents=True, exist_ok=True)
 report = []
@@ -32,11 +24,9 @@ for slug in slugs:
         body = response.read().decode('utf-8')
         status = response.status
         final_url = response.url
-    (out / (slug + '.html')).write_text(body)
-    page = Page()
-    page.feed(body)
-    assert status == 200 and page.published == 1 and page.headings == 1 and not page.noindex, (slug, status, page.__dict__)
-    assert 'Recognize it when' not in body, slug
-    report.append({'url': url, 'resolved_url': final_url, 'status': status, 'published_layout': True, 'indexable': True})
+    (out / (slug + '.html')).write_text(body, encoding='utf-8')
+    assert status == 200, (slug, status)
+    result = gate['check_article'](body, slug, articles[slug])
+    report.append(result | {'url': url, 'resolved_url': final_url, 'status': status})
 (out / 'report.json').write_text(json.dumps(report, indent=2))
-print('PASS live production: all three canonical routes serve the indexable approved-article layout')
+print(f'PASS live production: {len(report)} sampled articles match their canonical metadata and displayed examples')

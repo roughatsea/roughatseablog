@@ -1,19 +1,18 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Introduce Local Extension
-description: "Introduce Local Extension groups extra operations around a library type you do not control, usually using a wrapper."
+description: "A local extension gives a related set of application-specific operations a common home alongside a library value."
+question: "When should several helpers around a library date become one type?"
 prerequisites: "Classes, composition, and date arithmetic."
 ---
 
 export const checks = {"csharp":{"example":"var friday = new WeekdayDate(new DateOnly(2026, 9, 25)); Check.That(!friday.IsWeekend); Check.That(friday.Next().Value == new DateOnly(2026, 9, 28)); Check.That(new WeekdayDate(new DateOnly(2026, 9, 26)).IsWeekend);"},"python":{"example":"friday = WeekdayDate(date(2026, 9, 25))\nassert not friday.is_weekend\nassert friday.next().value == date(2026, 9, 28)\nassert WeekdayDate(date(2026, 9, 26)).is_weekend"}};
 
-**Introduce Local Extension** creates a local type that adds useful operations around a library type you do not control. A wrapper stores the library value and supplies the extra behavior. Inheritance is another possibility only when the library type supports safe subclassing. [1](#source-1)
+A Monday-through-Friday scheduling rule shows up in two forms. One piece of code asks whether a date is a weekend, another advances until it finds a weekday. They should agree on what counts as a weekend. Collecting them on a small wrapper lets the second operation ask the first.
 
-## Give a group of date rules one home
+## Follow a Friday through the wrapper
 
-Suppose several screens need to identify weekends and advance to the next weekday. Rather than scattering that arithmetic across screens, create a small wrapper around the platform date.
-
-The rule here is specifically Monday through Friday. Holidays, time zones, and working hours are outside its scope.
+Start with Friday, September 25, 2026. Adding a day gives Saturday, the weekend predicate keeps the loop moving, and the result wraps Monday, September 28. The caller can inspect the underlying date when passing it to a library. Notice that this wrapper can hold Saturdays during the calculation. Its name alone does not validate the input.
 
 <section data-pilot-language="csharp">
 
@@ -49,8 +48,6 @@ var day = new WeekdayDate(new DateOnly(2026, 9, 25));
 Console.WriteLine(day.Next().Value); // Monday, September 28
 ```
 
-`Value` retains the platform date. `IsWeekend` names one rule, and `Next` reuses it. Calling `Next` creates a new wrapper rather than modifying `day`.
-
 </section>
 
 <section data-pilot-language="python">
@@ -83,17 +80,9 @@ day = WeekdayDate(date(2026, 9, 25))
 print(day.next().value)  # 2026-09-28
 ```
 
-The wrapper retains a `date`, adds named rules, and returns another wrapper for the next weekday. It does not modify Python's built-in date implementation.
-
 </section>
 
-## Decide whether a wrapper is worth carrying
-
-The alternative is ordinary functions accepting dates. With only these two operations, that may be simpler. A wrapper becomes more attractive when a larger, coherent set of operations belongs to a domain-specific date concept.
-
-Callers now distinguish the wrapper from the underlying date and may need to unwrap `Value` or `value` when calling a library. Decide how equality, formatting, serialization, and further arithmetic should work rather than assuming they are inherited automatically. This wrapper deliberately does not implement value equality.
-
-Unlike an Adapter, the primary purpose here is to add operations, not to translate an incompatible interface into an existing one. Keep the extension small and explicit; do not accidentally create an incomplete replacement for the standard date library.
+For one date operation, a free function costs less conversion at call sites. A wrapper gains value when related rules are used together or carry context such as a regional calendar. If you need to unwrap and rewrap at every step, inspect the boundary where platform dates enter your own code.
 
 ## Sources
 

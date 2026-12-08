@@ -1,25 +1,16 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Dependency and Supply-Chain Security
-description: "Protect the code, dependencies, build systems, and release artifacts your application relies on—not just the source files your team writes."
+description: "An integrity check compares downloaded bytes with an independently trusted expectation. Provenance establishes where that expectation came from."
+question: "What do you learn when a downloaded package matches its expected hash?"
 prerequisites: "Package managers, build pipelines, hashes, and release artifacts."
 ---
 
 export const checks = {"csharp":{"example":"Check.That(ArtifactCheck.Matches(System.Text.Encoding.UTF8.GetBytes(\"approved artifact\" + (char)10), ArtifactCheck.ApprovedHash)); Check.That(!ArtifactCheck.Matches(System.Text.Encoding.UTF8.GetBytes(\"modified artifact\" + (char)10), ArtifactCheck.ApprovedHash));"},"python":{"example":"assert matches(b'approved artifact' + bytes([10]), APPROVED_HASH)\nassert not matches(b'modified artifact' + bytes([10]), APPROVED_HASH)"}};
 
-**Dependency security** examines the external components an application uses. **Software supply-chain security** also protects how source, dependencies, build tools, credentials, and release artifacts are selected and transformed on their way to production. A secure function cannot compensate for a build pipeline that substitutes a malicious package. [1](#source-1)
+Your build expects a particular artifact. It downloads some bytes and computes their SHA-256 digest. If one byte changed in transit or the wrong file arrived, comparison with the independently recorded digest is expected to fail. The example checks that exact relationship.
 
-## Follow one dependency all the way to deployment
-
-Before adding a library, identify its intended publisher, maintenance practices, permissions, and transitive dependencies. Review changes to dependency declarations and lockfiles. A familiar package name is not proof that a similarly spelled package is the same project.
-
-A lockfile records particular dependency resolutions. Reproducible installation and verified artifact integrity reduce accidental or malicious substitution. They do not establish that the selected version contains no vulnerabilities or malicious behavior.
-
-After installation, the build pipeline needs its own protection: minimal credentials, controlled execution of untrusted contributions, reviewable build scripts, and isolated artifacts. In GitHub Actions, pinning third-party actions to full commit identifiers avoids relying on a movable tag; the selected commit must still be reviewed and updated responsibly. [2](#source-2)
-
-## Verify bytes against an independently trusted expectation
-
-This example checks the bytes of a tiny pretend artifact against a SHA-256 value recorded in an already trusted manifest. The expected value was computed for the exact UTF-8 text `approved artifact` followed by a newline.
+A matching digest establishes that the bytes match what you approved. It does not explain why the approved package deserves access to your build environment.
 
 <section data-pilot-language="csharp">
 
@@ -43,8 +34,6 @@ byte[] downloaded = System.Text.Encoding.UTF8.GetBytes("approved artifact\n");
 Console.WriteLine(ArtifactCheck.Matches(downloaded, ArtifactCheck.ApprovedHash)); // True
 ```
 
-The function never executes the artifact. Changing its contents makes the check fail. A hash from an untrusted source, however, would let an attacker supply both malicious bytes and their matching hash.
-
 </section>
 
 <section data-pilot-language="python">
@@ -65,19 +54,9 @@ downloaded = b"approved artifact\n"
 print(matches(downloaded, APPROVED_HASH))  # True
 ```
 
-This establishes equality with a trusted byte-level expectation. It does not authenticate a publisher, verify a signature, inspect source, or prove that the approved bytes are safe.
-
 </section>
 
-## Inventory, provenance, and vulnerability checks answer different questions
-
-A software bill of materials records included components. It helps determine whether a newly disclosed issue affects a deployed release, but is not a clean bill of health.
-
-Provenance records how an artifact was built. Its signature and identity must be verified against a trusted policy; merely attaching a provenance file proves nothing. Vulnerability scanning compares components with known issues, while review and testing address other risks. Unknown vulnerabilities and compromised legitimate publishers remain possible. [1](#source-1)
-
-Keep a process for updates, emergency revocation, and rebuilding affected releases. Pinning forever can preserve known vulnerable software just as reliably as it preserves good software.
-
-The sample hash check is one small part of this chain. The complete protection comes from maintaining trustworthy relationships between reviewed source, selected dependencies, authorized builds, and the exact artifact deployed—not from treating any single scanner badge as a guarantee.
+A lockfile keeps the selection repeatable. Review changes to it as changes to the software you will execute. Signatures and provenance records can connect an artifact with an expected publisher or build. They still depend on a trust decision about that publisher and on protecting the build's credentials.
 
 ## Sources
 

@@ -1,17 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Replace Nested Conditional with Guard Clauses
-description: "Handle exceptional or disqualifying cases early so the normal path does not sit inside a growing pyramid of conditions."
+description: "Flatten nested checks into ordered guard clauses while preserving their precedence."
+question: "Which error wins when an order is both missing and cancelled?"
 prerequisites: "Conditionals, early returns, and nullable values."
 ---
 
 export const checks = {"csharp":{"original":"Check.That(Orders.Label(null, false) == \"Missing order\"); Check.That(Orders.Label(\"42\", true) == \"Cancelled\"); Check.That(Orders.Label(\"42\", false) == \"Order 42\");","revised":"Check.That(Orders.Label(null, true) == \"Missing order\"); Check.That(Orders.Label(\"42\", true) == \"Cancelled\"); Check.That(Orders.Label(\"42\", false) == \"Order 42\");"},"python":{"original":"assert label(None, False) == 'Missing order'\nassert label('42', True) == 'Cancelled'\nassert label('42', False) == 'Order 42'","revised":"assert label(None, True) == 'Missing order'\nassert label('42', True) == 'Cancelled'\nassert label('42', False) == 'Order 42'"}};
 
-A **guard clause** handles a special case immediately, often by returning or throwing. **Replace Nested Conditional with Guard Clauses** uses those early exits to leave the normal case outside unnecessary nesting. [1](#source-1)
+Most readers want to find the line that formats an ordinary order. In the original implementation that line lives inside two conditionals. Pulling the exceptional cases up front makes it visible, but it also forces an important question about the old behavior. Can two exceptional cases be true at once?
 
-## Original version: the useful result is inside two conditions
+## Try the overlapping case first
 
-An order label reports a missing order first, a cancelled order second, and otherwise prints its number.
+Give the formatter a missing number and set cancelled to true. It must say `Missing order` because the old outer condition checked the number first. Return for that condition, then return for cancellation. Once both guards pass, the final line can safely use the number.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -56,9 +60,7 @@ def label(number, cancelled):
 
 </section>
 
-To read the normal result, we mentally carry both conditions: a number exists and the order is not cancelled.
-
-## Refactored version: finish the special cases first
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -89,15 +91,7 @@ def label(number, cancelled):
 
 </section>
 
-After the guards, the remaining path has a number and is not cancelled. The final line can express the ordinary result without further indentation.
-
-## The order of guards is part of behavior
-
-A missing number combined with `cancelled = true` still returns `Missing order`, because that check remains first. Reversing the guards would change the precedence of two conditions that can both hold.
-
-Also examine side effects and code after the original conditional. An early return must not skip work that previously ran for every case. Prefer structured cleanup rather than relying on readers to notice which return bypasses a resource release.
-
-Guard clauses are most useful when several cases clearly terminate the operation. Nested conditionals can still communicate a genuine decision tree well. The aim is to make the path easy to follow, not to enforce zero nesting in every method.
+Guards are a way of recording facts about the remainder of the method. They work well when each rejected case is complete. If both branches need common cleanup or if the exceptions are genuine alternatives of equal weight, inspect where those actions should occur before inserting early returns.
 
 ## Sources
 

@@ -2,14 +2,14 @@
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Extract Interface
 description: "Name the operations a caller needs in a separate interface so the caller does not have to depend on one concrete implementation."
-prerequisites: "Classes, methods, and constructor parameters."
+question: "What does a text reader actually require from its source?"
 ---
 
 export const checks = {"csharp":{"original":"Check.That(new Reader(new MemoryText(\"Harbor\")).Show() == \"Harbor\");","revised":"Check.That(new Reader(new MemoryText(\"Harbor\")).Show() == \"Harbor\"); Check.That(new Reader(new EmptyText()).Show() == \"\");"},"python":{"original":"assert Reader(MemoryText('Harbor')).show() == 'Harbor'","revised":"assert Reader(MemoryText('Harbor')).show() == 'Harbor'\nassert Reader(EmptyText()).show() == ''"}};
 
-**Extract Interface** gives a caller's required operations a separate name and contract. The caller can then depend on that capability rather than on one concrete class. An implementation still has to supply the actual behavior. [1](#source-1)
+A reader displays the string it receives from memory. To preview a blank document, you want to supply a different object that always returns an empty string. The reader only asks its source to read. Declaring that it requires a particular memory-backed class makes the contract broader than its use.
 
-## Original version: the reader asks for a particular storage class
+## The current code
 
 <section data-pilot-language="csharp">
 
@@ -51,9 +51,9 @@ class Reader:
 
 </section>
 
-The reader needs text, not necessarily the particular in-memory implementation. Python's annotation documents a concrete type but does not enforce it at runtime.
+## Name the one required operation
 
-## Refactored version: name the text-reading capability
+**Extract Interface** gives the reader a text source with one operation returning a string. The memory source meets that contract. So does the empty source. In C# both classes declare the interface. A Python protocol describes the methods the type checker should expect, and calls still use ordinary method lookup. [1](#source-1)
 
 <section data-pilot-language="csharp">
 
@@ -80,7 +80,10 @@ public sealed class Reader
 }
 ```
 
-The reader accepts `ITextSource`. Both shown implementations honor the promise to return a string, including the empty-string case.
+```csharp group=revised role=run
+Console.WriteLine(new Reader(new MemoryText("Harbor")).Show()); // Harbor
+Console.WriteLine(new Reader(new EmptyText()).Show().Length);  // 0
+```
 
 </section>
 
@@ -116,15 +119,14 @@ class Reader:
         return self._source.read()
 ```
 
-The protocol documents the expected shape for readers and static tools. Implementations need not inherit from it to be compatible. Runtime calls still rely on the supplied object providing the method.
+```python group=revised role=run
+print(Reader(MemoryText("Harbor")).show())  # Harbor
+print(len(Reader(EmptyText()).show()))      # 0
+```
 
 </section>
 
-## Extract a contract, not a photocopy
-
-An interface need not reproduce every public method of the original class. Include what the client needs, and describe relevant semantics: missing data, errors, ownership, and whether repeated calls can differ.
-
-The old in-memory result remains unchanged; the empty implementation demonstrates substitution, not a requirement to create several classes for every interface. A single implementation can justify an interface when it protects a real boundary or supports controlled tests. Conversely, an interface with no useful boundary can add needless navigation.
+Let the consumer determine what belongs in this contract. Adding storage-specific methods such as clearing a buffer would force an empty source to pretend it has a buffer. Also agree on behavior: an empty string is a valid blank document here. A source that failed to read needs a separate way to report that failure.
 
 ## Sources
 

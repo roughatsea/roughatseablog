@@ -8,12 +8,13 @@ spec = importlib.util.spec_from_file_location('publication_gate', Path(__file__)
 gate = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gate)
 
-SOURCE = {'title': 'A Test Lesson', 'description': 'A specific lesson.',
+SOURCE = {'title': 'A Test Lesson', 'description': 'A specific lesson.', 'question': 'What changes at the call site?',
           'snippets': [('csharp', 'Console.WriteLine(7);'), ('python', 'print(7)')]}
 HTML = '''<!doctype html><html><head><title>A Test Lesson — Software Engineering Field Guide</title>
 <meta name="description" content="A specific lesson.">
 <link rel="canonical" href="https://www.roughatsea.com/guides/software-engineering/test-lesson/">
 </head><body><article data-field-guide-pilot data-publication="published"><h1>A Test Lesson</h1>
+<p class="article-question">What changes at the call site?</p>
 <div class="pilot-body"><p>''' + ('This is a concrete example with an introduced subject and action. ' * 9) + '''</p>
 <section data-pilot-language="csharp"><pre data-language="csharp"><code>Console.WriteLine(7);</code></pre></section>
 <section data-pilot-language="python"><pre data-language="python"><code>print(7)</code></pre></section>
@@ -34,6 +35,21 @@ class PublicationGateTests(unittest.TestCase):
     def test_changed_displayed_code_fails(self):
         with self.assertRaisesRegex(AssertionError, 'displayed code differs'):
             self.check(HTML.replace('print(7)', 'print(8)'))
+
+    def test_stale_article_question_fails(self):
+        with self.assertRaisesRegex(AssertionError, 'article question'):
+            self.check(HTML.replace(SOURCE['question'], 'Which term is this?'))
+
+    def test_index_requires_each_articles_own_question(self):
+        inventory = {f'entry-{i}': dict(SOURCE, question=f'What happens at step {i}?') for i in range(206)}
+        html = ''.join(
+            f'<article data-guide-card><h2><a href="{gate.BASE_PATH}{slug}/">{entry["title"]}</a></h2>'
+            f'<p class="card-question">{entry["question"]}</p><p class="definition-text">{entry["description"]}</p></article>'
+            for slug, entry in inventory.items()
+        )
+        self.assertTrue(gate.check_index(html, inventory)['questions_match'])
+        with self.assertRaisesRegex(AssertionError, 'index question'):
+            gate.check_index(html.replace('What happens at step 1?', 'What happens at step 3?'), inventory)
 
     def test_duplicate_heading_fails(self):
         with self.assertRaisesRegex(AssertionError, 'one article heading'):

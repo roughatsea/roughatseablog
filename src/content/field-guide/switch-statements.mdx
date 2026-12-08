@@ -1,0 +1,71 @@
+---
+layout: ../../layouts/FieldGuidePilotLayout.astro
+title: 'Switch Statements'
+question: "Is adding another switch case actually a design problem?"
+description: "Distinguish a small local choice from a policy scattered across decisions."
+prerequisites: "Conditional branches and looking up a value by key."
+---
+
+export const checks = {"csharp":{"example":"Check.That(Membership.For(\"regular\") == new Benefits(5, 30)); Check.That(Membership.For(\"plus\") == new Benefits(2, 45));"},"python":{"example":"assert rules[\"regular\"] == Benefits(5, 30)\nassert rules[\"plus\"] == Benefits(2, 45)"}};
+
+Regular members pay five tokens for shipping and can return purchases for 30 days. Premium members pay zero and have 60 days. Picture two switches, one in checkout and a second in returns. If Plus members pay two tokens and get 45 days, updating only the checkout switch will sell a tier the returns desk cannot recognize.
+
+<section data-pilot-language="csharp">
+
+```csharp group=example role=types
+public sealed record Benefits(int ShippingFee, int ReturnDays);
+
+public static class Membership
+{
+    private static readonly Dictionary<string, Benefits> rules = new()
+    {
+        ["regular"] = new Benefits(5, 30),
+        ["premium"] = new Benefits(0, 60),
+        ["plus"] = new Benefits(2, 45)
+    };
+
+    public static Benefits For(string tier) => rules[tier];
+}
+```
+
+```csharp group=example role=run
+Benefits plus = Membership.For("plus");
+Console.WriteLine($"{plus.ShippingFee} tokens, {plus.ReturnDays} days"); // 2 tokens, 45 days
+```
+
+</section>
+
+<section data-pilot-language="python">
+
+```python group=example role=types
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Benefits:
+    shipping_fee: int
+    return_days: int
+
+
+rules = {
+    "regular": Benefits(5, 30),
+    "premium": Benefits(0, 60),
+    "plus": Benefits(2, 45),
+}
+```
+
+```python group=example role=run
+plus = rules["plus"]
+print(f"{plus.shipping_fee} tokens, {plus.return_days} days")  # 2 tokens, 45 days
+```
+
+</section>
+
+One table now groups both answers under the same membership name. Look at the Plus row. You can read its whole policy there and see precisely what an additional tier requires. An unknown tier fails lookup in either language. The **Switch Statements** smell was the repeated need to classify members. A single switch that returned the same pair of values would solve it just as well.
+
+If new tiers start calculating shipping from weight and destination, values alone may stop fitting the rows. At that point a pricing function per tier could earn its place. Count the decisions that must agree and look at how they change before introducing a class hierarchy.
+
+## Sources
+
+- Martin Fowler, *Refactoring*, second edition, “Repeated Switches”.
+- [Martin Fowler — Replace Conditional with Polymorphism](https://refactoring.com/catalog/replaceConditionalWithPolymorphism.html)

@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'src/pages/guides/software-engineering/**'
+      - 'src/content/field-guide/**'
+      - 'src/data/field-guide-revisions.ts'
       - 'src/data/field-guide/**'
       - '.github/workflows/field-guide-snapshot.yml'
   workflow_dispatch:
@@ -21,8 +23,8 @@ jobs:
         run: |
           from pathlib import Path
           from zipfile import ZipFile, ZIP_DEFLATED
-          roots = ['src/data/code-guru', 'src/data/field-guide', 'src/pages/guides/software-engineering', 'src/layouts', 'src/styles', 'src/components', 'scripts', '.github/workflows']
-          singles = ['src/data/software-engineering-guide.js', 'package.json', 'package-lock.json', 'astro.config.mjs', 'tsconfig.json', 'vercel.json', 'experiments/style_guide.md', 'experiments/unintroduced_referents.md']
+          roots = ['src/data/code-guru', 'src/data/field-guide', 'src/content/field-guide', 'src/pages/guides/software-engineering', 'src/layouts', 'src/styles', 'src/components', 'scripts', '.github/workflows']
+          singles = ['src/data/software-engineering-guide.js', 'src/data/field-guide-revisions.ts', 'package.json', 'package-lock.json', 'astro.config.mjs', 'tsconfig.json', 'vercel.json', 'experiments/style_guide.md', 'experiments/unintroduced_referents.md']
           with ZipFile('field-guide-editorial-source.zip', 'w', ZIP_DEFLATED) as archive:
               for root in roots:
                   for path in Path(root).rglob('*'):

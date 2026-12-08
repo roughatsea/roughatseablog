@@ -1,17 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Remove Control Flag
-description: "Replace a variable used only to steer a loop with direct control flow such as break or return."
+description: "Exit directly when a control flag merely delays an already-known branch or return."
+question: "Is this flag holding business state or just telling the loop to stop?"
 prerequisites: "Loops, Boolean variables, break, and return."
 ---
 
 export const checks = {"csharp":{"original":"Check.That(Search.Contains(new[] { 1, 2, 3 }, 2)); Check.That(!Search.Contains(Array.Empty<int>(), 2));","revised":"Check.That(Search.Contains(new[] { 1, 2, 3 }, 2)); Check.That(!Search.Contains(Array.Empty<int>(), 2));"},"python":{"original":"assert contains([1, 2, 3], 2)\nassert not contains([], 2)","revised":"assert contains([1, 2, 3], 2)\nassert not contains([], 2)"}};
 
-**Remove Control Flag** replaces a variable whose only job is to steer execution with direct control flow such as `break` or `return`. Instead of remembering that the loop should stop, the code stops at the point where that decision is made. [1](#source-1)
+Search an array for 7. When you find it, the original loop sets `found`, advances the index, rechecks the loop condition, and eventually returns that flag. After the comparison succeeds, the function already knows everything its caller asked for. Following the flag adds no further evidence.
 
-## Original version: set a flag, check it on the next iteration
+## Return at the point of discovery
 
-This search operates on an ordinary in-memory array or list of integers.
+Return true on the match. Reaching the end means no item matched, including when the input was empty, so return false there. These two exits state exactly what they establish about the search. A language's built-in membership operation is also a good choice in production.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -49,9 +53,7 @@ def contains(values, target):
 
 </section>
 
-`found` both records the answer and controls whether another iteration should occur. The reader must follow its assignment back to the loop condition.
-
-## Refactored version: return when the answer is known
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -83,15 +85,7 @@ def contains(values, target):
 
 </section>
 
-The first match immediately determines the result. Reaching the end means no match exists. An empty collection returns false in either version.
-
-## Choose the right exit
-
-Use `break` when work after the loop must still run; use `return` when the whole function's answer is already known. An early return that skips required saving or cleanup is not equivalent to merely ending a loop. Resource-management constructs and `finally` blocks still deserve inspection.
-
-This example preserves which integer values are compared before a match. Replacing an index-based loop over a custom or lazily evaluated object may have additional consequences, so verify the actual collection semantics.
-
-A flag can also represent meaningful state rather than incidental control flow. A cancellation request shared between operations is not just a local loop flag to delete. The refactoring is useful when a variable restates control flow that the language can express more directly.
+Consider code that must report the number of elements visited after every search. An immediate return could skip the reporting step. You might break the loop and keep a result for the common epilogue instead. A flag with a second consumer can hold state that the caller still needs.
 
 ## Sources
 

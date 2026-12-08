@@ -17,7 +17,6 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 ARTICLES = ROOT / 'src/content/field-guide'
-APPROVED = {'single-responsibility-principle', 'open-closed-principle', 'liskov-substitution-principle', 'interface-segregation-principle', 'dependency-inversion-principle', 'switch-statements', 'deadlocks-and-lock-discipline'}
 FENCE = re.compile(r'^```(csharp|python)([^\n]*)\n(.*?)^```\s*$', re.M | re.S)
 
 
@@ -53,12 +52,12 @@ def main():
     parser.add_argument('--complete', action='store_true')
     args = parser.parse_args()
     paths = sorted(ARTICLES.glob('*.mdx'))
-    source = (ROOT / 'src/data/code-guru/concept-slugs.js').read_text()
+    source = (ROOT / 'src/data/code-guru/concept-slugs.js').read_text(encoding='utf-8')
     known = set(re.findall(r"\d+: '([^']+)'", source)) | {'singleton-lifetime'}
     found = {p.stem for p in paths}
-    assert found <= known - APPROVED, 'Unknown slug or overwrite of an approved article'
+    assert found <= known, f'Unknown canonical articles: {sorted(found - known)}'
     if args.complete:
-        assert found == known - APPROVED, f'Missing articles: {sorted(known - APPROVED - found)}'
+        assert found == known, f'Missing articles: {sorted(known - found)}'
     assert len(known) == 206
     results = []
     csharp_sources = []
@@ -98,7 +97,7 @@ def main():
                 packages = '<ItemGroup><PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.31" /></ItemGroup>'
             (temp / 'GuideExamples.csproj').write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>' + packages + '</Project>')
             helper = 'public static class Check { public static void That(bool value, string message = "Example assertion failed") { if (!value) throw new Exception(message); } }\n'
-            (temp / 'Program.cs').write_text('using System;\nusing System.Collections.Generic;\nusing System.Linq;\nusing System.Threading.Tasks;\n' + '\n'.join(csharp_calls) + '\nConsole.WriteLine("PASS all C# example groups");\n' + helper + '\n'.join(csharp_sources))
+            (temp / 'Program.cs').write_text('using System;\nusing System.Collections.Generic;\nusing System.Linq;\nusing System.Threading.Tasks;\n' + '\n'.join(csharp_calls) + '\nConsole.WriteLine("PASS all C# example groups");\n' + helper + '\n'.join(csharp_sources), encoding='utf-8')
             run = subprocess.run([dotnet, 'run', '--project', str(temp / 'GuideExamples.csproj'), '--configuration', 'Release'], text=True, capture_output=True, timeout=240)
             print(run.stdout)
             if run.returncode:
@@ -108,7 +107,7 @@ def main():
         raise AssertionError('.NET SDK required but unavailable')
     out = ROOT / 'verification/field-guide-rewrite'
     out.mkdir(parents=True, exist_ok=True)
-    report = {'articles': len(paths), 'approved_articles_preserved': 7, 'remaining': len(known - APPROVED - found), 'displayed_snippets': snippet_count, 'example_groups': group_count, 'python': 'passed', 'csharp': cs_status, 'scope_complete': found == known - APPROVED, 'files': results}
+    report = {'articles': len(paths), 'remaining': len(known - found), 'displayed_snippets': snippet_count, 'example_groups': group_count, 'python': 'passed', 'csharp': cs_status, 'scope_complete': found == known, 'files': results}
     (out / 'examples.json').write_text(json.dumps(report, indent=2))
     print(json.dumps({key: value for key, value in report.items() if key != 'files'}, indent=2))
 

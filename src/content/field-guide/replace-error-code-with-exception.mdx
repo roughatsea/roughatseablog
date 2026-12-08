@@ -2,16 +2,14 @@
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Replace Error Code with Exception
 description: "Report an operation's failure with an exception instead of returning a special value that callers can accidentally treat as success."
-prerequisites: "Return values, exceptions, and error handling."
+question: "How can a caller accidentally count an inventory shortage as stock?"
 ---
 
 export const checks = {"csharp":{"original":"Check.That(Inventory.Reserve(5, 2) == 3); Check.That(Inventory.Reserve(1, 2) == -1);","revised":"Check.That(Inventory.Reserve(5, 2) == 3); bool failed = false; try { Inventory.Reserve(1, 2); } catch (InvalidOperationException) { failed = true; } Check.That(failed);"},"python":{"original":"assert reserve(5, 2) == 3\nassert reserve(1, 2) == -1","revised":"assert reserve(5, 2) == 3\ntry:\n    reserve(1, 2)\nexcept RuntimeError:\n    pass\nelse:\n    raise AssertionError('shortage was not reported')"}};
 
-**Replace Error Code with Exception** reports a failure by raising an exception rather than returning a special value. This separates a successful result from an error that callers might otherwise forget to check. It also changes control flow, so every affected caller needs review. [1](#source-1)
+Suppose a warehouse has five units and reserves two. Returning three tells the caller exactly what remains. With one unit on hand and two requested, the old function returns −1. The same integer result now means either a quantity or a failed reservation. A caller that adds the result to a total can quietly subtract one.
 
-## Original version: minus one secretly means failure
-
-A simplified reservation calculation returns the remaining inventory. Inputs are nonnegative counts; a request larger than availability cannot be fulfilled. No shared inventory is modified in this arithmetic example.
+## The current code
 
 <section data-pilot-language="csharp">
 
@@ -39,9 +37,9 @@ def reserve(available, requested):
 
 </section>
 
-A caller forgetting the sentinel check can display “minus one items remaining” or persist the error code as if it were a valid result.
+## Make the shortage take a different path
 
-## Revised version: failure interrupts the normal result path
+**Replace Error Code with Exception** changes the caller’s obligation. Success still produces a quantity. On shortage, execution jumps to a handler that can decline the reservation or tell the user what happened. Every caller that checked for −1 needs to change. [1](#source-1)
 
 <section data-pilot-language="csharp">
 
@@ -90,15 +88,7 @@ except RuntimeError as error:
 
 </section>
 
-Successful calls still return the remaining count. A failed call no longer produces a value that looks numeric and successful.
-
-## Choose the error representation to fit the operation
-
-An expected shortage may be better represented by a typed result, a `TryReserve` operation, or a domain-specific exception, depending on the application's conventions. Exceptions are not automatically superior for every ordinary negative outcome.
-
-The migration must preserve user-visible failure handling intentionally. Callers that checked `-1` must now handle the exception at an appropriate boundary. Broadly catching everything and returning zero would recreate ambiguity rather than solve it.
-
-This example is not a concurrent reservation system: checking availability and updating real stock would need atomicity. Changing the error-reporting mechanism does not make a check-then-update sequence race-free.
+Choose the path using the caller’s job. If a sales screen checks dozens of warehouses and shortages are ordinary answers, a result with explicit success and shortage cases may be easier to use. Reserve the exception for a call whose work must stop on shortage. Assume nonnegative counts throughout this example.
 
 ## Sources
 

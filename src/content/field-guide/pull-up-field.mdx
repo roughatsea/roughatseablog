@@ -2,16 +2,14 @@
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Pull Up Field
 description: "Move a field duplicated across subclasses into their common base class when it represents the same concept in every subclass."
-prerequisites: "Inheritance, fields, and constructors."
+question: "Do two sibling classes need their own copies of the same name field?"
 ---
 
 export const checks = {"csharp":{"original":"Check.That(new Door(\"Harbor\").Name == \"Harbor\" && new Chest(\"Supplies\").Name == \"Supplies\");","revised":"WorldObject door = new Door(\"Harbor\"); WorldObject chest = new Chest(\"Supplies\"); Check.That(door.Name == \"Harbor\" && chest.Name == \"Supplies\");"},"python":{"original":"assert Door('Harbor').name == 'Harbor' and Chest('Supplies').name == 'Supplies'","revised":"assert Door('Harbor').name == 'Harbor' and Chest('Supplies').name == 'Supplies'"}};
 
-**Pull Up Field** moves a field duplicated across subclasses into their common base class. The fields must represent the same concept, not merely share a spelling or type. [1](#source-1)
+A door called Harbor and a chest called Supplies both appear by name in a map inspector. At the moment each class takes responsibility for creating that name. Add a third kind of world object and its author has to rediscover the convention.
 
-## Original version: each world object repeats its name storage
-
-Doors and chests already belong to a common game-object hierarchy. Both have a display name, but each subclass declares it separately.
+## The current code
 
 <section data-pilot-language="csharp">
 
@@ -50,9 +48,9 @@ class Chest(WorldObject):
 
 </section>
 
-The base class does not yet express the shared name requirement. Code working with either subtype must rediscover the same fact.
+## Put the name on the world object
 
-## Refactored version: one inherited name
+**Pull Up Field** moves the shared field into the existing parent class. Each instance still carries its own name. The change gives callers a common place to ask for it and gives the next subtype the same rule for construction. [1](#source-1)
 
 <section data-pilot-language="csharp">
 
@@ -72,7 +70,12 @@ public sealed class Chest : WorldObject
 }
 ```
 
-The auto-property's backing storage now belongs to `WorldObject`. Each subclass passes its name to the base constructor. A caller holding a `WorldObject` can read the common property.
+```csharp group=revised role=run
+WorldObject[] objects = { new Door("Harbor"), new Chest("Supplies") };
+foreach (WorldObject item in objects) Console.WriteLine(item.Name); // Harbor, then Supplies
+```
+
+The inspector can now read `Name` from a variable declared as `WorldObject`. In the earlier version only the concrete types declared that property.
 
 </section>
 
@@ -92,17 +95,16 @@ class Chest(WorldObject):
     pass
 ```
 
-The subclasses inherit the constructor that establishes `name`. In Python the instance still holds its attribute; the shared declaration and initialization now live in the base class.
+```python group=revised role=run
+for item in [Door("Harbor"), Chest("Supplies")]:
+    print(item.name)  # Harbor, then Supplies
+```
+
+This loop also worked before the edit. Python looks up `name` on each object at runtime. Moving the initializer gives the next subclass a working name automatically when it inherits that initializer.
 
 </section>
 
-## Check meaning before moving storage
-
-Moving readonly storage can require moving initialization too, as the C# example shows. Preserve validation, defaults, and construction order. Do not leave a second field with the same name in a subclass and accidentally create two independent values.
-
-If one subclass's `name` means a file path while another's means a user's display label, a shared string type does not establish a shared concept. Likewise, adding a field to a base class makes it part of every subtype's representation and contract.
-
-Use this move within a justified hierarchy. Creating a new superclass solely because two unrelated classes each contain a string can make the design worse. Extracting a shared value object or leaving the small duplication may be more appropriate.
+Check what “name” means in both classes first. If a door’s name is the stable key in a save file and a chest’s name is a translated label, the two strings have different lifetimes and callers. Sharing their spelling would hide the distinction.
 
 ## Sources
 

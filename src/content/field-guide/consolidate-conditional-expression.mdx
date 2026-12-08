@@ -1,17 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Consolidate Conditional Expression
-description: "Combine several conditions that lead to the same outcome when they are parts of one meaningful decision."
+description: "Combine separate tests when each reaches the same observable outcome for the same policy decision."
+question: "When can several early exits become one eligibility rule?"
 prerequisites: "Boolean expressions, short-circuit operators, and early returns."
 ---
 
 export const checks = {"csharp":{"original":"Check.That(Access.CanEnter(false, 12, true)); Check.That(!Access.CanEnter(true, 12, true)); Check.That(!Access.CanEnter(false, 9, true)); Check.That(!Access.CanEnter(false, 12, false));","revised":"Check.That(Access.CanEnter(false, 12, true)); Check.That(!Access.CanEnter(true, 12, true)); Check.That(!Access.CanEnter(false, 9, true)); Check.That(!Access.CanEnter(false, 12, false));"},"python":{"original":"assert can_enter(False, 12, True)\nassert not can_enter(True, 12, True)\nassert not can_enter(False, 9, True)\nassert not can_enter(False, 12, False)","revised":"assert can_enter(False, 12, True)\nassert not can_enter(True, 12, True)\nassert not can_enter(False, 9, True)\nassert not can_enter(False, 12, False)"}};
 
-**Consolidate Conditional Expression** combines conditions that lead to the same result. A named helper can then explain the combined decision. The conditions should belong together conceptually, not merely happen to return the same number today. [1](#source-1)
+An entrance check rejects a banned player, anyone below level ten, and anyone without a pass. Every rejection returns exactly false. The caller asks one yes-or-no question. Use that fact to decide whether putting the three reasons together will help a reviewer see the admission rule.
 
-## Original version: three reasons a game character cannot enter
+## Test the edges of the combined predicate
 
-A dungeon requires an unbanned character of at least level 10 carrying a pass.
+Any one restriction is sufficient to disqualify. Join the restrictions with OR, then invert the result for admission. A level-ten player with a pass can enter unless banned. A level-nine player with a pass still fails. Check the all-clear case as well as individual rejections to catch a misplaced negation.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -45,9 +49,7 @@ def can_enter(banned, level, has_pass):
 
 </section>
 
-Each check asks whether entry is disallowed. They all have the same consequence, with no additional work between the checks.
-
-## Refactored version: express the combined restriction
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -66,8 +68,6 @@ public static class Access
 }
 ```
 
-`||` stops as soon as a disqualifying condition is true. The conditions remain in their original order.
-
 </section>
 
 <section data-pilot-language="python">
@@ -81,17 +81,9 @@ def can_enter(banned, level, has_pass):
     return not is_disqualified(banned, level, has_pass)
 ```
 
-`or` stops at the first true condition. The helper names the single eligibility decision represented by the three checks.
-
 </section>
 
-## Preserve the information callers need
-
-The examples return only a Boolean. If the original branches returned different explanations—banned, too inexperienced, missing pass—combining them into one rejection would lose information. Keep separate branches when those distinctions matter.
-
-Be careful when conditions call methods. Short-circuiting, evaluation order, exceptions, and side effects are part of behavior. Replacing `||` with C# `|`, for instance, can evaluate checks that previously did not run.
-
-For three simple local values, the original guard clauses may already read well. Consolidation is valuable when it reveals one named rule or eliminates genuinely repetitive logic, not when it compresses several unrelated decisions into an opaque Boolean expression.
+The choice changes if the gate must explain a rejection or record the first rule that failed. Three distinct reasons may deserve separate returns. Also preserve short-circuit order if a later test is expensive or reads information that only exists after an earlier check succeeds.
 
 ## Sources
 

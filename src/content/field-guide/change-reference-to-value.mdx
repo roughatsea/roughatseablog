@@ -1,19 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Change Reference to Value
-description: "Change Reference to Value treats an object as a value described by its contents, replacing it when those contents change rather than mutating shared identity."
+description: "Represent a snapshot with an immutable value when later changes must leave earlier records intact."
+question: "Why did editing the current address alter an old delivery record?"
 prerequisites: "Objects, references, immutability, and equality."
 ---
 
 export const checks = {"csharp":{"original":"var address = new Address(\"Dock 4\"); var saved = address; address.Street = \"Dock 9\"; Check.That(saved.Street == \"Dock 9\");","revised":"var address = new Address(\"Dock 4\"); var saved = address; address = new Address(\"Dock 9\"); Check.That(saved.Street == \"Dock 4\"); Check.That(saved == new Address(\"Dock 4\"));"},"python":{"original":"address = Address('Dock 4')\nsaved = address\naddress.street = 'Dock 9'\nassert saved.street == 'Dock 9'","revised":"address = Address('Dock 4')\nsaved = address\naddress = Address('Dock 9')\nassert saved.street == 'Dock 4'\nassert saved == Address('Dock 4')"}};
 
-**Change Reference to Value** treats an object as a value described by its contents rather than as a unique, shared identity. Updates create replacement values instead of changing an object that other code may still hold. Equality should compare the relevant contents. [1](#source-1)
+A delivery record stores a reference to today's address, Dock 4. Tomorrow the customer edits that object's street to Dock 9. Looking at the old record now sends the driver to Dock 9 as well. Both records refer to a single mutable address.
 
-A useful question is: do we care **which particular object** this is, or **what information it contains**?
+## Replace the address as a whole
 
-## Original version: editing an address changes an older reference
+On an address change, create a new address and assign it to the current profile. The delivery record retains its original value. Two separately constructed addresses for Dock 4 compare equal on their contents. You can test both properties without making any promise about whether the runtime reuses their storage.
 
-A delivery address is simplified to one street string. A saved reference and a current reference both point at one mutable address.
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -32,8 +34,6 @@ current.Street = "Dock 9";
 Console.WriteLine(saved.Street); // Dock 9
 ```
 
-Assigning `saved = current` did not preserve the old street. Both variables still refer to the object whose property was changed.
-
 </section>
 
 <section data-pilot-language="python">
@@ -51,11 +51,9 @@ current.street = "Dock 9"
 print(saved.street)  # Dock 9
 ```
 
-The assignment copied a reference. It did not create an independent saved address.
-
 </section>
 
-## Revised version: replace the value
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -74,8 +72,6 @@ current = new Address("Dock 9");
 Console.WriteLine(saved.Street);                // Dock 4
 Console.WriteLine(saved == new Address("Dock 4")); // True
 ```
-
-The get-only string cannot be changed through the public API. Assigning a new address to `current` leaves `saved` unchanged. A C# record supplies value equality, so separately constructed addresses with the same street compare equal. This is a semantic choice, not merely shorter class syntax. [2](#source-2)
 
 </section>
 
@@ -98,17 +94,9 @@ print(saved.street)                  # Dock 4
 print(saved == Address("Dock 4"))    # True
 ```
 
-The frozen dataclass prevents ordinary field assignment and compares instances by their fields. The street itself is an immutable string. A frozen dataclass containing a mutable list would not make that list immutable. [3](#source-3)
-
 </section>
 
-## Preserve values where history matters
-
-The revision intentionally stops updates from propagating through old references. That is useful for snapshots, coordinates, amounts, and other values without independent identity. It is not automatically correct for a live customer record that several views must edit together.
-
-Define all fields that contribute to equality, remove or replace mutating operations, and inspect callers that use reference identity. Persisted records and caches may also rely on identity in ways the class declaration does not reveal.
-
-Both revised examples still use reference-based objects at the language-runtime level. The refactoring concerns their application semantics: immutable contents and value equality, not necessarily stack allocation or C# value types.
+This design fits a snapshot. A live directory entry needs a stable identity that survives edits. Also inspect everything inside a proposed value object. A read-only property holding a mutable list still lets one holder alter what another sees through that list.
 
 ## Sources
 

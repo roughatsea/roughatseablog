@@ -1,17 +1,14 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Test Smells
-description: "Test smells are clues that tests are hard to trust, understand, or maintain, even when they currently pass."
+question: "Why does a cart test pass by itself and fail after another test?"
+description: "Run the tests in both orders to expose an input their signatures never mention."
 prerequisites: "Functions, collections, and assertions."
 ---
 
 export const checks = {"csharp":{"original":"Tests.AddItem(); bool failed = false; try { Tests.NewCartIsEmpty(); } catch (Exception) { failed = true; } Check.That(failed);","revised":"Tests.AddItem(); Tests.NewCartIsEmpty(); Tests.NewCartIsEmpty(); Tests.AddItem();"},"python":{"original":"test_add_item()\ntry:\n    test_new_cart_is_empty()\nexcept AssertionError:\n    pass\nelse:\n    raise AssertionError('shared-state defect not reproduced')","revised":"test_add_item()\ntest_new_cart_is_empty()\ntest_new_cart_is_empty()\ntest_add_item()"}};
 
-**Test smells** are clues that tests may be unreliable, confusing, or unnecessarily expensive to maintain. Examples include unexplained setup, dependence on test order, waiting for arbitrary time intervals, and assertions that break whenever implementation details change. A smell is a reason to investigate, not proof that a test is worthless. [1](#source-1)
-
-## Original version: two passing tests that fail together
-
-These small test functions use ordinary assertions rather than a particular test framework. One adds an item. Another checks that a new cart starts empty. Both accidentally use the same list.
+One test puts a potion in a cart. Another checks that a new cart starts empty. They both pass when run separately in fresh processes. Put the item test first and the empty-cart test fails. Put it second and both can pass.
 
 <section data-pilot-language="csharp">
 
@@ -33,8 +30,6 @@ public static class Tests
 }
 ```
 
-`AddItem` leaves a potion in the static list. Running `NewCartIsEmpty` afterward fails, even though the cart implementation has not changed. The second test never constructed a new cart at all.
-
 </section>
 
 <section data-pilot-language="python">
@@ -52,11 +47,9 @@ def test_new_cart_is_empty():
     assert cart == []
 ```
 
-`test_add_item` leaves a potion in the module-level list. Running the empty-cart test afterward fails. Running that test first succeeds. Test order has become an undocumented input.
-
 </section>
 
-## Revised version: each test owns its starting state
+The empty-cart test never actually creates a cart. A shared collection makes the preceding test an invisible input. Retrying the suite might hide the failure. Running the two tests in opposite orders explains it.
 
 <section data-pilot-language="csharp">
 
@@ -81,8 +74,6 @@ public static class Tests
 }
 ```
 
-Each method creates its own list. The item test checks the whole expected contents, not merely whether one item happens to be present. These two tests can run in either order without changing one another's state.
-
 </section>
 
 <section data-pilot-language="python">
@@ -99,20 +90,12 @@ def test_new_cart_is_empty():
     assert cart == []
 ```
 
-Each function constructs its own list. The first checks the exact expected contents. The second really does examine a newly constructed cart. They no longer depend on execution order.
-
 </section>
 
-## Make a failure explain something
+Each test now constructs the state it claims to observe. The first asserts the complete contents after adding one item. The second asserts the contents of its own empty cart. You can run the pair twice or reverse it without changing either answer.
 
-Independent setup is one part of useful testing. A failing test should also identify the behavior that mattered. Prefer a name such as “rejects a second reward claim” to “test method 3,” and make expected values visible rather than hiding them in a large fixture.
-
-Avoid tests that reproduce the implementation's arithmetic to calculate their expected answer: the same mistake can appear on both sides of the assertion. Use concrete known outcomes and boundary cases. Assert internal calls only when those interactions are themselves important—for example, that a payment is not submitted twice.
-
-Shared expensive infrastructure can be appropriate in integration tests, but each test still needs controlled data and cleanup. For asynchronous work, wait for an observable condition with a bound rather than sleeping and hoping the operation has finished.
-
-The example tests only lists; it does not establish coverage of a real cart. Its purpose is to make test-order dependence visible, then remove it without changing the behavior under test.
+A **test smell** is a clue that a test may provide misleading evidence. Here the clue was order dependence. With a timed delay or an overly specific mock, the experiment would differ. Identify which outside fact must change to make a supposedly identical run fail.
 
 ## Sources
 
-1. <span id="source-1"></span>[Microsoft — Unit testing best practices](https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-best-practices), on readable, isolated, repeatable tests and avoiding logic in tests.
+- [Microsoft — Unit testing best practices](https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-best-practices)

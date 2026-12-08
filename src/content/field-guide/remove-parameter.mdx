@@ -1,17 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Remove Parameter
-description: "Remove an argument the function no longer needs, updating callers and preserving any required work previously performed while producing that argument."
+description: "Remove a parameter after checking both its role in the API and how callers produce its value."
+question: "What else happens while an unused argument is being calculated?"
 prerequisites: "Parameters, arguments, and evaluation of function calls."
 ---
 
 export const checks = {"csharp":{"original":"Check.That(Labels.For(\"Mira\", \"blue\") == \"Player: Mira\");","revised":"Check.That(Labels.For(\"Mira\") == \"Player: Mira\");"},"python":{"original":"assert label('Mira', 'blue') == 'Player: Mira'","revised":"assert label('Mira') == 'Player: Mira'"}};
 
-**Remove Parameter** removes an input a function no longer needs. The declaration becomes more honest, and callers stop supplying irrelevant information. The important check is not only whether the parameter is read, but whether evaluating the old argument performed any required work. [1](#source-1)
+A player label accepts a name and a color, then returns the player's name with a fixed prefix. Passing blue or green makes no difference. Deleting the color makes the signature more honest. It can also change what happens before the function even starts.
 
-## Original version: an obsolete color argument
+## Inspect the expression at every call
 
-A label once depended on a display color. It now returns plain text, but its signature still asks for the old color.
+Removing the literal `"blue"` from a label call is straightforward. Now imagine a caller supplied `pickNextColor()`, which advances a palette cursor. Deleting that argument skips the advance and can change the color of the next item. Decide whether the caller needs to perform that operation separately.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -44,9 +48,7 @@ print(label("Mira", "blue"))
 
 </section>
 
-Nothing in the function uses the color. Its presence misleadingly suggests that changing it might affect the result.
-
-## Refactored version: ask only for the name
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -79,15 +81,7 @@ print(label("Mira"))
 
 </section>
 
-The result remains `Player: Mira`. Callers no longer need to invent or look up a color that will be ignored.
-
-## An unused parameter can still have an effect at the call site
-
-A call such as `label(name, load_color())` evaluates `load_color()` before calling the function. Removing that argument also removes the evaluation, including any exceptions or side effects it produced. That may be desirable, but it is not automatically behavior-preserving. Retain required work explicitly or remove it as a deliberate separate change.
-
-Check interface implementations, overridden methods, callbacks, and external callers before changing the signature. A parameter can be unused in one implementation but required by the shared interface. In that case, removing it only from one method would break compatibility.
-
-Avoid replacing an unnecessary argument with an implicit global lookup. The objective is to remove a dependency the operation does not need, not hide a dependency it still has.
+Check overrides and callback protocols before shrinking the signature. A framework may supply a color even to an implementation that ignores it. In that case an adapter can accept the required arguments while your internal helper takes just the name. For published callers, retain the old entry point during migration.
 
 ## Sources
 

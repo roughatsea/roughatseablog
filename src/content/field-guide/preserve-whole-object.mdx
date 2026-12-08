@@ -1,17 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Preserve Whole Object
-description: "Pass an existing meaningful object instead of pulling several values out of it only to pass those values together."
+description: "Pass an existing value object whole when the callee needs its coherent parts and can reasonably depend on their type."
+question: "Should a fit check receive the size or its width and height separately?"
 prerequisites: "Objects, properties, and function arguments."
 ---
 
 export const checks = {"csharp":{"original":"var size = new Size(3, 4); Check.That(Frames.Fits(size.Width, size.Height));","revised":"Check.That(Frames.Fits(new Size(3, 4))); Check.That(!Frames.Fits(new Size(6, 4)));"},"python":{"original":"size = Size(3, 4)\nassert fits(size.width, size.height)","revised":"assert fits(Size(3, 4))\nassert not fits(Size(6, 4))"}};
 
-**Preserve Whole Object** passes an existing object instead of extracting several of its values just to pass them together. It can simplify callers and keep related information associated. The trade-off is that the callee now depends on that object's type and public behavior. [1](#source-1)
+A panel already owns a size. To see whether it fits a frame, the caller pulls out width and height, passes both, and trusts the callee to interpret their positions the same way. Repeating that unpacking across call sites creates opportunities to swap dimensions or mix two different panels.
 
-## Original version: unpack the size at every call
+## Use a case where swapping matters
 
-A frame accepts an image no wider than five units and no taller than eight.
+The opening is five units wide and eight units high. A 5-by-8 size fits. An 8-by-5 size does not. Passing the size lets the checker read the named fields itself and lets callers send the exact pair they already have. Testing both orientations catches a mistake that a 4-by-4 size would hide.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -58,9 +62,7 @@ print(fits(size.width, size.height))
 
 </section>
 
-The caller knows which properties the frame needs and in which argument positions they belong.
-
-## Refactored version: pass the size
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -105,15 +107,7 @@ print(fits(Size(3, 4)))  # True
 
 </section>
 
-The caller supplies a size. The frame owns the decision about which dimensions to inspect. The object already existed; unlike Introduce Parameter Object, this refactoring does not create a new grouping from unrelated parameters.
-
-## A shorter signature can create a larger dependency
-
-Passing a small `Size` is reasonable. Passing an entire customer, request, or application context just to obtain two numbers may expose much more than the callee needs. A narrow value object or separate parameters can be better across architectural boundaries.
-
-Also preserve timing. The original caller evaluates both property arguments before entering the function. The revised conditional may skip reading height when width is too large. That is harmless for the plain stored values shown here, but not necessarily for expensive or side-effecting getters.
-
-The example assumes nonnegative dimensions and adds no validation. Signature simplification should not silently introduce new rules or change whether values are snapshots versus live reads.
+The dependency is now on the size type. A compact, stable geometry value is usually easy to share. Passing an entire UI component or database entity to reach the same two integers would tie the checker to a much larger lifecycle. Use the narrow object that really owns the measurements.
 
 ## Sources
 

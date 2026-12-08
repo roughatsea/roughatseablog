@@ -1,15 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Replace Subclass with Fields
-description: "Replace subclasses that differ only in constant data with one class whose fields hold those values."
+description: "Replace subclasses that supply only constant data with instances carrying those values."
+question: "Do these two subclasses differ by anything besides a number?"
 prerequisites: "Inheritance, overriding, constructors, and fields."
 ---
 
 export const checks = {"csharp":{"original":"Check.That(new SmallChest().Capacity() == 10 && new LargeChest().Capacity() == 30);","revised":"Check.That(new Chest(10).Capacity() == 10 && new Chest(30).Capacity() == 30);"},"python":{"original":"assert SmallChest().capacity() == 10 and LargeChest().capacity() == 30","revised":"assert Chest(10).capacity() == 10 and Chest(30).capacity() == 30"}};
 
-**Replace Subclass with Fields** replaces subclasses that differ only in constant data with one class storing that data. Instead of creating a class for every capacity, color, or label, pass the value to an instance. Fowler's newer catalog calls this **Remove Subclass**. [1](#source-1)
+A small chest reports capacity 10. A large chest reports capacity 30. Both implement exactly the same operation, and its entire body returns a literal. A request for a medium chest should prompt a practical question. Does adding the number 20 really require defining another runtime type?
 
-## Original version: a class for every chest size
+## Construct the size as data
+
+A chest now stores its capacity. Creating one with 10 or 30 preserves the original answers. Count the edits required for a third size in each design. The distinction matters when a designer or configuration file can supply capacities more easily than the program can add classes.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -50,9 +56,7 @@ class LargeChest(Chest):
 
 </section>
 
-The subclasses do not implement different storage algorithms. Each supplies one fixed number. Adding a twenty-slot chest would require another class for another number.
-
-## Refactored version: capacity is data
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -71,8 +75,6 @@ Chest large = new Chest(30);
 Console.WriteLine(small.Capacity()); // 10
 Console.WriteLine(large.Capacity()); // 30
 ```
-
-The behavior is one getter; only its stored value differs. An additional size no longer requires a subclass declaration.
 
 </section>
 
@@ -94,17 +96,9 @@ print(small.capacity())  # 10
 print(large.capacity())  # 30
 ```
 
-Each instance stores its own capacity. The object type no longer encodes the size.
-
 </section>
 
-## Preserve distinctions that matter
-
-Before deleting subclasses, inspect type checks, serialization tags, public constructors, and overrides. A class name can be part of a contract even if its methods look trivial. Callers using `SmallChest` as an identity or dispatch signal need migration.
-
-The new constructor also permits capacities beyond the two original choices. A factory or validation can restrict that when necessary. This example deliberately demonstrates a more general data representation; it is not an assertion that every integer is a valid production chest size.
-
-Keep subclasses when their distinct behavior or substitutable domain roles are meaningful. Remove them when they merely turn a table of data into a collection of files.
+An unrestricted constructor also admits capacities that the original set of subclasses never represented. If only approved sizes are legal, validate them or offer named construction functions. If locked chests later require a different opening procedure, that behavioral difference deserves its own decision.
 
 ## Sources
 

@@ -1,17 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Substitute Algorithm
-description: "Substitute Algorithm replaces the procedure used to calculate a result while preserving the result and other required behavior."
+description: "Replace the implementation behind a stable contract after making its equality rules explicit."
+question: "Can I speed up this loop without changing what counts as a duplicate?"
 prerequisites: "Loops, lists, sets, and return values."
 ---
 
 export const checks = {"csharp":{"original":"Check.That(Visitors.CountUnique(new[] { 2, 1, 2, 3 }) == 3); Check.That(Visitors.CountUnique(Array.Empty<int>()) == 0);","revised":"Check.That(Visitors.CountUnique(new[] { 2, 1, 2, 3 }) == 3); Check.That(Visitors.CountUnique(Array.Empty<int>()) == 0);"},"python":{"original":"assert count_unique([2, 1, 2, 3]) == 3\nassert count_unique([]) == 0","revised":"assert count_unique([2, 1, 2, 3]) == 3\nassert count_unique([]) == 0"}};
 
-**Substitute Algorithm** replaces the procedure used to calculate a result while preserving the required behavior. The replacement may be clearer, faster, or better suited to the data. The name does not give permission to change what callers receive. [1](#source-1)
+A visitor counter keeps a list of IDs it has already encountered. Each new ID scans that list. A day with mostly distinct visitors costs the most comparisons. Before reaching for a hash set, establish that the caller only needs the number of distinct integer IDs.
 
-## Original version: remember each visitor in a list
+## Test equality before testing speed
 
-A game counts distinct visitor identifiers. Repeated visits by the same identifier count once. The input is a sequence of integers; the result is only a count, not an ordered list of visitors.
+A set performs membership checks through hashing. For integer IDs, both versions should return zero for no visits, one for repeated sightings of 7, and two for the sequence 7, 8, 7. Those examples pin down the observable result while allowing the internal collection and iteration order to change.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -30,8 +34,6 @@ public static class Visitors
 }
 ```
 
-Each membership check searches the list accumulated so far. The code is correct for the stated inputs, but uniqueness is being implemented manually.
-
 </section>
 
 <section data-pilot-language="python">
@@ -45,11 +47,9 @@ def count_unique(ids):
     return len(seen)
 ```
 
-The list stores each identifier once, with repeated searches to decide whether to append it.
-
 </section>
 
-## Refactored version: use a collection designed for uniqueness
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -64,8 +64,6 @@ public static class Visitors
 }
 ```
 
-`HashSet` retains distinct integer values. For `2, 1, 2, 3`, the result remains 3. The empty sequence still produces zero.
-
 </section>
 
 <section data-pilot-language="python">
@@ -76,17 +74,9 @@ def count_unique(ids):
     return len(seen)
 ```
 
-The set performs the uniqueness work. `[2, 1, 2, 3]` still produces 3, and an empty input still produces zero.
-
 </section>
 
-## Write down what must remain the same
-
-This replacement is suitable because integer equality is the desired identity rule and callers do not need insertion order. A list-returning function would need an additional ordering decision. Python's set also requires hashable elements; substituting it for a list of mutable lists would fail.
-
-For a real algorithm change, compare normal, empty, duplicate, boundary, and error cases. Check side effects and whether a lazy input is consumed the same number of times. Measure performance on representative data rather than assuming a library call is always faster.
-
-A shorter implementation is helpful here because it directly states the operation: collect unique identifiers and count them. That clarity, not character count alone, is the reason to prefer it.
+The list can perform quadratically many comparisons on distinct inputs. A hash set usually brings the total work down to linear time at the cost of hash-table storage. If a future API returns visitors in first-seen order, add a test for ordering before changing the representation again.
 
 ## Sources
 

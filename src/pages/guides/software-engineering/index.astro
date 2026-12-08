@@ -4,30 +4,36 @@ import SoftwareEngineeringGuideIndex from '../../../components/SoftwareEngineeri
 import { guideDomains, guideIndex, guideSources } from '../../../data/software-engineering-guide.js';
 import { revisedArticles } from '../../../data/field-guide-revisions';
 const concepts = guideIndex.map((concept) => {
-  const article = revisedArticles[concept.slug]?.frontmatter;
-  return article ? { ...concept, title: article.title, definition: article.description, lookFor: article.description } : concept;
+  const { title, description, question } = revisedArticles[concept.slug].frontmatter;
+  return { ...concept, title, definition: description, question };
 });
-const revisedCount = concepts.filter((concept) => revisedArticles[concept.slug]).length;
+const firstCases = ['strategy', 'adapter', 'deadlocks-and-lock-discipline', 'idempotency'].map((slug) => ({
+  slug,
+  ...revisedArticles[slug].frontmatter,
+}));
 ---
-<BaseLayout title="Software Engineering Field Guide" description="Understand software-engineering terms through concrete explanations, C# and Python examples, and practical trade-offs.">
+<BaseLayout title="Software Engineering Field Guide" description="Look up a software engineering term or a question from your own code. Follow a worked example in Python or C#.">
   <article class="guide-introduction">
     <nav aria-label="Breadcrumb"><a href="/">← Rough at Sea</a></nav>
-    <p class="eyebrow">A working vocabulary</p>
     <h1>Software Engineering Field Guide</h1>
-    <p class="lede">Start with a name you heard or a problem you have met in code. Each article explains the idea, makes it visible in an example, and considers when a different approach would be simpler.</p>
-    <p>Browse {concepts.length} terms or search by name and topic. Examples are available in C# and Python; your language choice follows you between articles.</p>
-    {revisedCount < concepts.length && <p>{revisedCount} articles have been rewritten. The remaining {concepts.length - revisedCount} entries still use the earlier format.</p>}
-    <p>For the personal argument behind the guide, read <a href="/notes/the-working-vocabulary-of-software-engineering/">The Working Vocabulary of Software Engineering</a>.</p>
+    <p class="lede">Look up a term you heard in code review, or start with a question you can answer by following the code.</p>
+    <ul class="first-cases" aria-label="Four worked examples">
+      {firstCases.map((entry) => <li><a href={`/guides/software-engineering/${entry.slug}/`}>{entry.question}</a><span>{entry.title}</span></li>)}
+    </ul>
   </article>
   <SoftwareEngineeringGuideIndex concepts={concepts} domains={guideDomains} sources={guideSources} />
+  <p class="guide-essay"><a href="/notes/the-working-vocabulary-of-software-engineering/">Why I wanted a working vocabulary of software engineering →</a></p>
 </BaseLayout>
 <style>
   .guide-introduction { padding-top: 1rem; }
   .guide-introduction nav { color: var(--text-secondary); font-family: var(--font-sans); font-size: .8rem; margin-bottom: 3rem; }
   .guide-introduction nav a:hover { color: var(--link-color); }
-  .eyebrow { color: var(--link-color); font-family: var(--font-sans); font-size: .72rem; font-weight: 700; letter-spacing: .1em; margin-bottom: .5rem; text-transform: uppercase; }
   h1 { font-family: var(--font-serif); font-size: clamp(2.7rem, 8vw, 4.8rem); line-height: 1.02; margin-bottom: 1.5rem; }
   .lede { font-family: var(--font-serif); font-size: 1.3rem; line-height: 1.7; }
   .guide-introduction p:not(.eyebrow) { font-family: var(--font-serif); }
   .guide-introduction a { color: var(--link-color); text-decoration: underline; text-underline-offset: 3px; }
+  .first-cases { list-style: none; padding: 0; margin-block: 1.5rem; }
+  .first-cases li { border-top: 1px solid var(--border-color); padding: .6rem 0; }
+  .first-cases span { color: var(--text-secondary); display: block; font: .85rem var(--font-sans); margin-top: .2rem; }
+  .guide-essay { margin-block: 2rem; }
 </style>

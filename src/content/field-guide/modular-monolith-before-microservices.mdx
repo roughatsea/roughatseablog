@@ -1,23 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Modular Monolith Before Microservices
-description: "A modular monolith deploys as one application while keeping meaningful internal modules behind explicit contracts and data ownership."
+description: "Modules can own different decisions while shipping in the same program."
+question: "Do checkout and inventory need separate servers to be separate modules?"
 prerequisites: "Modules, APIs, and application deployment."
 ---
 
 export const checks = {"csharp":{"example":"var inventory = new InventoryModule(3); var checkout = new CheckoutModule(inventory); Check.That(checkout.Buy(2) == \"accepted\"); Check.That(checkout.Buy(2) == \"out of stock\"); Check.That(checkout.Buy(1) == \"accepted\");"},"python":{"example":"inventory = InventoryModule(3)\ncheckout = CheckoutModule(inventory)\nassert checkout.buy(2) == 'accepted'\nassert checkout.buy(2) == 'out of stock'\nassert checkout.buy(1) == 'accepted'"}};
 
-A **modular monolith** deploys as one application while keeping meaningful internal modules behind explicit contracts and data ownership. A monolith describes the deployment arrangement; modularity describes how the code is organized. They are not opposites. [1](#source-1)
+Start with three items. Checkout sells two. A second customer asks for two more. Whose job is it to turn that second request down?
 
-“Before microservices” is a useful starting preference, not a law. Separate services should solve a concrete need for independent deployment, ownership, scaling, or isolation that justifies operating a distributed system.
-
-## Keep inventory ownership even without a network
-
-A small shop has checkout and inventory modules. Checkout should request a reservation rather than edit inventory's internal count. Both modules can still run in one process, making ordinary method calls.
-
-These classes illustrate a boundary; they are not sufficient enforcement by themselves. In a larger application, separate projects or packages and architecture checks can prevent callers from importing internal implementation details.
+Inventory owns the count and offers one operation that reserves stock if enough remains. Checkout translates its answer into a customer-facing result. Both run in one process, and checkout never writes the count. This is a **modular monolith**.
 
 <section data-pilot-language="csharp">
+
+<details>
+<summary>Show the implementation</summary>
 
 ```csharp group=example role=types
 public interface IReservations
@@ -55,14 +53,14 @@ public sealed class CheckoutModule
 }
 ```
 
+</details>
+
 ```csharp group=example role=run
 var inventory = new InventoryModule(3);
 var checkout = new CheckoutModule(inventory);
 Console.WriteLine(checkout.Buy(2)); // accepted
 Console.WriteLine(checkout.Buy(2)); // out of stock
 ```
-
-Checkout cannot decrement the stored count directly through this API. Inventory owns the reservation rule. Startup connects the modules without introducing HTTP or a broker.
 
 </section>
 
@@ -99,23 +97,9 @@ print(checkout.buy(2))  # accepted
 print(checkout.buy(2))  # out of stock
 ```
 
-The underscore marks internal ownership by convention. Package boundaries and review must reinforce that rule; a folder named `inventory` does not stop code elsewhere from reaching into private data.
-
 </section>
 
-## Deployment independence has a price
-
-In this sequential in-memory example, a call either returns or raises in the same process. Moving inventory to another service introduces latency, unavailable hosts, timeouts, and ambiguous outcomes. If checkout times out after a remote reservation succeeds, retrying may reserve twice unless the API has an appropriate identity and retry contract.
-
-A separate service also needs deployment automation, monitoring, version-compatible APIs, and data migration procedures. It can offer valuable isolation and independent scaling, but those benefits should be compared with the added work rather than assumed. [2](#source-2)
-
-The example does not implement payments, durable stock, or concurrency. A real monolith still needs transactions and synchronization. One process is simpler to coordinate than several, not automatically correct.
-
-## Use modules to learn the right boundaries
-
-When a product's rules are still changing, keeping operations together can make boundary adjustments cheaper. Watch which capabilities change together and which develop genuinely independent needs. A well-owned module is a better candidate for later extraction than code that shares arbitrary tables and internal classes across the application.
-
-Some systems have clear independent services from the start; others remain better as one deployment indefinitely. Avoid treating microservices as the graduation ceremony for successful software. The goal is an architecture the team can change and operate reliably, not the maximum number of deployable boxes.
+Move inventory across the network and the second sale acquires a third possible outcome: checkout might time out before it learns whether inventory reserved the items. Separate deployment can be worth that cost when independent releases, scaling, or ownership matter. You can establish the ownership boundary today with an ordinary method call.
 
 ## Sources
 

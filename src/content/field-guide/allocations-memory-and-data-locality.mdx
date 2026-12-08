@@ -1,21 +1,16 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Allocations, Memory, and Data Locality
-description: "Allocation creates storage, retention keeps it alive, and data locality concerns how closely the values an operation needs are arranged in memory."
+description: "A copy owns independent bytes. A view refers to a range in an existing buffer and shares its lifetime and mutations."
+question: "Why did the saved bytes stay at six while a view changed to 24?"
 prerequisites: "Arrays, references, copying, and the difference between a view and a snapshot."
 ---
 
 export const checks = {"csharp":{"example":"byte[] packet = { 9, 1, 2, 3, 9 }; byte[] saved = Payload.Copy(packet, 1, 3); Check.That(Payload.SumCopy(packet, 1, 3) == 6 && Payload.SumView(packet, 1, 3) == 6); packet[2] = 20; Check.That(Payload.SumView(packet, 1, 3) == 24); Check.That(Payload.SumView(saved, 0, saved.Length) == 6); Check.That(Payload.SumView(packet, 0, 0) == 0);"},"python":{"example":"packet = bytearray([9, 1, 2, 3, 9])\nsaved = copy_payload(packet, 1, 3)\nassert sum_copy(packet, 1, 3) == sum_view(packet, 1, 3) == 6\npacket[2] = 20\nassert sum_view(packet, 1, 3) == 24\nassert sum_view(saved, 0, len(saved)) == 6\nassert sum_view(packet, 0, 0) == 0"}};
 
-**Allocation** creates storage for a value or object. **Retention** keeps that storage alive because something still refers to it. **Data locality** concerns how closely the values an operation needs are arranged in memory. Reducing allocation, reducing retained memory, and improving locality are related but different optimizations. [1](#source-1)
+A packet contains `[9, 1, 2, 3, 9]`. Its payload is the middle three bytes. A copy of the payload and a view onto it initially sum to six. Change the middle byte from 2 to 20. The original packet's payload now sums to 24. The saved copy still sums to six.
 
-A program can allocate rapidly without leaking. It can also allocate very little while a cache retains far more data than necessary.
-
-## Read a packet payload without copying it first
-
-A byte packet contains a payload between a header and a trailer. An operation only needs to sum those payload bytes. Creating a separate array for every read duplicates data the operation could inspect in place.
-
-Compare a copied range with a view of the existing range. This example sums bytes to keep ownership visible; it is not a checksum algorithm for security or corruption detection.
+That difference is the ownership decision behind avoiding an allocation.
 
 <section data-pilot-language="csharp">
 
@@ -54,8 +49,6 @@ Console.WriteLine(Payload.SumView(packet, 1, 3)); // 24
 Console.WriteLine(Payload.SumView(saved, 0, 3));  // 6
 ```
 
-`ReadOnlySpan` prevents writes through this view; it does not freeze the underlying array. The saved copy retains the old values, while a later view reads the changed array. The span avoids allocating a separate payload array for this synchronous calculation. [2](#source-2)
-
 </section>
 
 <section data-pilot-language="python">
@@ -88,23 +81,9 @@ print(sum_view(packet, 1, 3))  # 24
 print(sum_view(saved, 0, 3))   # 6
 ```
 
-`memoryview` avoids copying the payload bytes, though the view objects themselves still have a cost. The range checks make invalid offsets explicit instead of relying on Python slicing's silent clipping. Releasing the views ends their access to the buffer. [3](#source-3)
-
 </section>
 
-## Copies sometimes buy the independence you need
-
-A view is not a snapshot. If another thread or a buffer pool changes the packet during use, avoiding the copy may change correctness. Never return a pooled buffer while someone still uses a view into it. A small retained view can also keep a much larger backing allocation alive.
-
-Choose ownership first. Use a copy when the consumer needs independent lifetime or stable historical contents. Use a view when the producer's buffer remains valid and the operation can safely share it.
-
-## Locality is about the data you actually touch
-
-CPUs fetch memory in chunks. Processing nearby values can make better use of cached data than following references to scattered objects. An array of references does not necessarily place the referenced objects' fields next to each other. For a hot loop, keeping frequently used fields compactly arranged may reduce memory traffic. [1](#source-1)
-
-The payload example traverses contiguous bytes in both versions; it demonstrates avoided copying, not a measured cache-locality speedup. A locality claim needs a representative workload and suitable profiling evidence. Concurrent writes to nearby data can introduce their own cache-coordination costs.
-
-Measure allocation rate, retained memory, and the operation's actual latency separately. Do not replace a clear data model with pooled mutable buffers or densely packed structures unless the measured benefit justifies the new lifetime and maintenance obligations.
+A view makes sense when you can finish reading before the producer mutates or recycles the buffer. A queued consumer that needs a stable snapshot may need its own copy. Contiguous traversal can also improve locality, but the checksum here establishes aliasing behavior. Measure memory use and elapsed time separately to establish performance.
 
 ## Sources
 

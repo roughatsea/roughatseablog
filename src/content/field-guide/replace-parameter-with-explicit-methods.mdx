@@ -1,15 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Replace Parameter with Explicit Methods
-description: "Replace a parameter that selects different operations with separate method names that state which operation the caller intends."
+description: "Replace a selector argument with explicit operations when callers already know which action they intend."
+question: "Why does a volume slider pass the word “volume” to its setter?"
 prerequisites: "Methods, string parameters, and state changes."
 ---
 
 export const checks = {"csharp":{"original":"var settings = new Settings(); settings.Set(\"volume\", 30); Check.That(settings.Volume == 30 && settings.Brightness == 0);","revised":"var settings = new Settings(); settings.SetVolume(30); settings.SetBrightness(80); Check.That(settings.Volume == 30 && settings.Brightness == 80);"},"python":{"original":"settings = Settings()\nsettings.set('volume', 30)\nassert settings.volume == 30 and settings.brightness == 0","revised":"settings = Settings()\nsettings.set_volume(30)\nsettings.set_brightness(80)\nassert settings.volume == 30 and settings.brightness == 80"}};
 
-**Replace Parameter with Explicit Methods** replaces a parameter that chooses an operation with separate method names. The call itself then says what will happen. It is a form of Remove Flag Argument, even when the flag is a string rather than a Boolean. [1](#source-1)
+A slider calls the settings object with `"volume"` and an integer. A brightness control passes `"brightness"` and an integer. Each control knows exactly what it is changing, yet both must spell a string correctly so the receiver can reconstruct that decision.
 
-## Original version: a string chooses which setting changes
+## Name each write at the boundary
+
+Give volume and brightness their own operations. Setting brightness should leave volume untouched, which makes a better regression check than asserting only that the brightness changed. The two operations can now acquire different acceptable ranges or side effects without growing another switch.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -48,9 +54,7 @@ class Settings:
 
 </section>
 
-A typo in the string becomes a runtime error. A caller that knows it is adjusting volume still has to express that operation through a generic dispatcher.
-
-## Refactored version: name the operation directly
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -63,8 +67,6 @@ public sealed class Settings
     public void SetBrightness(int value) { Brightness = value; }
 }
 ```
-
-`settings.SetVolume(30)` makes the target explicit and discoverable as a method. The implementation no longer checks a string to decide which field to write.
 
 </section>
 
@@ -83,17 +85,9 @@ class Settings:
         self.brightness = value
 ```
 
-`settings.set_volume(30)` states the operation directly. The public attributes remain mutable as in the original; this example changes operation selection, not Python access enforcement.
-
 </section>
 
-## Keep dynamic selection at the boundary that needs it
-
-A configuration file may genuinely contain setting names. Its parser can still translate those names into explicit operations and reject unknown names. The point is to avoid making every ordinary caller speak the parser's generic protocol.
-
-If a user interface treats hundreds of settings uniformly, a data-driven API may be more appropriate than hundreds of methods. Use explicit methods when the operations deserve distinct names and contracts.
-
-No range validation is added here; valid numeric ranges are a separate concern. Preserving the old valid assignments while migrating callers is the refactoring. Changing allowed values or error reporting should be reviewed separately.
+A settings file still contains keys as text. It needs one parser that recognizes a key and selects the appropriate operation, including a response to unknown keys. Keep dynamic selection where the key really is dynamic and give ordinary UI callers a direct method.
 
 ## Sources
 

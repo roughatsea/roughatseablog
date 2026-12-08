@@ -1,17 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Duplicate Observed Data
-description: "Move business data out of a user-interface control into a model, then keep the displayed copy synchronized with that model."
+description: "Give the changing value one authoritative model and let each view project it into display state."
+question: "How can two views show the same count without parsing each other's text?"
 prerequisites: "Objects, callbacks or events, and user-interface state."
 ---
 
 export const checks = {"csharp":{"original":"var view = new CounterView(); view.Increment(); Check.That(view.Text == \"1\");","revised":"var model = new Counter(); var view = new CounterView(model); model.Increment(); Check.That(view.Text == \"1\" && model.Value == 1); view.Dispose(); model.Increment(); Check.That(view.Text == \"1\" && model.Value == 2);"},"python":{"original":"view = CounterView()\nview.increment()\nassert view.text == '1'","revised":"model = Counter()\nview = CounterView(model)\nmodel.increment()\nassert view.text == '1' and model.value == 1\nview.close()\nmodel.increment()\nassert view.text == '1' and model.value == 2"}};
 
-**Duplicate Observed Data** moves business data out of a user-interface control into a model, then keeps the displayed copy synchronized with that model. The name sounds like advice to duplicate business facts. The intended result is one authoritative model value and a UI representation that follows it. [1](#source-1)
+A counter increments by parsing the label, adding one, and writing the label back. Add a second view and a basic question has two possible answers. Which label should supply the next value? Adding a thousands separator makes the weakness even easier to see.
 
-## Original version: the display is the only place the count exists
+## Keep the integer on the counter
 
-These view classes stand in for a label and a button handler; no particular UI framework is required.
+Each view reads the current count when it opens, then subscribes to changes. An increment changes one integer. The notification hands that value to each view so each can choose its own formatting. The command travels from the view to the model, then the updated value travels out to the views.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -26,8 +30,6 @@ public sealed class CounterView
 }
 ```
 
-The application must parse displayed text to discover the count. A second view or a non-UI operation would have to depend on this view.
-
 </section>
 
 <section data-pilot-language="python">
@@ -41,11 +43,9 @@ class CounterView:
         self.text = str(int(self.text) + 1)
 ```
 
-The count exists only as the view's text. The increment operation therefore mixes a numeric rule with presentation.
-
 </section>
 
-## Refactored version: a model changes, a view follows
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -76,8 +76,6 @@ public sealed class CounterView : IDisposable
     public void Dispose() { model.Changed -= Refresh; }
 }
 ```
-
-`Counter.Value` is the numeric fact. `Changed` notifies the view after an increment. `Refresh` formats the new value but does not write it back, avoiding a notification loop. Disposal removes the event subscription.
 
 </section>
 
@@ -111,17 +109,9 @@ class CounterView:
         self._model.listeners.remove(self._refresh)
 ```
 
-The model holds the number, and the view subscribes to changes. Refreshing text does not recursively increment or reassign the model. The simple `close` method must be called once when this view is discarded.
-
 </section>
 
-## Synchronization is part of the design
-
-The revised model can be used without a view, and several views can observe it. However, every supported mutation must send the right notification. Directly assigning Python's public `value` bypasses notification; a production API should restrict or document that access.
-
-This is a synchronous, single-threaded example. UI frameworks may require dispatching notifications to the UI thread, and observer failures need an explicit policy. A real editable control also needs parsing and validation: invalid text is not automatically a valid model update.
-
-Framework data binding often performs this synchronization for you. The underlying idea remains useful even when you do not write the event plumbing yourself: business logic should not have to interrogate a textbox to discover the application's state.
+Open two views, increment through the first, and check that both show one. Close one view and increment again. The model must release its subscription and the remaining view must still update. This example dispatches synchronously. A real GUI may need to schedule delivery on its UI thread.
 
 ## Sources
 

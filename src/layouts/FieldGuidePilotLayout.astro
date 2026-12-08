@@ -7,7 +7,8 @@ interface Props {
   frontmatter: {
     title: string;
     description: string;
-    prerequisites: string;
+    prerequisites?: string;
+    question?: string;
     reviewRoot?: string;
     reviewLabel?: string;
   };
@@ -20,6 +21,7 @@ const position = guideConcepts.findIndex((concept) => Astro.url.pathname.replace
 const published = Astro.props.published ?? position >= 0;
 const previous = Astro.props.previous ?? (position > 0 ? guideConcepts[position - 1] : undefined);
 const next = Astro.props.next ?? (position >= 0 && position < guideConcepts.length - 1 ? guideConcepts[position + 1] : undefined);
+const related = position >= 0 ? guideConcepts[position].relatedConcepts.slice(0, 3) : [];
 const reviewRoot = frontmatter.reviewRoot ?? '/guides/software-engineering/pilot/';
 const reviewLabel = frontmatter.reviewLabel ?? 'Approved pilot articles';
 ---
@@ -30,7 +32,9 @@ const reviewLabel = frontmatter.reviewLabel ?? 'Approved pilot articles';
       <a class="back-link" href={published ? '/guides/software-engineering/' : reviewRoot}>{published ? '← Software Engineering Field Guide' : `← ${reviewLabel}`}</a>
       {!published && <p class="pilot-status">Review copy · the main guide is published separately</p>}
       <h1>{frontmatter.title}</h1>
-      <p class="prerequisites"><strong>Before you begin:</strong> {frontmatter.prerequisites}</p>
+      {frontmatter.question
+        ? <p class="article-question">{frontmatter.question}</p>
+        : frontmatter.prerequisites && <p class="prerequisites"><strong>Before you begin:</strong> {frontmatter.prerequisites}</p>}
     </header>
     <div class="language-controls" role="group" aria-label="Example language" hidden>
       <span>Examples in</span>
@@ -39,6 +43,10 @@ const reviewLabel = frontmatter.reviewLabel ?? 'Approved pilot articles';
       <button type="button" data-pilot-choice="both" aria-pressed="false">Both</button>
     </div>
     <div class="pilot-body"><slot /></div>
+    {related.length > 0 && <nav class="related" aria-label="Related concepts">
+      <h2>Related concepts</h2>
+      <ul>{related.map((entry: GuideLink) => <li><a href={`/guides/software-engineering/${entry.slug}/`}>{entry.title}</a></li>)}</ul>
+    </nav>}
     <nav class="other-pilots" aria-label={published ? 'Adjacent guide articles' : 'Review navigation'}>
       {published ? (
         <>
@@ -83,6 +91,7 @@ const reviewLabel = frontmatter.reviewLabel ?? 'Approved pilot articles';
   .pilot-status { color: var(--text-secondary, #666); font-size: .75rem; margin: .8rem 0; }
   h1 { font-size: clamp(2.2rem, 6vw, 3.8rem); line-height: 1.12; margin: .9rem 0 1.3rem; }
   .prerequisites { font-size: .88rem; line-height: 1.65; margin: 0; color: var(--text-secondary, #666); }
+  .article-question { font-size: clamp(1.2rem, 3vw, 1.55rem); line-height: 1.45; margin: 0; }
   .language-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: 1rem 0 1.7rem; font-size: .85rem; }
   .language-controls[hidden] { display: none; }
   .language-controls span { margin-right: .35rem; }
@@ -94,6 +103,14 @@ const reviewLabel = frontmatter.reviewLabel ?? 'Approved pilot articles';
   .pilot-body :global(h2) { font-family: var(--font-sans, system-ui, sans-serif); font-size: 1.45rem; line-height: 1.35; margin: 2.7rem 0 1rem; scroll-margin-top: 2rem; }
   .pilot-body :global(h3) { font-family: var(--font-sans, system-ui, sans-serif); font-size: 1.05rem; line-height: 1.4; margin: 1.8rem 0 .7rem; }
   .pilot-body :global(p) { margin: 1rem 0; }
+  .pilot-body :global(details) { margin: 1.25rem 0; }
+  .pilot-body :global(summary) { cursor: pointer; color: var(--link-color); font-family: var(--font-sans); }
+  .pilot-body :global(summary:focus-visible) { outline: 2px solid var(--link-color); outline-offset: 3px; }
+  .pilot-body :global(section[data-pilot-language]::before) { font: 600 .78rem var(--font-sans); color: var(--text-secondary); }
+  .pilot-body :global(section[data-pilot-language="csharp"]::before) { content: "C#"; }
+  .pilot-body :global(section[data-pilot-language="python"]::before) { content: "Python"; }
+  .pilot[data-pilot-language="csharp"] .pilot-body :global(section::before),
+  .pilot[data-pilot-language="python"] .pilot-body :global(section::before) { display: none; }
   .pilot-body :global(a), .back-link, .other-pilots a { color: var(--link-color, #006cb5); text-decoration: underline; text-underline-offset: 3px; }
   .pilot-body :global(pre) { padding: 1.1rem; border-radius: .6rem; font-size: .83rem; line-height: 1.65; overflow-x: auto; white-space: pre; tab-size: 4; max-width: 100%; margin: 1.1rem 0; }
   .pilot-body :global(code) { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
@@ -104,6 +121,10 @@ const reviewLabel = frontmatter.reviewLabel ?? 'Approved pilot articles';
   .pilot-body :global(ol) { padding-left: 1.4rem; font-size: .9rem; }
   .pilot-body :global(li) { padding-left: .2rem; margin: .65rem 0; }
   .other-pilots { border-top: 1px solid var(--border-color, #888); margin-top: 3rem; padding-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 1rem 2rem; font-size: .92rem; }
+  .related { margin-top: 2rem; font-family: var(--font-sans); }
+  .related h2 { font-size: 1rem; }
+  .related ul { padding-left: 1.2rem; }
+  .related a { color: var(--link-color); text-decoration: underline; text-underline-offset: 3px; }
   @media (max-width: 600px) {
     .pilot { font-size: 1rem; line-height: 1.75; margin-top: 1.2rem; }
     .pilot-body :global(pre) { font-size: .78rem; padding: .8rem; }

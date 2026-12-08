@@ -1,15 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Separate Query from Modifier
-description: "Separate a method that returns information and changes state into a query that observes and an operation that performs the change."
+description: "Separate an observation from its mutation when callers need to decide independently whether to perform each operation."
+question: "Why did reading the score a second time return zero?"
 prerequisites: "Objects, state changes, and return values."
 ---
 
 export const checks = {"csharp":{"original":"var score = new Score(12); Check.That(score.ReadAndReset() == 12); Check.That(score.ReadAndReset() == 0);","revised":"var score = new Score(12); Check.That(score.Read() == 12 && score.Read() == 12); score.Reset(); Check.That(score.Read() == 0);"},"python":{"original":"score = Score(12)\nassert score.read_and_reset() == 12\nassert score.read_and_reset() == 0","revised":"score = Score(12)\nassert score.read() == score.read() == 12\nscore.reset()\nassert score.read() == 0"}};
 
-**Separate Query from Modifier** splits an operation that both returns information and changes state. A **query** observes; a **modifier** performs a change. Separating them lets callers inspect a value without accidentally triggering an update. [1](#source-1)
+The scoreboard refreshes to show 12. A second view refreshes a moment later and shows zero. Both called a method that reads the score and immediately clears it. Each view wanted an observation, and the API made it request a reset as well.
 
-## Original version: looking at the score clears it
+## Make the destructive action visible at the call site
+
+A read leaves 12 available to later readers. The end-of-round handler can read, record the value, and explicitly reset. Test two consecutive reads, then a reset followed by another read. The important change is who chooses when the state changes.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -44,9 +50,7 @@ class Score:
 
 </section>
 
-The name admits both effects, but a screen that only wants to display the current score cannot use this operation safely. Reading twice returns different results.
-
-## Refactored version: reading and resetting are separate choices
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -92,15 +96,7 @@ print(result)  # 12
 
 </section>
 
-A caller that needs the old behavior reads first and resets second. A display-only caller just reads. In this sequential example, the old sequence's result and final state are preserved.
-
-## Do not split an operation that must be atomic
-
-If other threads can update the score between the read and reset, two separate calls may lose an update or return an inconsistent result. An atomic exchange, queue removal, or database change-and-return operation can legitimately combine a mutation with a result. Preserve that atomicity rather than obeying separation mechanically.
-
-The original example has no synchronization, and the revision adds none. Its purpose is to show an API distinction, not a concurrent counter implementation.
-
-For a public API, a compatibility method can call the separate operations while consumers migrate. Tests should check both returned information and final state. A query that returns the expected number but still secretly resets the score has not accomplished the refactoring.
+One scenario needs the combined operation. A worker draining a counter may have to take all increments up to one instant and clear them atomically. Separate read and reset calls can lose increments that arrive between them. Keep an atomic take-and-clear operation with a name that advertises the effect when that is the contract.
 
 ## Sources
 

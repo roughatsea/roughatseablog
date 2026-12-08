@@ -2,16 +2,14 @@
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Move Statements into Function
 description: "Move work that callers repeatedly perform beside a function call into the function when that work belongs to the same operation."
-prerequisites: "Functions, callers, and string construction."
+question: "Who owns the thank-you line on an emailed or printed receipt?"
 ---
 
 export const checks = {"csharp":{"original":"Check.That(Receipts.Email(12) == \"EMAIL Total: 12 | Thank you\"); Check.That(Receipts.Print(12) == \"PRINT Total: 12 | Thank you\");","revised":"Check.That(Receipts.Email(12) == \"EMAIL Total: 12 | Thank you\"); Check.That(Receipts.Print(12) == \"PRINT Total: 12 | Thank you\");"},"python":{"original":"assert email_receipt(12) == 'EMAIL Total: 12 | Thank you'\nassert print_receipt(12) == 'PRINT Total: 12 | Thank you'","revised":"assert email_receipt(12) == 'EMAIL Total: 12 | Thank you'\nassert print_receipt(12) == 'PRINT Total: 12 | Thank you'"}};
 
-**Move Statements into Function** moves work that callers repeatedly perform beside a function call into the function itself. The move is useful when that repeated work is part of the function's responsibility, not just something these callers happen to do today. [1](#source-1)
+Two receipt functions build their own channel prefix, request the same total line, then add the same closing text. A wording change must find both copies. The important question is whether the closing belongs to the receipt itself or happens to appear in these two channels today.
 
-## Original version: every receipt caller adds the same closing text
-
-The examples construct text rather than send email or contact a printer. Both delivery formats use the same receipt body and add the same thank-you line.
+## The current code
 
 <section data-pilot-language="csharp">
 
@@ -49,9 +47,9 @@ def print_receipt(total):
 
 </section>
 
-The closing text belongs to the receipt in both cases, but each caller is responsible for remembering it. A third delivery format could easily omit it.
+## Move the shared ending into the receipt body
 
-## Refactored version: the receipt body includes its closing text
+For a product that promises the same closing on every receipt, **Move Statements into Function** places it alongside the total. Each caller now adds just its channel prefix. Compare the full email and print strings for a total of 12, including the spaces around the separator. [1](#source-1)
 
 <section data-pilot-language="csharp">
 
@@ -65,6 +63,11 @@ public static class Receipts
     public static string Email(int total) { return "EMAIL " + Body(total); }
     public static string Print(int total) { return "PRINT " + Body(total); }
 }
+```
+
+```csharp group=revised role=run
+Console.WriteLine(Receipts.Email(12)); // EMAIL Total: 12 | Thank you
+Console.WriteLine(Receipts.Print(12)); // PRINT Total: 12 | Thank you
 ```
 
 </section>
@@ -84,17 +87,14 @@ def print_receipt(total):
     return "PRINT " + _body(total)
 ```
 
+```python group=revised role=run
+print(email_receipt(12))  # EMAIL Total: 12 | Thank you
+print(print_receipt(12))  # PRINT Total: 12 | Thank you
+```
+
 </section>
 
-The callers retain only their delivery-specific prefixes. Their final text remains identical, while the shared closing rule now has one owner.
-
-## Inspect every caller before widening the function's job
-
-If another caller needs a bare total with no closing text, moving the suffix into the helper changes that caller's result. You may need a separate operation or a different extraction rather than changing every consumer indiscriminately.
-
-With side effects, check order and frequency. Moving a notification inside a function can make it run for callers that previously did not notify, or run more often if the function is called repeatedly.
-
-This is not merely a search-and-replace for duplicate lines. Establish that the moved work belongs to the operation's contract. Then remove the repeated statements from migrated callers so the work does not happen twice.
+Imagine a machine-readable export calls the body function and requires just the total. Moving the thank-you into that function would change the export. In that case give the human receipt its own formatting operation. Inspect all callers before declaring a shared rule.
 
 ## Sources
 

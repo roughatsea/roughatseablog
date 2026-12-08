@@ -2,18 +2,16 @@
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Memento
 description: "A Memento captures an object's state so that object can restore it later, without making the history manager interpret the state itself."
-prerequisites: "Objects, snapshots, stacks, and immutable values."
+question: "What must an editor save so Undo can restore its old text?"
 ---
 
 export const checks = {"csharp":{"example":"var editor = new Editor(); editor.Append(\"Hello\"); var snapshot = editor.Capture(); editor.Append(\"!\"); editor.Restore(snapshot); Check.That(editor.Text == \"Hello\"); bool rejected = false; try { new Editor().Restore(snapshot); } catch (ArgumentException) { rejected = true; } Check.That(rejected);"},"python":{"example":"editor = Editor()\neditor.append('Hello')\nsnapshot = editor.capture()\neditor.append('!')\neditor.restore(snapshot)\nassert editor.text == 'Hello'\ntry:\n    Editor().restore(snapshot)\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError('foreign snapshot accepted')"}};
 
-A **Memento** captures an object's state so that object can restore it later. Another component can retain the snapshot without interpreting or editing the state inside it. This separates managing history from knowing how an object represents itself. [1](#source-1)
+Capture a document after typing `Hello`, type an exclamation mark, and undo that edit. The history needs a recoverable state from before the punctuation. Storing another reference to the live editor would let the subsequent edit change what that reference sees.
 
-## Save an editor state, then undo an edit
+## Let the editor capture and restore a snapshot
 
-A text editor knows how to append text and restore an earlier state. A history stack only needs to keep snapshots in order. It should not have to know whether a future editor stores plain text, cursor positions, or formatting runs.
-
-This example snapshots only text. Strings are immutable, so retaining the old string preserves its value without a deep copy.
+A **Memento** stores a state the editor knows how to restore. The history only pushes and pops snapshots. Restoring the captured one changes `Hello!` back to `Hello`. The editor records which instance produced it so a different document cannot accidentally restore the same snapshot. [1](#source-1)
 
 <section data-pilot-language="csharp">
 
@@ -43,8 +41,6 @@ public sealed class Editor
 }
 ```
 
-The public snapshot interface reveals no editor fields. The private nested record contains the actual saved representation. `Restore` verifies that this editor created the snapshot rather than accepting arbitrary state from another instance.
-
 ```csharp group=example role=run
 var editor = new Editor();
 var history = new Stack<IEditorSnapshot>();
@@ -55,8 +51,6 @@ Console.WriteLine(editor.Text); // Hello!
 editor.Restore(history.Pop());
 Console.WriteLine(editor.Text); // Hello
 ```
-
-The history stack pushes and pops snapshots without reading their contents. Pattern descriptions call that history-management role the *caretaker* and the editor the *originator*.
 
 </section>
 
@@ -88,8 +82,6 @@ class Editor:
         self.text = saved.text
 ```
 
-The frozen dataclass resists ordinary reassignment. Its underscore marks it as an internal representation, not inaccessible data. Python callers could still inspect or deliberately forge it; this is an encapsulation convention, not a security boundary.
-
 ```python group=example role=run
 editor = Editor()
 history = []
@@ -101,19 +93,9 @@ editor.restore(history.pop())
 print(editor.text)  # Hello
 ```
 
-The history code knows when to capture and restore, but does not construct the editor's saved fields itself. A revised snapshot representation can therefore remain the editor's responsibility.
-
 </section>
 
-## A snapshot must actually preserve the old state
-
-If the editor stored mutable lists, retaining those same lists would not preserve an earlier version. Copy owned mutable state or use persistent immutable structures. Also decide whether a snapshot includes selection, cursor location, and other state users expect undo to restore.
-
-History consumes memory and may retain references to the original object. Bound its size or use a deliberate retention policy. Long-term persisted snapshots need versioning; a private in-memory record is not automatically a durable file format.
-
-Memento captures state, whereas Command captures a request to perform work. They can cooperate: a command can retain a memento to support undo. Neither makes external side effects reversible. Restoring editor text does not recall an email that the editor already sent.
-
-For a tiny immutable value, keeping previous values directly may be enough. Memento becomes useful when the object should control what is captured and how it is restored while another component manages the history.
+An immutable string makes a convenient snapshot here. With a mutable list of paragraphs, taking a reference to the list would leave old snapshots vulnerable to edits. Large documents may justify persistent structures or a history of reversible edits. Restoring text also does nothing to reverse actions already taken outside the editor.
 
 ## Sources
 

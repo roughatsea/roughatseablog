@@ -1,17 +1,14 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Anemic Domain Model
-description: "An anemic domain model stores business data in objects while the rules governing that data live elsewhere."
+question: "Who can give out the same quest reward twice?"
+description: "Put a one-time transition and its checks behind one operation on the owning object."
 prerequisites: "Classes, fields, methods, and basic validation."
 ---
 
 export const checks = {"csharp":{"original":"var quest = new QuestData { Complete = true }; Check.That(Rewards.Claim(quest) == 100); quest.Claimed = false; Check.That(Rewards.Claim(quest) == 100);","revised":"var quest = new Quest(); bool failed = false; try { quest.ClaimReward(); } catch (InvalidOperationException) { failed = true; } Check.That(failed); quest.Complete(); Check.That(quest.ClaimReward() == 100); failed = false; try { quest.ClaimReward(); } catch (InvalidOperationException) { failed = true; } Check.That(failed);"},"python":{"original":"quest = QuestData()\nquest.complete = True\nassert claim(quest) == 100\nquest.claimed = False\nassert claim(quest) == 100","revised":"quest = Quest()\ntry:\n    quest.claim_reward()\nexcept RuntimeError:\n    pass\nelse:\n    raise AssertionError('incomplete quest rewarded')\nquest.complete()\nassert quest.claim_reward() == 100\ntry:\n    quest.claim_reward()\nexcept RuntimeError:\n    pass\nelse:\n    raise AssertionError('reward claimed twice')"}};
 
-An **anemic domain model** stores business data in objects while the rules governing that data live in separate procedural code. The concern is not simply that an object has properties. It is that an application pays for a model of business objects without using those objects to organize and protect its business behavior. [1](#source-1)
-
-## Original version: every caller can undo the rule
-
-A completed quest awards 100 coins, once. The reward service checks that rule, but the data object allows anyone to change the facts it relies on.
+A completed quest pays 100 tokens once. A claim helper checks whether the quest is complete and whether the reward was claimed. It sets the claimed flag before returning the reward. But another caller can write that public flag back to false.
 
 <section data-pilot-language="csharp">
 
@@ -43,8 +40,6 @@ quest.Claimed = false;
 Console.WriteLine(Rewards.Claim(quest)); // Another 100
 ```
 
-The service checked correctly. The public setter let a caller erase the evidence of the first claim. Other services can introduce the same problem without ever calling `Rewards`.
-
 </section>
 
 <section data-pilot-language="python">
@@ -71,11 +66,9 @@ quest.claimed = False
 print(claim(quest))  # Another 100
 ```
 
-The function checked correctly. The data object's unrestricted public attributes let a caller erase the first claim. Each caller must remember which edits are legitimate.
-
 </section>
 
-## Revised version: ask the quest to perform a valid operation
+Try the sequence in that order. The helper pays twice even though its own check looks reasonable. All callers are implicitly responsible for preserving the history that gives the flag meaning.
 
 <section data-pilot-language="csharp">
 
@@ -99,8 +92,6 @@ public sealed class Quest
 }
 ```
 
-`ClaimReward` checks and changes the quest's own state. There is no public setter that resets `claimed`. A caller completes a quest and requests a reward rather than manipulating the claim flag.
-
 </section>
 
 <section data-pilot-language="python">
@@ -121,18 +112,10 @@ class Quest:
         return 100
 ```
 
-The public operations now express completion and claiming. The underscore attributes mark internal state by convention; Python does not stop a determined caller from assigning `_claimed` directly.
-
 </section>
 
-## The object is not the whole application
-
-This example protects a single in-memory object used sequentially. It does not solve concurrent claims against different copies, persistence failures, or cheating by an untrusted client. A real authoritative service needs the corresponding database and transaction rules.
-
-The application can still load the quest, call its operation, and save the result. That coordinating code need not contain the quest's eligibility calculation.
-
-Plain data objects remain appropriate for messages, query results, serialization, and many simple applications. Functional code can also keep data separate while expressing rules through well-designed functions. Do not add methods ceremonially. Use a behavior-bearing model when it gives meaningful rules a clear home and makes valid changes easier to express than invalid ones.
+The quest now owns completion and reward claims. A premature or repeat claim fails. The legitimate first claim returns 100. **Anemic Domain Model** describes a model that carries domain state while outsiders coordinate rules that belong with that state. This example makes the rule visible through the quest’s ordinary API. It handles one in-memory quest. Separate workers or restarts require the same one-time guarantee at the persistence boundary, for example a transaction that atomically records the claim.
 
 ## Sources
 
-1. <span id="source-1"></span>[Martin Fowler — Anemic Domain Model](https://martinfowler.com/bliki/AnemicDomainModel.html), including the distinction between domain behavior, application coordination, and simpler alternatives.
+- [Martin Fowler — Anemic Domain Model](https://martinfowler.com/bliki/AnemicDomainModel.html)

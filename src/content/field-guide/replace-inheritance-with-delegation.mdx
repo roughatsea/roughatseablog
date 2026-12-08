@@ -2,16 +2,14 @@
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Replace Inheritance with Delegation
 description: "Store and use a helper object instead of inheriting its entire public interface when the relationship is use rather than substitutable identity."
-prerequisites: "Inheritance, composition, lists, and public APIs."
+question: "Why can callers sort an undo history?"
 ---
 
 export const checks = {"csharp":{"original":"var history = new History(); history.Save(\"one\"); history.Save(\"two\"); Check.That(history.Undo() == \"two\" && history.Count == 1);","revised":"var history = new History(); history.Save(\"one\"); history.Save(\"two\"); Check.That(history.Undo() == \"two\" && history.Count == 1);"},"python":{"original":"history = History()\nhistory.save('one')\nhistory.save('two')\nassert history.undo() == 'two' and len(history) == 1","revised":"history = History()\nhistory.save('one')\nhistory.save('two')\nassert history.undo() == 'two' and history.count == 1"}};
 
-**Replace Inheritance with Delegation** makes a class hold a helper object instead of inheriting from it. The class exposes only the operations it intends to support and forwards the necessary work to the helper. [1](#source-1)
+Undo history has a simple guarantee. Save `one`, save `two`, then undo should return `two`. Deriving the history class from a general list gives callers many ways to violate the guarantee, including inserting an old action at the end or sorting the entire history.
 
-## Original version: undo history is accidentally a general-purpose list
-
-A history should save an action and undo the most recently saved action. Inheriting a list reuses storage, but exposes far more operations than that contract needs.
+## The current code
 
 <section data-pilot-language="csharp">
 
@@ -29,8 +27,6 @@ public sealed class History : List<string>
 }
 ```
 
-A caller can also insert an item in the middle, reorder entries, or remove an arbitrary action through inherited list methods. The class cannot express “only use save and undo” through this public interface.
-
 </section>
 
 <section data-pilot-language="python">
@@ -46,11 +42,11 @@ class History(list):
         return self.pop()
 ```
 
-Every list mutation is inherited, including indexed assignment and deletion. Reusing list implementation also claimed the whole list interface.
-
 </section>
 
-## Revised version: history has a list
+## Keep the list inside the history
+
+**Replace Inheritance with Delegation** puts the list behind the history object. Saving appends to it. Undo removes its last item. The public counter can still tell a caller how many actions remain. The history owns the sequence of edits. [1](#source-1)
 
 <section data-pilot-language="csharp">
 
@@ -70,7 +66,13 @@ public sealed class History
 }
 ```
 
-The list is an implementation detail. Save, undo, and count remain available without exposing arbitrary list editing.
+```csharp group=revised role=run
+var history = new History();
+history.Save("one");
+history.Save("two");
+Console.WriteLine(history.Undo()); // two
+Console.WriteLine(history.Count);  // 1
+```
 
 </section>
 
@@ -94,15 +96,17 @@ class History:
         return self._actions.pop()
 ```
 
-The public API now expresses the history's intended operations. `_actions` is internal by convention, not inaccessible to deliberately intrusive Python code.
+```python group=revised role=run
+history = History()
+history.save("one")
+history.save("two")
+print(history.undo())  # two
+print(history.count)   # 1
+```
 
 </section>
 
-## Removing inherited behavior is not invisible to every caller
-
-Save and undo retain their results, but code that treated a history as a general list must migrate. That is the point of narrowing the contract, not evidence that the old and new types are substitutable everywhere.
-
-Use delegation when a class needs another component's implementation but cannot honestly support its whole public meaning. Inheritance remains appropriate for genuine subtypes that honor the base contract. The preference for composition is a design judgment, not a ban on every superclass.
+Find consumers that really did use inherited list operations. They need migration, even if the design intended only save and undo. Someone who merely renders a history menu could receive a read-only snapshot. Giving them the mutable storage would open the same hole again.
 
 ## Sources
 

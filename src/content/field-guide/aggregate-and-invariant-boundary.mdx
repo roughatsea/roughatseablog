@@ -1,21 +1,16 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Aggregate and Invariant Boundary
-description: "An aggregate groups domain state that must stay consistent together and exposes a root through which its rules are enforced."
+description: "A class roster keeps capacity and enrollment together so every enrollment protects the same rule."
+question: "Who gets to give away the last seat?"
 prerequisites: "Objects, collections, validation, and database transactions."
 ---
 
 export const checks = {"csharp":{"example":"var roster = new ClassRoster(1); Check.That(roster.Enroll(\"Mira\")); Check.That(!roster.Enroll(\"Mira\")); bool full = false; try { roster.Enroll(\"Sol\"); } catch (InvalidOperationException) { full = true; } Check.That(full && roster.Students.SequenceEqual(new[] { \"Mira\" }));"},"python":{"example":"roster = ClassRoster(1)\nassert roster.enroll('Mira')\nassert not roster.enroll('Mira')\ntry:\n    roster.enroll('Sol')\nexcept RuntimeError:\n    pass\nelse:\n    raise AssertionError('capacity exceeded')\nassert roster.students == ('Mira',)"}};
 
-An **aggregate** groups domain state that must stay consistent together. One object, the **aggregate root**, is the entry point for changes to that group. An **invariant** is a rule that must hold whenever an operation successfully completes. [1](#source-1)
+A class has one seat left. Two different screens can enroll a student. If each screen counts seats and then inserts a name, each can make a perfectly reasonable decision about the same seat.
 
-An aggregate is therefore not just a list, a database join, or every object reachable from a customer. Its boundary is chosen around rules that need coordinated enforcement.
-
-## A class must not enroll more students than it has seats
-
-A class roster has a capacity and a set of enrolled student identifiers. Those facts belong together because a new enrollment is valid only when the resulting count stays within capacity.
-
-The root should check capacity and add the student in one operation. Returning its mutable collection for callers to edit directly would bypass that rule.
+Give the roster one operation, `enroll`. It checks whether the student is already enrolled, checks capacity, and adds the name. Those decisions belong together. The rule that enrollment must stay within capacity is an **invariant**. The roster and its members form the **aggregate** responsible for it.
 
 <section data-pilot-language="csharp">
 
@@ -50,8 +45,6 @@ Console.WriteLine(roster.Enroll("Mira")); // True
 Console.WriteLine(roster.Enroll("Mira")); // False: already enrolled
 ```
 
-An already enrolled student does not consume another seat. Another student would be rejected without changing the collection. The returned array is a copy; its contents cannot be used to mutate the roster.
-
 </section>
 
 <section data-pilot-language="python">
@@ -85,25 +78,11 @@ print(roster.enroll("Mira"))  # True
 print(roster.enroll("Mira"))  # False: already enrolled
 ```
 
-The public methods funnel enrollment through the capacity rule. The tuple provides a read snapshot; internal attributes remain private by convention. Sorting makes the Python snapshot deterministic, while the C# set snapshot does not promise an order.
-
 </section>
 
-## Private fields do not prevent two servers from overbooking
+Follow the second attempt to enroll Mira. The duplicate check runs before the capacity check, so the roster can report “already enrolled” even when full. A different student gets “full.”
 
-The code assumes sequential calls to one in-memory root. Imagine two servers load a roster with one remaining seat. Each independently approves a different student. If both writes succeed without conflict detection, the persisted class may exceed capacity.
-
-The storage operation must enforce the same consistency boundary. Optimistic version checks, an appropriate transaction, or database constraints can prevent conflicting updates from both committing. On a conflict, reload and reevaluate the rule rather than blindly overwriting another enrollment.
-
-An aggregate tells you what must be consistent; it does not supply that database behavior merely by being a class. Tests should cover both local invariants and the real persistence conflict path.
-
-## Keep the boundary small enough to use
-
-The roster can refer to students by identifier without loading each student's entire profile. A profile name change does not need to lock every class the student attends. A single giant aggregate would turn independent changes into contention.
-
-Conversely, splitting capacity and enrollment into independently committed records would make this rule harder to enforce. Start with the required invariant, then decide which state must participate in its change.
-
-Rules spanning several aggregates may need a coordinating process with explicit intermediate states or compensation. Do not promise immediate consistency across unrelated services simply because an application method calls them one after another.
+The object enforces this rule for sequential calls. If two servers can write the roster, the storage operation must enforce it across both writers, for example by checking a version and retrying the losing update.
 
 ## Sources
 

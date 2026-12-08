@@ -1,15 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Self-Encapsulate Field
-description: "Self-Encapsulate Field makes a class use its own accessors rather than reading and writing a field directly throughout its methods."
+description: "Give a class one internal access path when several operations must share a forthcoming read or write policy."
+question: "Why route internal field access through methods?"
 prerequisites: "Fields, properties, and private methods."
 ---
 
 export const checks = {"csharp":{"original":"var score = new Score(); score.Add(3); score.Add(4); Check.That(score.Value == 7);","revised":"var score = new Score(); score.Add(3); score.Add(4); Check.That(score.Value == 7);"},"python":{"original":"score = Score()\nscore.add(3)\nscore.add(4)\nassert score.value == 7","revised":"score = Score()\nscore.add(3)\nscore.add(4)\nassert score.value == 7"}};
 
-**Self-Encapsulate Field** makes a class use its own accessors instead of reading and writing a field directly throughout its methods. The word *self* matters: outside callers may already use a property, while the class's internals bypass it. [1](#source-1)
+A score is already private. Adding a private reader and writer does not by itself make it safer. Look at the revised addition and ask what happens if tomorrow every change must also invalidate a cached ranking. There is now a named place on the write path that can carry that work.
 
-## Original version: internal code writes the field directly
+## Trace an update, including the read
+
+Starting at 10, adding 3 reads 10, computes 13, and writes 13. Routing both accesses through methods preserves the result. A second operation that resets the score must also use the writer if cache invalidation is meant to cover resets. A focused test should exercise both routes once that policy exists.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -24,8 +30,6 @@ public sealed class Score
     }
 }
 ```
-
-Callers read `Value`, but `Add` writes the field. If writes later need common bookkeeping, each direct assignment would need inspection.
 
 </section>
 
@@ -44,11 +48,9 @@ class Score:
         self._value = self._value + points
 ```
 
-The public property is read-only, but internal updates still write `_value` directly.
-
 </section>
 
-## Refactored version: use one internal access path
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -68,8 +70,6 @@ public sealed class Score
     }
 }
 ```
-
-`Add` now uses the property's getter and private setter. Outside code still cannot assign `Value`. The arithmetic is unchanged.
 
 </section>
 
@@ -94,15 +94,9 @@ class Score:
         self._write(self._read() + points)
 ```
 
-The internal helper methods centralize reads and writes without adding a public setter. Their underscores express a convention rather than enforced access control.
-
 </section>
 
-## Do not mistake indirection for protection
-
-These accessors perform no extra validation, logging, or synchronization. Adding such behavior later may change observable results and should be tested separately. An accessor can also make recursion easy to introduce accidentally: its body must ultimately reach the backing field, not call itself indefinitely.
-
-For this tiny score class, direct field access may be clearer. Self-encapsulation becomes useful when several internal operations need consistent access behavior or when a representation is being changed gradually. It is not a requirement that every private field acquire a pair of ceremonial methods.
+A getter followed by a setter still performs two operations. Two threads can both read 10 and lose one addition. If atomic updates are the real requirement, make the whole addition atomic at its owner. For an ordinary private field with no shared policy, direct access is easier to follow.
 
 ## Sources
 

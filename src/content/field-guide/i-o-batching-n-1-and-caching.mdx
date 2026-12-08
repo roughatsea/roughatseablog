@@ -1,21 +1,27 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: I/O Batching, N+1, and Caching
-description: "Batch related requests to reduce round trips, and reuse results only for a lifetime in which their freshness is acceptable."
+description: "Caching reuses answers already fetched. Batching asks for several answers in one call. They reduce different sources of repeated I/O."
+question: "If five rows reference only three titles, how many trips to storage do you need?"
 prerequisites: "Loops, dictionaries, external requests, and cache lifetime."
 ---
 
 export const checks = {"csharp":{"example":"int[] ids = { 1, 2, 1, 3, 2 }; var original = new Store(ids); var cached = new Store(ids); var batched = new Store(ids); var expected = Loader.OneAtATime(original); Check.That(Loader.RequestCached(cached).SequenceEqual(expected)); Check.That(Loader.Batched(batched).SequenceEqual(expected)); Check.That(original.Calls == 6 && cached.Calls == 4 && batched.Calls == 2); var empty = new Store(Array.Empty<int>()); Check.That(Loader.Batched(empty).Length == 0 && empty.Calls == 1);"},"python":{"example":"ids = [1, 2, 1, 3, 2]\noriginal, cached, batched = Store(ids), Store(ids), Store(ids)\nexpected = one_at_a_time(original)\nassert request_cached(cached) == batched_load(batched) == expected\nassert (original.calls, cached.calls, batched.calls) == (6, 4, 2)\nempty = Store([])\nassert batched_load(empty) == [] and empty.calls == 1"}};
 
-**Batching** combines related input/output requests. **N+1** describes one request for a list followed by another request for every item. **Caching** reuses a result rather than retrieving or calculating it again. All three concern avoiding unnecessary work, but they change different parts of the operation. [1](#source-1)
+A page first loads IDs `[1, 2, 1, 3, 2]`, then looks up their titles. Count the first call as well.
 
-## A page asks for the same titles repeatedly
+| Approach | Storage trips |
+| --- | --- |
+| Fetch each occurrence separately | 1 + 5 = 6 |
+| Keep a request-local cache | 1 + 3 distinct titles = 4 |
+| Fetch all requested titles in one batch | 1 + 1 = 2 |
 
-An application first obtains the identifiers `1, 2, 1, 3, 2`, then displays their titles in that order. Repeated identifiers are intentional: the output must keep both their positions and their duplicates.
-
-The store below is an in-memory stand-in. Its counter represents calls that would cross a storage boundary; it does not simulate a network or measure real latency.
+All three approaches owe the caller five titles in the original order, including repeats.
 
 <section data-pilot-language="csharp">
+
+<details>
+<summary>Show the implementation</summary>
 
 ```csharp group=example role=types
 public sealed class Store
@@ -67,6 +73,8 @@ public static class Loader
 }
 ```
 
+</details>
+
 ```csharp group=example role=run
 int[] ids = { 1, 2, 1, 3, 2 };
 var store = new Store(ids);
@@ -74,11 +82,12 @@ Console.WriteLine(string.Join(", ", Loader.Batched(store)));
 Console.WriteLine(store.Calls); // 2
 ```
 
-The batch returns a mapping. The final projection follows the original identifier sequence, so neither order nor duplicates are lost. A store returning rows in a different order would not change that result.
-
 </section>
 
 <section data-pilot-language="python">
+
+<details>
+<summary>Show the implementation</summary>
 
 ```python group=example role=types
 class Store:
@@ -122,29 +131,17 @@ def batched_load(store):
     return [titles[item_id] for item_id in ids]
 ```
 
+</details>
+
 ```python group=example role=run
 store = Store([1, 2, 1, 3, 2])
 print(batched_load(store))
 print(store.calls)  # 2
 ```
 
-The cache lives for one loader call. The batch instead requests all distinct titles together. Both still return `Harbor, Forest, Harbor, Mountain, Forest`.
-
 </section>
 
-## Compare the requests that actually remain
-
-The original makes six calls: one list request plus five title requests. The request-local cache makes four: the list plus three distinct titles. The batch makes two: the list plus one multi-title request. A query that directly returns the required projected data might do the task in one call; that capability is not implemented by this store.
-
-Putting the original loop in another helper would still make six requests. Running the five reads concurrently could overlap waiting, but would not remove them or their load on the provider.
-
-## Limit both batch size and cache lifetime
-
-A huge batch can exceed query-parameter limits or consume excessive memory. Use bounded batches when necessary, and inspect the actual commands produced by an ORM rather than assuming one source-level call means one database round trip.
-
-A longer-lived cache needs a freshness and invalidation policy. A price or permission copied indefinitely can become wrong even though its lookup is fast. Request-local caching avoids cross-request retention, but still assumes reusing a value within that request is acceptable. A transaction or snapshot may be needed when several values must describe the same moment.
-
-The example assumes known identifiers and stable titles during a call. Real batch APIs must define missing items, partial failures, and retry behavior. Measure real query count and user-visible latency after the change; fewer simulated calls are evidence of the algorithm's shape, not a production performance benchmark.
+Look for the final walk over the original IDs. A batch query may return one row per distinct ID in an entirely different order. That final walk reconstructs the caller's result. For thousands of IDs, split the batch at the store's parameter limit; for an empty page, skip the title query altogether.
 
 ## Sources
 

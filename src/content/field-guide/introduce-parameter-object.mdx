@@ -1,17 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Introduce Parameter Object
-description: "Group parameters that repeatedly travel together into an object representing the concept they form."
+description: "Create a parameter object when repeating argument groups carry the same meaning and behavior across operations."
+question: "Where should the rule about inclusive endpoints live?"
 prerequisites: "Functions, parameters, classes, and collections."
 ---
 
 export const checks = {"csharp":{"original":"Check.That(Readings.CountWithin(new[] { 1, 3, 5, 8 }, 3, 5) == 2); Check.That(Readings.SumWithin(new[] { 1, 3, 5, 8 }, 3, 5) == 8);","revised":"var range = new Range(3, 5); Check.That(Readings.CountWithin(new[] { 1, 3, 5, 8 }, range) == 2); Check.That(Readings.SumWithin(new[] { 1, 3, 5, 8 }, range) == 8);"},"python":{"original":"assert count_within([1, 3, 5, 8], 3, 5) == 2\nassert sum_within([1, 3, 5, 8], 3, 5) == 8","revised":"interval = Interval(3, 5)\nassert count_within([1, 3, 5, 8], interval) == 2\nassert sum_within([1, 3, 5, 8], interval) == 8"}};
 
-**Introduce Parameter Object** groups parameters that repeatedly travel together into an object representing their shared meaning. The objective is not merely to reduce the number of commas. It is to make a real concept explicit. [1](#source-1)
+A report counts readings between two limits. Another report sums readings between those limits. Both accept a lower and an upper endpoint and both repeat the inclusive comparison. If one report switches to an exclusive upper bound, someone can get a count and a sum over different populations without any compilation error.
 
-## Original version: every operation receives two endpoints
+## Put membership on the interval
 
-A readings tool counts and totals values inside an inclusive interval.
+Construct the interval once and give it a contains operation. Both aggregations use that same answer for each reading. Try values 1, 2, 3 with endpoints 1 and 2. Inclusive membership gives a count of two and a sum of three. Values right on the boundary make the convention visible.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -44,9 +48,7 @@ def sum_within(values, low, high):
 
 </section>
 
-`low` and `high` represent one interval, but every call must supply the pair correctly. The same inclusive-boundary rule is repeated in both operations.
-
-## Refactored version: pass an interval with a contains operation
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -71,8 +73,6 @@ public static class Readings
 }
 ```
 
-`new Range(3, 5)` packages the endpoints, and `Contains` owns their inclusive interpretation. Both operations can reuse that same range.
-
 </section>
 
 <section data-pilot-language="python">
@@ -95,17 +95,9 @@ def sum_within(values, interval):
     return sum(value for value in values if interval.contains(value))
 ```
 
-The interval groups both data and its relevant rule. It is more than a bag created to hide a long signature.
-
 </section>
 
-## Preserve the boundary convention
-
-For values 1, 3, 5, and 8, the interval from 3 through 5 contains two values totaling eight. Both endpoints remain included. Changing to an exclusive upper bound while introducing the object would be a separate semantic change.
-
-The constructors deliberately do not add a low-before-high check: a reversed range matches nothing, as the original comparisons did. Add validation separately when the domain should reject such inputs.
-
-Do not group unrelated parameters into a generic `Options` object solely to shorten a declaration. The group should have a name that explains why its members belong together. Preserve Whole Object is the neighboring move when that meaningful object already exists.
+Introducing the object also presents a policy question. What should happen for a lower endpoint greater than its upper endpoint? The old comparison accepts no readings. Rejecting a reversed interval at construction may be helpful, but it changes the contract. Agree on that change explicitly.
 
 ## Sources
 

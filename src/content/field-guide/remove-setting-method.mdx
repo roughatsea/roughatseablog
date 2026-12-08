@@ -1,15 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Remove Setting Method
-description: "Remove an assignment operation when a value should be established at construction and remain unchanged afterward."
+description: "Remove free assignment when a value is required at construction and must remain stable afterwards."
+question: "Can a ticket ever legitimately change its identifier?"
 prerequisites: "Constructors, properties, and object identity."
 ---
 
 export const checks = {"csharp":{"original":"var ticket = new Ticket(); ticket.Id = \"T-7\"; Check.That(ticket.Id == \"T-7\");","revised":"Check.That(new Ticket(\"T-7\").Id == \"T-7\");"},"python":{"original":"ticket = Ticket()\nticket.id = 'T-7'\nassert ticket.id == 'T-7'","revised":"ticket = Ticket('T-7')\nassert ticket.id == 'T-7'\ntry:\n    ticket.id = 'T-8'\nexcept AttributeError:\n    pass\nelse:\n    raise AssertionError('public assignment allowed')"}};
 
-**Remove Setting Method** removes an assignment operation for a value that should be established once and remain fixed. Construction becomes the place to supply the value, and later code can no longer casually replace it through the public API. [1](#source-1)
+A ticket starts with an empty identifier and some later caller is supposed to fill it in. While that convention is respected, everything appears fine. But a ticket can be stored in an index as T-7 and then renamed T-8, leaving the index and object disagreeing about its identity.
 
-## Original version: a ticket can change its identifier
+## Make creation the point of choice
+
+Accept the identifier in the constructor and expose a read-only public view. A caller can immediately observe T-7 and has no supported setter that can silently turn it into T-8. Requiring an argument makes initialization explicit. Validate the identifier's contents as a separate rule if empty or malformed IDs are forbidden.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -19,8 +25,6 @@ public sealed class Ticket
     public string Id { get; set; } = "";
 }
 ```
-
-A caller creates the ticket, assigns an identifier, and can assign another one later. Dictionaries, logs, or other records may already refer to the original identifier.
 
 </section>
 
@@ -32,11 +36,9 @@ class Ticket:
         self.id = ""
 ```
 
-The public attribute permits both initial assignment and arbitrary reassignment. The interface does not distinguish those operations.
-
 </section>
 
-## Revised version: identity is supplied at construction
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -52,8 +54,6 @@ public sealed class Ticket
 var ticket = new Ticket("T-7");
 Console.WriteLine(ticket.Id);
 ```
-
-The get-only property can be initialized by the constructor but not assigned by ordinary callers afterward. The identifier string is itself immutable.
 
 </section>
 
@@ -74,17 +74,9 @@ ticket = Ticket("T-7")
 print(ticket.id)
 ```
 
-The public property has no setter. Direct assignment to `_id` remains possible by convention; this is not a security boundary.
-
 </section>
 
-## Remove only changes the domain should not permit
-
-A ticket's identity may be fixed while its status legitimately changes. Removing every setter without providing meaningful update operations can make a useful object unusable.
-
-Migrate construction sites before removing the setter. Some serializers and persistence frameworks require particular construction mechanisms; support those explicitly rather than keeping an unrestricted setter for all application code.
-
-The example does not add nonempty-string validation. Its change is the timing and availability of assignment, which can break callers that previously mutated identity. Verify that those mutations were not part of the intended contract before calling the migration complete.
+Check the persistence boundary. Serializers that instantiate an empty object and assign fields afterward may need a constructor binding or a separate storage representation. When a change is genuinely permitted, model the change with its own operation so indexes and other dependents can move together.
 
 ## Sources
 

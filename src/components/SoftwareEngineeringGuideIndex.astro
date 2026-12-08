@@ -4,6 +4,7 @@ type GuideEntry = {
   title: string;
   aliases: string[];
   definition: string;
+  question: string;
   lookFor: string;
   tier: string;
   tierLabel: string;
@@ -36,7 +37,7 @@ function searchable(value: string) {
       <input
         type="search"
         name="q"
-        placeholder="Try “shotgun surgery,” “DI,” or “coordinated edits across many files”"
+        placeholder="Try “shipping rule”, “deadlock”, or “DI”"
         autocomplete="off"
         data-guide-search
       />
@@ -92,6 +93,7 @@ function searchable(value: string) {
         data-guide-card
         data-title={searchable(concept.title)}
         data-aliases={searchable(concept.aliases.join(' '))}
+        data-question={searchable(concept.question)}
         data-symptom={searchable(concept.lookFor)}
         data-definition={searchable(concept.definition)}
         data-domain={concept.domain}
@@ -99,6 +101,7 @@ function searchable(value: string) {
         data-source={concept.sourceKey}
       >
         <h2><a href={`/guides/software-engineering/${concept.slug}/`}>{concept.title}</a></h2>
+        <p class="card-question">{concept.question}</p>
         <p class="card-meta">
           <span>{concept.chapter}</span>
           <span>{concept.tierLabel.replace(' working vocabulary', '').replace(' professional vocabulary', '')}</span>
@@ -106,8 +109,7 @@ function searchable(value: string) {
         {concept.aliases.length > 0 && (
           <p class="aliases"><strong>Also:</strong> {concept.aliases.join(' · ')}</p>
         )}
-        <p class="definition-label">What it means</p>
-        <p class="definition-text">{concept.lookFor}</p>
+        <p class="definition-text">{concept.definition}</p>
       </article>
     ))}
   </div>
@@ -164,6 +166,7 @@ function searchable(value: string) {
         const searchableText = [
           card.dataset.title,
           card.dataset.aliases,
+          card.dataset.question,
           card.dataset.symptom,
           card.dataset.definition,
         ].join(' ');
@@ -202,9 +205,9 @@ function searchable(value: string) {
       }
     });
 
-    let storedLanguage = 'both';
+    let storedLanguage = 'csharp';
     try {
-      storedLanguage = localStorage.getItem(languageKey) ?? 'both';
+      storedLanguage = localStorage.getItem(languageKey) ?? 'csharp';
     } catch {
       // Use the default when storage is unavailable.
     }
@@ -359,21 +362,14 @@ function searchable(value: string) {
     display: none;
   }
 
-  .definition-label {
-    color: var(--link-color);
-    font-size: 0.66rem;
-    font-weight: 700;
-    letter-spacing: 0.09em;
-    margin: 0.8rem 0 0.3rem;
-    text-transform: uppercase;
-  }
+  .card-question { font: 1.04rem/1.45 var(--font-serif); margin: 0 0 .45rem; }
 
   .definition-text {
     color: var(--text-secondary);
     font-family: var(--font-serif);
     font-size: 0.93rem;
     line-height: 1.55;
-    margin: 0 0 1rem;
+    margin: .5rem 0 0;
   }
 
   .guide-card h2 {

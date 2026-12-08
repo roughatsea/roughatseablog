@@ -2,22 +2,20 @@
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Adapter
 description: "An Adapter translates an existing component's interface into the interface a caller needs, including any necessary conversion of meaning or units."
-prerequisites: "Objects, interfaces or compatible methods, and unit conversions."
+question: "How do I use a Fahrenheit sensor in code that asks for Celsius?"
 ---
 
 export const checks = {"csharp":{"example":"var sensor = new FahrenheitSensor(86); var adapter = new CelsiusAdapter(sensor); Check.That(Math.Abs(adapter.ReadCelsius() - 30) < 0.000001); Check.That(Math.Abs(new CelsiusAdapter(new FahrenheitSensor(32)).ReadCelsius()) < 0.000001); Check.That(new Display(adapter).Reading() == 30);"},"python":{"example":"sensor = FahrenheitSensor(86)\nadapter = CelsiusAdapter(sensor)\nassert abs(adapter.read_celsius() - 30) < 0.000001\nassert abs(CelsiusAdapter(FahrenheitSensor(32)).read_celsius()) < 0.000001\nassert Display(adapter).reading() == 30"}};
 
-An **Adapter** translates an existing component's interface into the interface a caller needs. It lets the two work together without rewriting either the caller's expectations or the existing component's implementation. [1](#source-1)
+Mount a new sensor beside a weather display. In a room at 30°C, the sensor returns the number 86. The display and the sensor each do their own job correctly, but connecting them directly would give the display the wrong unit.
 
-Translation can involve more than a method name. Units, return shapes, and error meanings must agree too. Calling a Fahrenheit reading “Celsius” would be a renamed mistake, not a successful adapter.
+## Translate at the connection
 
-## A display expects Celsius; the sensor reports Fahrenheit
-
-A weather display expects an operation returning degrees Celsius. A supplied sensor has a `ReadFahrenheit` operation instead. Treat the sensor as a library we cannot edit.
-
-For a deterministic example, the sensor stores a supplied reading rather than contacting hardware. An 86°F reading should become 30°C. The arithmetic is `(fahrenheit - 32) × 5 / 9`.
+An **Adapter** accepts the call the display already makes. Inside that operation it makes the call the sensor actually supports, then translates the answer. [1](#source-1)
 
 <section data-pilot-language="csharp">
+
+The display calls `sensor.ReadCelsius()`. The vendor offers `sensor.ReadFahrenheit()`. Compare the two results at the call site below.
 
 ```csharp group=example role=types
 public sealed class FahrenheitSensor
@@ -56,19 +54,19 @@ public sealed class Display
 }
 ```
 
-`CelsiusAdapter` holds the existing sensor. It implements the operation the display expects, calls the old operation, and converts the result. The display only depends on `ICelsiusSensor`.
-
 ```csharp group=example role=run
 var legacySensor = new FahrenheitSensor(86);
-var display = new Display(new CelsiusAdapter(legacySensor));
-Console.WriteLine(display.Reading()); // 30
+var adapted = new CelsiusAdapter(legacySensor);
+Console.WriteLine(legacySensor.ReadFahrenheit()); // 86 from the vendor
+Console.WriteLine(adapted.ReadCelsius());         // 30 for the display
+Console.WriteLine(new Display(adapted).Reading()); // 30
 ```
-
-The adapter sits at the connection between two contracts. It does not require `Display` to add a check for this particular sensor type.
 
 </section>
 
 <section data-pilot-language="python">
+
+The display calls `sensor.read_celsius()`. The vendor offers `sensor.read_fahrenheit()`. Compare the two results at the call site below.
 
 ```python group=example role=types
 class FahrenheitSensor:
@@ -96,31 +94,17 @@ class Display:
         return self._sensor.read_celsius()
 ```
 
-The display expects an object providing `read_celsius`. The adapter provides that method while delegating to the old sensor. No shared base class is required for ordinary Python method calls.
-
 ```python group=example role=run
 legacy_sensor = FahrenheitSensor(86)
-display = Display(CelsiusAdapter(legacy_sensor))
-print(display.reading())  # 30.0
+adapted = CelsiusAdapter(legacy_sensor)
+print(legacy_sensor.read_fahrenheit())  # 86 from the vendor
+print(adapted.read_celsius())           # 30 for the display
+print(Display(adapted).reading())       # 30
 ```
-
-The old sensor still reports Fahrenheit. The conversion happens once at the adapter, rather than being repeated by every screen using it.
 
 </section>
 
-## Preserve the promise, not just the shape
-
-A real sensor may return a stale value, an error code, or a missing reading. An adapter must not turn those into a plausible temperature by accident. Define how missing data and failures map into the target contract.
-
-The sample accepts finite numeric readings and performs no caching. Each read calls the underlying sensor. Caching would add a freshness policy and change when the hardware is consulted; that deserves an explicit decision rather than being hidden in “translation.”
-
-## Nearby patterns solve different problems
-
-A Decorator usually keeps the same interface while adding behavior around it. A Facade offers a simpler entry point to a subsystem. This adapter exists because two interfaces do not match.
-
-These examples use an *object adapter*: it contains the adapted object. Some languages also allow adapters based on inheritance. Composition is especially convenient when the old class is sealed, has an inconvenient hierarchy, or should remain replaceable as an ordinary dependency.
-
-Use an adapter where integration genuinely needs translation. If both classes are under your control and the disagreement is only an unfortunate name, changing the original API may be simpler than preserving a permanent layer of conversion.
+Test the translation at another known point: 32°F should read as 0°C. A real vendor might supply a special number for a missing reading. Converting that number as if it were a temperature could give the display a convincing lie. Inspect the vendor’s error contract as well as its units.
 
 ## Sources
 

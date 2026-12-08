@@ -2,18 +2,16 @@
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Iterator
 description: "An Iterator keeps track of a traversal so callers can visit a collection's elements without managing its internal representation."
-prerequisites: "Collections, loops, and object state."
+question: "Why does a second walk through the roster begin at the first name?"
 ---
 
 export const checks = {"csharp":{"example":"var roster = new Roster(new[] { \"Mira\", \"Sol\" }); using var a = roster.GetEnumerator(); using var b = roster.GetEnumerator(); Check.That(a.MoveNext() && a.Current == \"Mira\"); Check.That(a.MoveNext() && a.Current == \"Sol\"); Check.That(b.MoveNext() && b.Current == \"Mira\"); Check.That(!a.MoveNext()); Check.That(roster.SequenceEqual(new[] { \"Mira\", \"Sol\" }));"},"python":{"example":"roster = Roster(['Mira', 'Sol'])\na = iter(roster)\nb = iter(roster)\nassert next(a) == 'Mira' and next(a) == 'Sol'\nassert next(b) == 'Mira'\nassert list(a) == []\nassert list(roster) == ['Mira', 'Sol']"}};
 
-An **Iterator** keeps track of a traversal through a collection. Callers request the next element without managing the collection's internal representation. The collection can provide independent iterators so two traversals do not overwrite each other's position. [1](#source-1)
+One reader advances from Mira to Sol. A second reader should still be able to start at Mira. Keeping a single cursor on the roster itself would let the first reader consume the second reader’s place. The roster owns the names. Each walk needs its own position.
 
-## Two readers should not share one cursor
+## Ask the roster for a traversal
 
-A party roster stores names. One part of the program may be listing members while another starts its own pass. Storing a single “current member” field on the roster would make those traversals interfere.
-
-Instead, each traversal gets its own iterator. These examples capture the names at roster construction and do not expose mutation operations, keeping the iteration contract simple.
+An **Iterator** owns the progress of one traversal. C# asks the enumerable for an enumerator as part of `foreach`. Python calls the roster’s iterator method to produce a generator. Each new walk starts fresh because the roster retains a snapshot of its input and gives each reader independent progress. [1](#source-1)
 
 <section data-pilot-language="csharp">
 
@@ -42,14 +40,10 @@ public sealed class Roster : IEnumerable<string>
 }
 ```
 
-`IEnumerable<string>` means the roster can supply an enumerator. `yield return` lets the compiler generate an enumerator that remembers where execution was suspended. Each `GetEnumerator` call produces an independent traversal. [2](#source-2)
-
 ```csharp group=example role=run
 var roster = new Roster(new[] { "Mira", "Sol" });
 foreach (string name in roster) Console.WriteLine(name);
 ```
-
-The loop obtains an enumerator, advances it, reads its current element, and disposes it when appropriate. It does not need access to the private array. The explicit nongeneric implementation satisfies the older enumeration interface too.
 
 </section>
 
@@ -65,8 +59,6 @@ class Roster:
             yield name
 ```
 
-`Roster` is an *iterable*: calling `iter(roster)` obtains an iterator. This generator method creates a fresh traversal each time. `next(iterator)` advances that traversal until it raises `StopIteration`. [3](#source-3)
-
 ```python group=example role=run
 roster = Roster(["Mira", "Sol"])
 first = iter(roster)
@@ -76,17 +68,9 @@ print(next(first))   # Sol
 print(next(second))  # Mira
 ```
 
-The second iterator begins at the first name even though the first iterator has already reached the second. A generator object itself is normally one-shot; obtaining another iterator from the same generator does not create an independent copy.
-
 </section>
 
-## Traversal has a contract too
-
-The roster visits names in insertion order and permits repeated names. It takes a snapshot at construction, so later changes to the input list do not affect either traversal. Other collections may provide live views or reject mutation during iteration. State that behavior instead of assuming every `for` loop means the same thing.
-
-An iterator can generate values lazily, read files, or fetch pages. In those cases the next step may be expensive or fail. A familiar loop does not mean every value is already in memory. Resources and cancellation also need deliberate ownership.
-
-Usually the language's collection and generator facilities already provide the pattern. Write a custom iterator when you need a specific traversal contract, not because every array needs another wrapper. Its value is a stable way to visit elements while keeping traversal state separate from the collection and from other readers.
+A generator object representing a live stream can be exhausted, even though a list or this roster can be traversed again. Before writing nested loops or making a second pass, check whether the value represents a reusable collection or a single ongoing traversal.
 
 ## Sources
 

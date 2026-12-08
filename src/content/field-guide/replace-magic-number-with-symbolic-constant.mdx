@@ -1,17 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Replace Magic Number with Symbolic Constant
-description: "Give an unexplained literal a name that states the rule or quantity it represents, without changing the value."
+description: "Name a numeric policy by what it controls so unrelated equal numbers can evolve independently."
+question: "Which occurrences of 50 should change together?"
 prerequisites: "Constants, conditions, and arithmetic."
 ---
 
 export const checks = {"csharp":{"original":"Check.That(Shipping.Fee(49) == 5 && Shipping.Fee(50) == 0);","revised":"Check.That(Shipping.Fee(49) == 5 && Shipping.Fee(50) == 0);"},"python":{"original":"assert shipping_fee(49) == 5 and shipping_fee(50) == 0","revised":"assert shipping_fee(49) == 5 and shipping_fee(50) == 0"}};
 
-**Replace Magic Number with Symbolic Constant** gives an unexplained number a name that states its meaning. The number stays the same; readers no longer have to infer which rule it represents. The broader name **Replace Magic Literal** also covers strings and other literal values. [1](#source-1)
+Shipping is free when a subtotal reaches 50. Standard shipping costs 5. The first number is an eligibility threshold, the second is a fee. Raising the promotion threshold to 75 should touch one policy. Searching for every 50 in the project also finds timeouts and page sizes.
 
-## Original version: why fifty?
+## Put policy names in the calculation
 
-A shop charges five coins for shipping unless an order reaches fifty coins.
+Give the threshold and fee separate constants and read the comparison aloud. A subtotal of 49 incurs the fee, and exactly 50 qualifies for free shipping. That equality case guards against changing an inclusive threshold while you're replacing the literals. Zero still directly expresses the price of free shipping.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -36,9 +40,7 @@ def shipping_fee(subtotal):
 
 </section>
 
-The example is understandable after the preceding sentence, but the source code itself does not name the threshold or the standard fee. Another literal 50 elsewhere might represent the same rule—or an unrelated limit.
-
-## Refactored version: name the rules
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -55,8 +57,6 @@ public static class Shipping
 }
 ```
 
-`FreeShippingThreshold` explains the comparison. The fee remains five below fifty and zero at or above it.
-
 </section>
 
 <section data-pilot-language="python">
@@ -72,19 +72,9 @@ def shipping_fee(subtotal):
     return STANDARD_SHIPPING_FEE
 ```
 
-Uppercase names express Python's constant convention; the language does not prohibit reassignment. The two rule names clarify why the values appear here.
-
 </section>
 
-## Name meaning, not digits
-
-`FIFTY = 50` does not explain the rule. `FREE_SHIPPING_THRESHOLD` does. Likewise, replacing every zero with `ZERO` makes code noisier without adding information.
-
-Do not combine unrelated equal numbers into one constant. A fifty-item page size and a fifty-coin shipping threshold should be able to change independently. Consolidate repeated literals only when they represent the same knowledge.
-
-Also distinguish a source-code constant from a configurable business setting. If operations must adjust a threshold without redeployment, configuration may be appropriate, with validation and clear ownership. Naming the literal is a small refactoring; moving it into runtime configuration is a broader design change.
-
-The useful test remains a boundary comparison: an order of 49 pays five, and an order of 50 pays zero. A clearer name should not quietly move that boundary.
+Imagine a promotion where the fee happens to equal the threshold. The two names should survive even when their numeric values coincide. If the value changes by tenant, date or currency, the same names can guide a later move into configuration or a pricing policy.
 
 ## Sources
 

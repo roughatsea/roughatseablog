@@ -1,15 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Hide Method
-description: "Reduce a method's visibility when it is an implementation detail rather than an operation outside callers should depend on."
+description: "Narrow a helper's visibility when it implements an internal step and has no supported external use."
+question: "Do callers need this step, or only the finished receipt?"
 prerequisites: "Public and private methods, classes, and callers."
 ---
 
 export const checks = {"csharp":{"original":"Check.That(new Receipt().Render(12) == \"Total: 12\");","revised":"Check.That(new Receipt().Render(12) == \"Total: 12\");"},"python":{"original":"assert Receipt().render(12) == 'Total: 12'","revised":"assert Receipt().render(12) == 'Total: 12'"}};
 
-**Hide Method** reduces a method's visibility when it is an implementation detail. A smaller public interface gives callers fewer accidental dependencies and gives the implementation more freedom to change. [1](#source-1)
+A receipt can return its formatting prefix or render the total. Its callers need the rendered receipt. Publishing the prefix invites another caller to assemble its own receipt, so a later formatting change might have to support both versions indefinitely.
 
-## Original version: an internal formatting step is public
+## Reduce the promises made by the type
+
+Keep rendering public and turn the prefix into an implementation detail. Rendering 12 should still produce `Total: 12`. C# can enforce private access. Python's leading underscore tells readers and tooling which methods the author supports. Existing calls can still reach the helper through its new name.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -20,8 +26,6 @@ public sealed class Receipt
     public string Render(int total) { return Prefix() + total; }
 }
 ```
-
-Callers can ask for the prefix independently even though the intended service is rendering a receipt. They might begin relying on a formatting detail the class never needed to expose.
 
 </section>
 
@@ -36,11 +40,9 @@ class Receipt:
         return self.prefix() + str(total)
 ```
 
-The method name looks like an ordinary public operation. Nothing distinguishes it as an internal part of rendering.
-
 </section>
 
-## Refactored version: expose rendering, keep the prefix internal
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -51,8 +53,6 @@ public sealed class Receipt
     public string Render(int total) { return Prefix() + total; }
 }
 ```
-
-`Render` still returns `Total: 12` for 12. Outside source code can no longer call `Prefix` directly.
 
 </section>
 
@@ -67,17 +67,9 @@ class Receipt:
         return self._prefix() + str(total)
 ```
 
-The underscore signals that `_prefix` is not part of the supported public interface. Python does not enforce that convention; callers can still invoke it deliberately.
-
 </section>
 
-## Check consumers before narrowing access
-
-Search direct callers, subclasses, reflection, templates, and framework conventions. A method that appears unused may be invoked by name at runtime. For a published library, reducing visibility can be a breaking change even if internal tests pass.
-
-If external callers need a legitimate operation, offer that operation rather than simply hiding everything they currently use. Conversely, tests reaching into every private helper may be over-coupled to implementation details; verify externally meaningful results where possible.
-
-For a class this small, the helper could also be inlined. Hiding and inlining solve different problems: hiding changes what clients may depend on, while inlining removes an internal level of indirection.
+Search for consumers outside the class, including templates, subclass overrides and plugin hooks. An installed library can have callers your repository cannot see. If the method was part of the documented API, deprecate it and give those callers a migration path before hiding or removing it.
 
 ## Sources
 

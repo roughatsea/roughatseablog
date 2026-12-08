@@ -2,20 +2,16 @@
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Proxy
 description: "A Proxy stands in for another object through the same interface and controls when or how the real object is accessed."
-prerequisites: "Objects, interfaces or compatible methods, and deferred creation."
+question: "Can a gallery hold a preview without loading its image yet?"
 ---
 
 export const checks = {"csharp":{"example":"int loads = 0; IImage image = new LazyImage(() => { loads++; return new LoadedImage(\"harbor\"); }); Check.That(loads == 0); Check.That(image.Describe() == \"image: harbor\" && image.Describe() == \"image: harbor\"); Check.That(loads == 1);"},"python":{"example":"loads = []\ndef load():\n    loads.append('load')\n    return LoadedImage('harbor')\nimage = LazyImage(load)\nassert loads == []\nassert image.describe() == image.describe() == 'image: harbor'\nassert loads == ['load']"}};
 
-A **Proxy** stands in for another object through the same interface and controls when or how the real object is accessed. It may delay expensive creation, check access, or represent an object reached over a network. [1](#source-1)
+A gallery builds a list of previews, most of which the user will never open. The gallery wants to ask each preview for an image description in the same way. Eagerly constructing the images would pay the loading cost before the user picked one.
 
-The caller uses the ordinary operation. The proxy decides what must happen before that operation reaches the underlying object.
+## Put a lazy proxy in the list
 
-## Do not load a preview until it is requested
-
-Imagine an asset browser with many entries. Opening the browser should not require loading every large preview immediately. Each entry can initially hold a small proxy that knows how to load its real image when needed.
-
-The sample loader creates a labeled object rather than decoding an image file. A load counter makes the important behavior visible: creation is delayed until first use, then the successful result is reused.
+A **Proxy** stands in for the real image and accepts the same description request. It saves a loading function. The first request invokes that function. After a successful load, subsequent requests delegate to the stored image. Watch the load count go from zero to one and stay there. [1](#source-1)
 
 <section data-pilot-language="csharp">
 
@@ -48,8 +44,6 @@ public sealed class LazyImage : IImage
 }
 ```
 
-`LazyImage` supports the same `IImage` operation as `LoadedImage`. Its `Lazy` field retains the loading function without calling it immediately.
-
 ```csharp group=example role=run
 int loads = 0;
 IImage preview = new LazyImage(() =>
@@ -62,8 +56,6 @@ Console.WriteLine(preview.Describe()); // image: harbor
 Console.WriteLine(preview.Describe()); // image: harbor
 Console.WriteLine(loads);              // 1
 ```
-
-The first access to `image.Value` loads the real object. Later accesses use it again. The default `Lazy` mode coordinates initialization, but does not make the resulting object's operations automatically thread-safe. [2](#source-2)
 
 </section>
 
@@ -95,8 +87,6 @@ class LazyImage:
         return image.describe()
 ```
 
-The proxy stores a loader and calls it only when no image has been loaded. The lock protects that creation decision. The actual image operation runs after the lock is released.
-
 ```python group=example role=run
 loads = []
 
@@ -111,25 +101,9 @@ print(preview.describe())  # image: harbor
 print(len(loads))          # 1
 ```
 
-Both callers use `describe`; they do not need a separate “load first” instruction. The loader is expected to return a compatible non-null image and not recursively call this same proxy while holding its lock.
-
 </section>
 
-## Delaying work also delays failures
-
-An unreadable image now fails on first use rather than when the browser entry is created. That can improve startup but move an error into an interaction that needs its own loading and failure UI.
-
-The examples also differ in failed-initialization policy. The C# `Lazy` configuration caches a factory exception. The Python proxy leaves its image unset after a failure, so a later call tries again. Neither policy should be chosen accidentally for an unreliable remote service. [2](#source-2)
-
-A real image may need disposal or eviction. Retaining it forever trades startup savings for long-lived memory use. Proxy does not decide that policy for the application.
-
-## The same interface is not the same cost
-
-A remote proxy may look like a local object while performing slow, fallible network operations. A protection proxy must enforce authorization on every relevant path, not merely make the interface look restricted.
-
-Decorator also wraps a common interface, but emphasizes composing additional behavior. Proxy emphasizes controlling access to a represented object. Their structures can resemble each other; the distinction describes the role the wrapper plays.
-
-Use a proxy when callers benefit from a stable interface while access needs deliberate control. If a plain lazy value or explicit asynchronous load is clearer, a separate proxy class may add no value.
+The cost and possible failure have moved to the first description call. What should a second request do if the first load failed? The C# lazy value below caches a factory exception. The Python example leaves its field empty and retries. If both implementations serve the same API, specify that choice and test it.
 
 ## Sources
 

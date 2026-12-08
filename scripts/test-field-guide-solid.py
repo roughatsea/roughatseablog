@@ -29,7 +29,7 @@ USED: set[tuple[str, str, str]] = set()
 SAMPLES: dict[str, dict[str, dict[str, str]]] = {}
 for topic, slug in SLUGS.items():
     SAMPLES[topic] = {'python': {}, 'csharp': {}}
-    text = (ARTICLES / (slug + '.mdx')).read_text()
+    text = (ARTICLES / (slug + '.mdx')).read_text(encoding='utf-8')
     for language, name, code in re.findall(r'^```(python|csharp) sample=([\w-]+)\n(.*?)^```', text, re.M | re.S):
         assert name not in SAMPLES[topic][language], (slug, language, name)
         SAMPLES[topic][language][name] = code
@@ -122,13 +122,13 @@ def python_tests() -> None:
         old_dir.mkdir()
         files = {'console_notifier.py': 'original-console', 'original_monitor.py': 'original-monitor', 'main.py': 'original-use'}
         for file, name in files.items():
-            (old_dir / file).write_text(sample('dip', 'python', name))
+            (old_dir / file).write_text(sample('dip', 'python', name), encoding='utf-8')
         result = run([sys.executable, 'main.py'], old_dir)
         assert result.stdout == 'Pencils: 3 left. Order more.\n'
         new_dir = folder / 'refactored'
         new_dir.mkdir()
         for file, name in {'application.py': 'application', 'recording_notifier.py': 'recording', 'check_recording.py': 'recording-use'}.items():
-            (new_dir / file).write_text(sample('dip', 'python', name))
+            (new_dir / file).write_text(sample('dip', 'python', name), encoding='utf-8')
         # The delivery implementation does not even exist during these tests.
         result = run([sys.executable, 'check_recording.py'], new_dir)
         assert result.stdout == '1\nPencils:3\n'
@@ -151,7 +151,7 @@ assert len(notifier.notices) == 3
 ''')
         run([sys.executable, 'assert_rule.py'], new_dir)
         for file, name in {'console_notifier.py': 'console', 'main.py': 'refactored-use'}.items():
-            (new_dir / file).write_text(sample('dip', 'python', name))
+            (new_dir / file).write_text(sample('dip', 'python', name), encoding='utf-8')
         result = run([sys.executable, 'main.py'], new_dir)
         assert result.stdout == 'Pencils: 3 left. Order more.\n'
     print('PASS Python DIP: actual modules, application tests without delivery file, thresholds, preserved console output')
@@ -179,7 +179,7 @@ def project(folder: Path, name: str, source: str, executable: bool = True, refer
     output = 'Exe' if executable else 'Library'
     path = folder / (name + '.csproj')
     path.write_text(f'<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>{output}</OutputType><ImplicitUsings>disable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup><ItemGroup>{refs}</ItemGroup></Project>')
-    (folder / 'Example.cs').write_text(IMPORTS + source)
+    (folder / 'Example.cs').write_text(IMPORTS + source, encoding='utf-8')
     return path
 
 

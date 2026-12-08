@@ -1,21 +1,14 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Data Class
-description: "A Data Class stores values while other code repeatedly performs the operations and enforces the rules that belong to those values. That can be a missed opportunity for a useful object—or a perfectly good data-transfer design."
+question: "Who stops a caller from spending a wallet below zero?"
+description: "Put the spending decision at the point that changes the balance."
 prerequisites: "Classes, mutable fields, methods, and exceptions."
 ---
 
 export const checks = {"csharp":{"before":"var wallet = new WalletData(20); Payments.Spend(wallet, 8); Check.That(wallet.Coins == 12); bool bad=false; try { Payments.Spend(wallet, 13); } catch (ArgumentOutOfRangeException) { bad=true; } Check.That(bad && wallet.Coins == 12);","after":"var wallet = new Wallet(20); wallet.Spend(8); Check.That(wallet.Coins == 12); bool bad=false; try { wallet.Spend(13); } catch (ArgumentOutOfRangeException) { bad=true; } Check.That(bad && wallet.Coins == 12);"},"python":{"before":"wallet = WalletData(20)\nspend(wallet, 8)\nassert wallet.coins == 12\ntry:\n    spend(wallet, 13)\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError('overspending accepted')\nassert wallet.coins == 12","after":"wallet = Wallet(20)\nwallet.spend(8)\nassert wallet.coins == 12\ntry:\n    wallet.spend(13)\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError('overspending accepted')\nassert wallet.coins == 12"}};
 
-A **Data Class** stores values but leaves other code to perform the operations and enforce the rules that belong to those values. In an object-oriented model, that can be a clue that useful behavior is living outside the object that owns its data. [1](#source-1)
-
-It is not a rule that all data needs methods. A message, database result, or immutable input record may be valuable precisely because it is plain data.
-
-## A wallet that cannot protect its balance
-
-Suppose a game wallet starts with a nonnegative number of coins. Spending must be positive and cannot exceed the current balance. The original wallet stores the balance publicly, while a separate function applies the spending rule.
-
-### Original version
+A spending helper rejects purchases larger than the balance. Callers can still assign to the wallet’s public balance themselves. Nothing forces a new checkout path to use the helper. Which object has authority over those coins?
 
 <section data-pilot-language="csharp">
 
@@ -43,8 +36,6 @@ Payments.Spend(wallet, 8);
 Console.WriteLine(wallet.Coins); // 12
 ```
 
-`Payments.Spend` checks the rule, but another caller can directly assign `wallet.Coins = -100`. The class itself cannot distinguish legitimate spending from an arbitrary field change.
-
 </section>
 
 <section data-pilot-language="python">
@@ -67,11 +58,7 @@ spend(wallet, 8)
 print(wallet.coins)  # 12
 ```
 
-`spend` checks the rule, but another caller can directly assign `wallet.coins = -100`. The class itself cannot distinguish legitimate spending from an arbitrary attribute change.
-
 </section>
-
-### Revised version: let the wallet perform spending
 
 <section data-pilot-language="csharp">
 
@@ -98,8 +85,6 @@ wallet.Spend(8);
 Console.WriteLine(wallet.Coins); // 12
 ```
 
-The check and subtraction moved into `Wallet.Spend`. The public property still permits reading, but not arbitrary assignment. Existing callers must switch from the external function to the wallet method; the supported spending outcomes remain the same.
-
 </section>
 
 <section data-pilot-language="python">
@@ -125,23 +110,13 @@ wallet.spend(8)
 print(wallet.coins)  # 12
 ```
 
-The check and subtraction moved into `Wallet.spend`. The property rejects ordinary assignment to `coins`, while `_coins` remains private by convention rather than enforcement. Existing callers must switch from the external function to the wallet method; the supported spending outcomes remain the same.
-
 </section>
 
-## Do not smuggle in a different rule
+Spending eight from twenty leaves twelve. Trying to spend thirteen next is rejected and leaves twelve intact. The wallet now owns that transition and exposes a read for the result. A caller can request spending without reimplementing the rules. This example assumes the supplied starting balance is valid. Importing balances from an untrusted file would require checking that input too.
 
-Both examples assume a valid starting balance. Adding constructor validation would be a useful separate improvement if untrusted code creates wallets, but moving the spending method does not by itself implement that extra requirement.
-
-Neither version handles concurrent spending. Two simultaneous updates need a design that protects the balance as well as a method that expresses its rule.
-
-## A plain data object can be the right result
-
-A receipt sent to another program may be a simple record containing a total and a timestamp. It need not gain methods merely to avoid this label. A functional design may deliberately keep immutable data separate from pure calculations and still prevent invalid state at its boundaries.
-
-The warning is strongest when many callers repeatedly read an object's fields, reconstruct the same business rule, and modify the fields themselves. In that situation, ask whether the object should provide the operation those callers keep trying to assemble.
+The **Data Class** smell appears when a passive holder leaves meaningful decisions scattered among its consumers. A receipt snapshot sent to another system can reasonably be a passive record. It reports an amount that was already settled. It has no spending transition to guard.
 
 ## Sources
 
-1. <span id="source-1"></span>[Martin Fowler — Code Smell](https://martinfowler.com/bliki/CodeSmell.html), including data classes as a prompt to investigate misplaced behavior.
-2. [Martin Fowler — Move Function](https://refactoring.com/catalog/moveFunction.html), for moving behavior to a more appropriate home. The wallet example is original.
+- [Martin Fowler — Code Smell](https://martinfowler.com/bliki/CodeSmell.html)
+- [Martin Fowler — Move Function](https://refactoring.com/catalog/moveFunction.html)

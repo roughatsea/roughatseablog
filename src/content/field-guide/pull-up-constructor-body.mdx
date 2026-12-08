@@ -2,16 +2,14 @@
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Pull Up Constructor Body
 description: "Move duplicated initialization from subclass constructors into a common base constructor, preserving the order in which state is established."
-prerequisites: "Constructors, inheritance, and initialization order."
+question: "Who should normalize a user name when every account type does it?"
 ---
 
 export const checks = {"csharp":{"original":"Check.That(new Editor(\" Mira \").Name == \"Mira\"); Check.That(new Viewer(\" Sol \").Name == \"Sol\");","revised":"Check.That(new Editor(\" Mira \").Name == \"Mira\"); Check.That(new Viewer(\" Sol \").Name == \"Sol\");"},"python":{"original":"assert Editor(' Mira ').name == 'Mira'\nassert Viewer(' Sol ').name == 'Sol'","revised":"assert Editor(' Mira ').name == 'Mira'\nassert Viewer(' Sol ').name == 'Sol'"}};
 
-**Pull Up Constructor Body** moves duplicated initialization from subclass constructors into their common base constructor. Each subclass supplies the necessary arguments instead of repeating the same setup statements. [1](#source-1)
+An editor created with spaces around Mira and a viewer created with spaces around Sol should store `Mira` and `Sol`. Both constructors currently trim the input. A new account type could forget this step and still look correct with ordinary test data.
 
-## Original version: every subtype trims its name
-
-A small application has editor and viewer objects. Both inherit a name field and normalize incoming names by trimming surrounding whitespace. Inputs are non-null strings.
+## The current code
 
 <section data-pilot-language="csharp">
 
@@ -51,9 +49,9 @@ class Viewer(User):
 
 </section>
 
-The normalization belongs to all users, but every subclass is responsible for remembering it.
+## Construct the shared part once
 
-## Refactored version: initialize the shared state once
+With **Pull Up Constructor Body**, the parent initializes the user’s name. Each child passes the raw name to it. That establishes what is true of the name before either child starts its own initialization. [1](#source-1)
 
 <section data-pilot-language="csharp">
 
@@ -73,7 +71,10 @@ public sealed class Viewer : User
 }
 ```
 
-The `base(name)` call establishes `Name` before the subclass constructor body runs. The property no longer needs a protected setter because the base constructor initializes it directly.
+```csharp group=revised role=run
+Console.WriteLine(new Editor(" Mira ").Name); // Mira
+Console.WriteLine(new Viewer(" Sol ").Name);  // Sol
+```
 
 </section>
 
@@ -95,17 +96,14 @@ class Viewer(User):
         super().__init__(name)
 ```
 
-`super().__init__` performs the shared setup. Any subtype-specific initialization can then follow it explicitly.
+```python group=revised role=run
+print(Editor(" Mira ").name)  # Mira
+print(Viewer(" Sol ").name)   # Sol
+```
 
 </section>
 
-## Construction order is not cosmetic
-
-Move only work that the base constructor can perform with the values available at that point. If initialization depends on a subclass field that has not been set yet, pulling it upward can introduce a defect.
-
-Avoid invoking overridable methods from a base constructor unless the design explicitly accounts for partially initialized subclasses. Shared validation also needs consistent exception behavior: centralizing it should not silently change which invalid input is reported first.
-
-The shown constructors still turn `" Mira "` into `"Mira"`. Their visible normalization is unchanged. The migration narrows protected mutation in the C# hierarchy, so unshown subclasses relying on that setter would need review before adopting this exact implementation.
+Keep work that requires a fully initialized child in the child. If a later editor constructor also opens a draft document, the viewer has no reason to inherit that action. A base constructor that calls a child override can reach the child before its fields are ready.
 
 ## Sources
 

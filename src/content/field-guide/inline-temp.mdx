@@ -1,17 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Inline Temp
-description: "Inline Temp replaces an unnecessary temporary variable with the expression assigned to it."
+description: "Inline a single-use local if the expression describes the result and is still evaluated in the same place."
+question: "Should I keep a variable used only by the next return?"
 prerequisites: "Variables, assignment, and return values."
 ---
 
 export const checks = {"csharp":{"original":"Check.That(Names.Clean(\" Mira \" ) == \"Mira\"); Check.That(Names.Clean(\"   \") == \"\");","revised":"Check.That(Names.Clean(\" Mira \" ) == \"Mira\"); Check.That(Names.Clean(\"   \") == \"\");"},"python":{"original":"assert clean_name(' Mira ') == 'Mira'\nassert clean_name('   ') == ''","revised":"assert clean_name(' Mira ') == 'Mira'\nassert clean_name('   ') == ''"}};
 
-**Inline Temp**, also called **Inline Variable**, replaces a temporary variable with the expression assigned to it. It is useful when the variable adds no explanation and is not needed to preserve one particular computed value. [1](#source-1)
+Follow `result` from assignment to return in a name-cleaning function. The value is always the input with surrounding whitespace removed. The local supplies no unit, domain term, or choice. Deleting its name leaves the reader with the exact operation they came to inspect.
 
-## Original version: store an answer only to return it
+## Read the return statement on its own
 
-A name-cleaning function removes leading and trailing whitespace. Assume a non-null string.
+Returning the trimmed string directly runs the trim once. Both versions preserve internal spaces, so asking them to clean `"  Ada Lovelace  "` should produce `"Ada Lovelace"`. If collapsing the two lines makes a reader wonder what is being returned, the variable may have had a better name than this one.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -26,8 +30,6 @@ public static class Names
 }
 ```
 
-`result` is assigned once and immediately returned. Its name tells us nothing beyond what `return` already says.
-
 </section>
 
 <section data-pilot-language="python">
@@ -38,11 +40,9 @@ def clean_name(name):
     return result
 ```
 
-`result` is assigned once and immediately returned. It has no other use, and no intervening operation can change what it represents.
-
 </section>
 
-## Refactored version: return the expression
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -56,8 +56,6 @@ public static class Names
 }
 ```
 
-The trim operation still runs once. `Names.Clean(" Mira ")` still returns `Mira`.
-
 </section>
 
 <section data-pilot-language="python">
@@ -67,17 +65,9 @@ def clean_name(name):
     return name.strip()
 ```
 
-The strip operation still runs once. `clean_name(" Mira ")` still returns `Mira`.
-
 </section>
 
-## A temporary can preserve meaning or timing
-
-Do not replace every local variable simply because it can be replaced. `distanceMeters` may explain a formula; `now` may deliberately capture one clock reading for several comparisons.
-
-If a temporary stores the result of a database request and appears three times, replacing each use with the request would perform three requests. Even a property getter can have cost or side effects. A temporary assigned more than once also requires understanding which value reaches each use.
-
-In this example there is one assignment, one use, and no meaningful name to preserve. That is why inlining is safe and modestly clearer. The reverse refactoring, Extract Variable, is appropriate when naming an expression would teach the reader something.
+A single-use local can also capture a moment. Imagine storing an account balance, issuing a withdrawal, then returning the stored value. Moving the balance read into the return changes the answer. Count uses, then check what happens between the assignment and the use.
 
 ## Sources
 

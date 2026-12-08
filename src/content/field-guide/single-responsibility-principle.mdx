@@ -1,0 +1,56 @@
+---
+layout: ../../layouts/FieldGuidePilotLayout.astro
+title: 'Single Responsibility Principle'
+question: "Why does changing a receipt’s wording require editing the reward calculation?"
+description: "Separate the reward policy from the sentence announcing it."
+prerequisites: "Functions and integer division."
+---
+
+export const checks = {"csharp":{"example":"Check.That(Rewards.Earned(9) == 0 && Rewards.Earned(10) == 1); Check.That(Receipt.PointsLine(2) == \"You earned 2 points.\");"},"python":{"example":"assert [earned_points(n) for n in (9, 10, 25)] == [0, 1, 2]\nassert points_line(2) == \"You earned 2 points.\""}};
+
+A shop awards one point for every ten whole tokens spent on a nonnegative purchase. The receipt says “You earned 2 points.” Marketing wants to change that sentence. The loyalty team wants to change the earning rate. If both rules live inside a function that returns a sentence, the only easy way to test the earning rate is to compare strings.
+
+<section data-pilot-language="csharp">
+
+```csharp group=example role=types
+public static class Rewards
+{
+    public static int Earned(int tokens) => tokens / 10;
+}
+
+public static class Receipt
+{
+    public static string PointsLine(int points) => $"You earned {points} points.";
+}
+```
+
+```csharp group=example role=run
+Console.WriteLine(Receipt.PointsLine(Rewards.Earned(25)));  // You earned 2 points.
+```
+
+</section>
+
+<section data-pilot-language="python">
+
+```python group=example role=types
+def earned_points(tokens):
+    return tokens // 10
+
+
+def points_line(points):
+    return f"You earned {points} points."
+```
+
+```python group=example role=run
+print(points_line(earned_points(25)))  # You earned 2 points.
+```
+
+</section>
+
+Read the call from the inside out. The calculation turns 25 tokens into the integer 2. The receipt function turns that integer into words. Changing the earning rate now has an obvious test at 9 and 10 tokens. Changing the wording can be tested with any point count without arranging a purchase.
+
+The **Single Responsibility Principle** asks which decisions change for independent reasons. The split here follows two actual owners and two different claims about correctness. Nothing requires one class per line of work. Keeping the calculation and its rounding rule together is exactly what makes the calculation useful.
+
+## Sources
+
+- [Robert C. Martin — The Single Responsibility Principle](https://blog.cleancoder.com/uncle-bob/2014/05/08/SingleReponsibilityPrinciple.html)

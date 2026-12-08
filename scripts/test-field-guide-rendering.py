@@ -33,7 +33,7 @@ try:
             response = page.goto(origin + path, wait_until='networkidle')
             slug = path.rstrip('/').split('/')[-1]
             page.screenshot(path=str(OUT / (slug + '-initial.png')))
-            (OUT / (slug + '.html')).write_text(page.content())
+            (OUT / (slug + '.html')).write_text(page.content(), encoding='utf-8')
             assert response.status == 200, path
             headings = page.locator('h1').all_text_contents()
             assert len(headings) == 1, (path, headings)
@@ -42,12 +42,14 @@ try:
             assert page.locator('.pilot-body pre').count() >= 2, path
             robots = page.locator('meta[name="robots"]')
             if published:
+                assert page.locator('.article-question').inner_text().strip().endswith('?'), path
                 assert not robots.count() or 'noindex' not in robots.get_attribute('content'), path
                 assert page.locator('.pilot-status').count() == 0, path
                 assert 'Review' not in page.title() and 'Pilot' not in page.title(), path
             else:
                 assert 'noindex' in robots.get_attribute('content'), path
             assert page.locator('link[rel="canonical"]').get_attribute('href').endswith(path), path
+            page.locator('.pilot-body details').evaluate_all('(nodes) => nodes.forEach(node => node.open = true)')
             for language in ['csharp', 'python', 'both']:
                 page.locator(f'[data-pilot-choice="{language}"]').click()
                 assert page.locator(f'[data-pilot-choice="{language}"]').get_attribute('aria-pressed') == 'true'
@@ -65,7 +67,7 @@ try:
             page.set_viewport_size({'width': 390, 'height': 844})
             page.screenshot(path=str(OUT / (slug + '-mobile.png')))
             assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'), (path, 'page overflow')
-            page.locator('.pilot-body pre').first.scroll_into_view_if_needed()
+            page.locator('.pilot-body pre:visible').first.scroll_into_view_if_needed()
             page.screenshot(path=str(OUT / (slug + '-mobile-code.png')))
             page.set_viewport_size({'width': 1280, 'height': 900})
             missing = page.locator('.pilot-body').evaluate("(root) => [...root.querySelectorAll('a')].map(a => a.getAttribute('href') || '').filter(h => h.startsWith('#')).map(h => h.slice(1)).filter(id => !document.getElementById(id))")
@@ -78,6 +80,9 @@ try:
         for path, _ in routes:
             page.goto(origin + path)
             assert not page.locator('.language-controls').is_visible()
+            for details in page.locator('.pilot-body details').all():
+                if details.get_attribute('open') is None:
+                    details.locator('summary').first.click()
             assert page.locator('.pilot-body [data-pilot-language="csharp"]').first.is_visible()
             assert page.locator('.pilot-body [data-pilot-language="python"]').first.is_visible()
         no_js.close()

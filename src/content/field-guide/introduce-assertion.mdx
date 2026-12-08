@@ -1,17 +1,18 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Introduce Assertion
-description: "An assertion states a condition the programmer believes must already be true at a particular point, making an internal assumption visible and checkable."
+description: "Put an assertion at the point where an internal guarantee can be checked close to its violation."
+question: "Is a reversed pair of endpoints bad input or a broken internal promise?"
 prerequisites: "Conditions, invariants, and the difference between a programming defect and invalid input."
 ---
 
 export const checks = {"csharp":{"example":"Check.That(Ranges.Width(3, 8) == 5); Check.That(Ranges.Width(4, 4) == 0);"},"python":{"example":"assert width(3, 8) == 5\nassert width(4, 4) == 0\ntry:\n    width(8, 3)\nexcept AssertionError:\n    pass\nelse:\n    raise AssertionError('internal assumption not checked')"}};
 
-An **assertion** states a condition the programmer believes must already be true at a particular point. **Introduce Assertion** turns an implicit internal assumption into an explicit check. A failed assertion indicates a programming mistake or violated internal contract, not an ordinary user mistake to recover from. [1](#source-1)
+A range builder orders its endpoints before passing them to a width calculation. Width is simply end minus start. A negative answer therefore means an earlier step broke a promise. Without an assertion that answer can travel downstream until a report displays a plausible but impossible measurement.
 
-## Make an internal ordering assumption visible
+## Check exactly what this caller promised
 
-Suppose earlier code sorts two endpoints before passing them to an internal width calculation. The calculation assumes the end is not before the start. Without an assertion, a defect in that earlier step could quietly produce a negative width.
+Assert that the end is at least the start, then subtract. Equal endpoints are valid and yield zero, so a strict inequality would reject a legitimate range. Keep the check free of side effects. Some runtimes omit assertions in optimized builds. The calculation must still do all required work in that case.
 
 <section data-pilot-language="csharp">
 
@@ -31,8 +32,6 @@ public static class Ranges
 Console.WriteLine(Ranges.Width(3, 8)); // 5
 ```
 
-`Debug.Assert` documents and checks the assumption in builds where the `DEBUG` conditional symbol enables the call. It is not a reliable runtime validation boundary, and its failure handling is not equivalent to throwing a normal argument exception. This example's automated C# execution checks valid widths; it does not claim that a Release build rejects reversed endpoints. [2](#source-2)
-
 </section>
 
 <section data-pilot-language="python">
@@ -47,19 +46,9 @@ def width(start, end):
 print(width(3, 8))  # 5
 ```
 
-With assertions enabled, reversed endpoints raise `AssertionError` at the point where the assumption is violated. Python's optimization option can remove assertion statements, so callers must not rely on this assertion to validate untrusted input. [3](#source-3)
-
 </section>
 
-## Assertions must not perform required work
-
-An assertion expression should inspect state, not change it. Placing a database write, increment, or necessary function call inside an assertion can make program behavior depend on whether assertions are enabled.
-
-For public input, write an ordinary validation branch and return or raise the documented error. For security checks, use enforced authorization logic. “The user should never submit this” is not an internal invariant.
-
-Assertions also do not prove that a condition always holds. They expose violations only when execution reaches the check in a configuration that runs it. Combine them with tests and a design that makes invalid states difficult to construct.
-
-The benefit is a precise statement of programmer intent: this value is expected to be ordered **already**. The difference between checking an established invariant and establishing validity is what makes an assertion useful rather than misleading.
+If these endpoints came straight from a form or network request, use ordinary validation with an explicit failure result before constructing the range. After that boundary, an assertion tells maintainers where a guarantee made within their program stopped holding.
 
 ## Sources
 

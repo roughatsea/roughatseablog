@@ -2,20 +2,16 @@
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Command
 description: "A Command represents a request as an object, retaining the information needed to execute the request later."
-prerequisites: "Objects, method calls, and queues."
+question: "How do I queue an edit now and make it happen later?"
 ---
 
 export const checks = {"csharp":{"example":"var document = new Document(); var command = new AppendText(document, \"Hi\"); Check.That(document.Text == \"\"); command.Execute(); Check.That(document.Text == \"Hi\"); command.Execute(); Check.That(document.Text == \"HiHi\");"},"python":{"example":"document = Document()\ncommand = AppendText(document, 'Hi')\nassert document.text == ''\ncommand.execute()\nassert document.text == 'Hi'\ncommand.execute()\nassert document.text == 'HiHi'"}};
 
-A **Command** represents a request as an object. It retains the information needed to execute the request, allowing another part of the program to store, queue, or trigger it without knowing the details of the operation. [1](#source-1)
+A text editor receives two requests while it is busy: append `Hi`, then append `!`. If the button handlers call append immediately, the document changes before the queue gets a say. The queue needs a value representing work that has not happened yet.
 
-Creating a command and executing it are separate events. That separation is the useful idea—not giving every small function a class.
+## Put the target and argument in a command
 
-## Put an edit in a queue
-
-A text editor needs to append text to a document. A toolbar might request the edit, while an event loop decides when to execute queued edits. The queue should not need to know how documents work.
-
-The command below holds the document to edit and the text to append. The document is the *receiver*: the object that performs the requested work.
+A **Command** packages an action for later execution. Here each append command captures a particular document and some text. Enqueuing both commands leaves the document empty. Executing them in arrival order produces `Hi!`. The queue only needs to know how to execute its next item. [1](#source-1)
 
 <section data-pilot-language="csharp">
 
@@ -56,8 +52,6 @@ while (pending.Count > 0) pending.Dequeue().Execute();
 Console.WriteLine(document.Text); // Hi!
 ```
 
-Constructing the commands did not edit the document. The queue later calls the shared `Execute` method. It does not inspect command types or recover their arguments itself.
-
 </section>
 
 <section data-pilot-language="python">
@@ -92,19 +86,9 @@ while pending:
 print(document.text)  # Hi!
 ```
 
-The queue works with objects providing `execute`. Each object retains the particular document and argument needed for its edit. A closure could capture those values too; a command object becomes useful when requests need additional metadata or operations.
-
 </section>
 
-## Deferred execution is not automatically safe replay
-
-Execute the same `AppendText` twice and the text is appended twice. Nothing here provides deduplication, durable queues, transactions, or exactly-once delivery. A retried payment command needs more than an `Execute` method to avoid charging twice.
-
-The receiver is also a live reference, not a snapshot. The document may have changed between command creation and execution. Decide whether a delayed command should act on current state, require a particular version, or be rejected as stale.
-
-Undo is a possible addition, not an automatic property. A command might retain the previous document text or a reversible edit. Once work has an external effect—such as sending email—an inverse local method cannot erase that effect. Memento can help preserve local state, but does not reverse the outside world.
-
-Use Command when requests need a life separate from their immediate execution: queuing, history, configurable actions, or scheduling. For a direct one-off call, `document.Append(text)` is often the clearest design.
+Execute the first command twice. It appends `Hi` twice. Capturing work in an object gives it neither safe retries nor an undo operation. If the job must survive process restart, a reference to a live document is also insufficient. A persistent command would need a document identifier and a rule for duplicate delivery.
 
 ## Sources
 

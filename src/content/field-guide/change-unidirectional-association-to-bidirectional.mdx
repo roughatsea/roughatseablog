@@ -1,15 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Change Unidirectional Association to Bidirectional
-description: "Add a reverse reference when two related objects need to navigate to each other, and give one operation responsibility for keeping both directions consistent."
+description: "Add reverse navigation only when the domain needs it and membership can keep both directions consistent."
+question: "Does every member really need a direct route back to its team?"
 prerequisites: "Objects, references, collections, and ownership."
 ---
 
 export const checks = {"csharp":{"original":"var team = new Team(); team.Add(new Member(\"Mira\")); Check.That(team.Members.Count == 1);","revised":"var a = new Team(); var b = new Team(); var m = a.Add(\"Mira\"); Check.That(ReferenceEquals(m.Team, a) && a.Members.Count == 1 && b.Members.Count == 0);"},"python":{"original":"team = Team()\nteam.add(Member('Mira'))\nassert len(team.members) == 1","revised":"a = Team()\nb = Team()\nm = a.add('Mira')\nassert m.team is a and len(a.members) == 1 and len(b.members) == 0"}};
 
-**Change Unidirectional Association to Bidirectional** adds a reverse reference between related objects. If a team knows its members, a bidirectional association lets each member also know the team. Both references describe the same relationship and must agree. [1](#source-1)
+Starting at a team, the roster answers who belongs to it. Starting at a member, finding the team means searching rosters. If a frequent membership check always starts with a member, a back-reference gives that query a direct answer. The price is a relationship represented in two places.
 
-## Original version: navigation works in one direction
+## Make one operation establish both links
+
+Adding a member through the team constructs it with its team reference and appends it to the roster. Check that the roster contains the returned member and that the member points to the same team object. Exposing a raw mutable roster would let other callers bypass half the operation.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -26,8 +32,6 @@ public sealed class Team
     public void Add(Member member) { Members.Add(member); }
 }
 ```
-
-A caller with a team can find its members. A caller holding only a member cannot identify its team without searching elsewhere.
 
 </section>
 
@@ -47,13 +51,9 @@ class Team:
         self.members.append(member)
 ```
 
-The team stores members, but members contain no reference back to it.
-
 </section>
 
-## Revised version: establish both directions together
-
-For this small model, a member is created as part of one team and never transfers. That restriction keeps the example focused; transfers would require another operation that updates both teams.
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -77,8 +77,6 @@ public sealed class Team
     }
 }
 ```
-
-`Add` constructs the reverse reference and records the member in the collection. Ordinary external callers cannot change `Member.Team` or mutate the read-only list. The internal constructor still relies on code within the assembly respecting the creation rule.
 
 </section>
 
@@ -109,17 +107,9 @@ class Team:
         return member
 ```
 
-`add` performs both parts of the relationship. Callers are expected to create members through it; Python does not prohibit directly calling `Member` or assigning its internal attributes.
-
 </section>
 
-## A second reference creates a second maintenance obligation
-
-The new navigation is useful when a member-oriented operation genuinely needs the team. It also increases coupling and introduces a consistency rule: membership must be represented in both places.
-
-For existing objects, populate reverse references from the authoritative relationship rather than guessing. For removal or transfer, update both directions in one controlled operation. Be careful with recursive notifications, serialization cycles, and changes to object lifetimes.
-
-The revised constructor API differs from the original because it makes team-owned creation explicit. It is not a drop-in change for callers that create unassigned members or put one member on several teams. Choose cardinality and lifecycle rules before selecting the representation.
+Walk through a transfer before adding this convenience to a real model. A successful transfer removes the member from A, adds them to B, and updates the back-reference. Concurrent access or persistence may require those changes to succeed together. If reverse lookup is rare, an occasional query can carry less ongoing risk.
 
 ## Sources
 

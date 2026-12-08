@@ -1,21 +1,16 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Architectural Boundaries and the Dependency Rule
-description: "Keep application rules independent of external implementation details by directing source dependencies toward the rules and their contracts."
+description: "A policy can call a service at runtime while depending in source code only on a contract it owns."
+question: "Can a quest send a message without importing a delivery service?"
 prerequisites: "Interfaces or protocols, imports, and dependency injection."
 ---
 
 export const checks = {"csharp":{"example":"var sink = new RecordingSink(); new Completion(sink).Finish(\"Q-7\"); Check.That(sink.Messages.SequenceEqual(new[] { \"Completed Q-7\" }));"},"python":{"example":"sink = RecordingSink()\nCompletion(sink).finish('Q-7')\nassert sink.messages == ['Completed Q-7']"}};
 
-An **architectural boundary** separates parts of a system that should not depend on each other's internal details. In Clean Architecture, the **Dependency Rule** directs source-code dependencies toward application rules and their contracts, rather than making those rules import UI, database, or delivery implementations. [1](#source-1)
+Finishing a quest should produce the message `Completed Q-7`. Today it goes to a screen. Tomorrow it may go to a queue. An import of the queue SDK in the quest logic would make that SDK part of the cost of changing or testing the rule.
 
-“Toward” refers to imports, type references, and project dependencies. It does not mean every runtime call must travel in the same direction.
-
-## Completion requests an announcement without importing a delivery library
-
-A tiny application operation creates a completion announcement. It needs somewhere to send the message, but should not know whether the final destination is a console, a test recorder, or a network service.
-
-Define the required operation beside the application code. External implementations depend on that contract.
+Give completion code a tiny contract that says what it needs: send this message. The screen or queue supplies an implementation. At runtime, the call travels outward to the implementation. In the source files, the implementation conforms to a contract defined on the policy side.
 
 <section data-pilot-language="csharp">
 
@@ -51,8 +46,6 @@ var completion = new Completion(sink);
 completion.Finish("Q-7");
 Console.WriteLine(sink.Messages[0]); // Completed Q-7
 ```
-
-`Completion` names `IMessageSink`, not `RecordingSink`. The implementation names the application-owned interface. Startup code knows both and connects them. Put the application types in a project that does not reference the implementation project to make that direction enforceable.
 
 </section>
 
@@ -90,25 +83,9 @@ completion.finish("Q-7")
 print(sink.messages[0])  # Completed Q-7
 ```
 
-The protocol describes the application requirement. In separate files, the application module should not import its adapters. Startup code imports both sides. Python's type annotation documents compatibility; it does not prevent a future developer from adding an inappropriate import.
-
 </section>
 
-## Source dependencies and runtime calls differ
-
-At runtime, `Completion.Finish` reaches code inside `RecordingSink.Send`. In source, the application depends only on its interface. That difference is possible because the implementation is supplied through the interface rather than constructed inside the application operation.
-
-The printed example puts the classes together for reading. Comments are not an enforced architectural boundary. Separate projects or packages, dependency rules in CI, and tests that run the core without infrastructure provide stronger evidence than a diagram alone.
-
-Also inspect the values crossing the boundary. An interface returning a vendor database row still makes application code understand that vendor's representation. Prefer data whose meaning belongs to the application, with translation outside it.
-
-## Independence is useful, not magical
-
-A new delivery implementation can be supplied without editing this operation, but changing the completion rule itself still requires application changes. Changing synchronous delivery to asynchronous delivery can affect the contract. Replacing databases can require substantial adapter and migration work even when the core remains isolated.
-
-Do not introduce an interface for every local helper simply to make arrows point a fashionable way. Draw boundaries around meaningful volatility, ownership, and testing needs. A small application may need only a few such boundaries, not a stack of nearly empty layers.
-
-The example tests message construction and a local adapter. It does not demonstrate durable delivery, authorization to complete a quest, or transactionally updating quest state. Those are separate application promises that must be designed explicitly.
+The recording sink makes the dependency direction visible. You can run the real completion rule and inspect its message with no queue installed. Moving both classes into separately named folders accomplishes little if the policy still imports queue credentials or catches a vendor-specific exception.
 
 ## Sources
 

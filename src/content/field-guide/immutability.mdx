@@ -1,19 +1,14 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Immutability
-description: "An immutable value does not change after it is created. An update produces a new value instead of altering the original."
+question: "If moving the cursor also moves the old cursor, what did I actually save?"
+description: "Use immutable positions when two owners need values from different moments."
 prerequisites: "Objects, properties or fields, and constructors."
 ---
 
 export const checks = {"csharp":{"position":"var start = new Position(2, 3); var finish = start.Move(5, -1); Check.That(start.X == 2 && start.Y == 3); Check.That(finish.X == 7 && finish.Y == 2); Check.That(!ReferenceEquals(start, finish)); var same = start.Move(0, 0); Check.That(same.X == 2 && same.Y == 3 && !ReferenceEquals(start, same));"},"python":{"position":"from dataclasses import FrozenInstanceError\nstart = Position(2, 3)\nfinish = start.move(5, -1)\nassert start == Position(2, 3)\nassert finish == Position(7, 2)\nassert finish is not start\ntry:\n    start.x = 99\nexcept FrozenInstanceError:\n    pass\nelse:\n    raise AssertionError('ordinary reassignment accepted')"}};
 
-An **immutable value** does not change after it is created. To represent an update, you create another value instead of altering the original. [1](#source-1)
-
-That difference matters whenever two pieces of code hold references to the same object. With a mutable object, one piece can change what the other sees. With an immutable value, the original remains a reliable snapshot.
-
-## Move a position without moving the old position
-
-Suppose a game remembers where a character began a turn. Moving five units right and one unit down should produce a destination, while leaving the starting position available for an animation or an undo operation.
+You keep the current cursor position for an Undo command. Then you move the cursor five steps to the right and one up. If Undo holds another reference to the same mutable position, both references now describe the destination. The old coordinates are gone.
 
 <section data-pilot-language="csharp">
 
@@ -43,13 +38,9 @@ Console.WriteLine($"Start: {start.X}, {start.Y}");   // Start: 2, 3
 Console.WriteLine($"Finish: {finish.X}, {finish.Y}"); // Finish: 7, 2
 ```
 
-`X` and `Y` have no setters. `Move` returns a new `Position`; it never assigns to the original coordinates. `checked` makes an out-of-range integer addition fail instead of wrapping around. This ordinary class does not define value equality: two separate positions with equal coordinates still have ordinary reference-based `Equals` behavior.
-
 </section>
 
 <section data-pilot-language="python">
-
-A frozen dataclass is a concise way to reject ordinary reassignment of its fields. The decorator also generates the constructor and value-based equality. [2](#source-2)
 
 ```python group=position role=types
 from dataclasses import dataclass
@@ -71,27 +62,13 @@ print(f"Start: {start.x}, {start.y}")    # Start: 2, 3
 print(f"Finish: {finish.x}, {finish.y}")  # Finish: 7, 2
 ```
 
-`move` returns a new object. Assigning `start.x = 99` raises `FrozenInstanceError`. A frozen dataclass is a practical restriction on normal assignment, not an impenetrable security barrier. Unlike the C# class shown in the other language view, this dataclass also generates equality based on its field values.
-
 </section>
 
-## The return value is the update
+Moving from (2, 3) returns a second position, (7, 2). Both positions can coexist. The old value continues to describe what the editor recorded. **Immutability** is that guarantee about an existing value. Updating the variable that holds the current position is still an ordinary assignment.
 
-Calling the movement method and ignoring its result leaves you with the starting position. To track the current location, the caller must keep the returned value.
-
-The caller's variable can change which position it refers to even though each position is immutable. That is not a contradiction. Replacing a reference and mutating the referenced object are different operations.
-
-This makes old values useful for comparing changes, sending messages, or remembering earlier states. It does not make every operation involving them automatically thread-safe; shared variables and surrounding collections may still be mutable.
-
-## Look inside the value too
-
-A read-only field that contains a mutable list does not make the list immutable. Code might be unable to replace the field while remaining able to add an item to the same list. The position example avoids that complication because its coordinates are integer values, not mutable collections.
-
-For large data structures, copying an entire value for every small update may be expensive. Designs can use controlled mutation while building a result, or collections that share unchanged internal parts. Choose those techniques when the actual workload justifies them, rather than assuming every value must be copied in the same way.
-
-The question to ask at a call site is simple: **will this operation change an object someone else already holds, or return a new value?** Make that answer clear in both the API and its examples.
+A read-only reference to a mutable list of coordinates gives a weaker guarantee. Someone else can edit the list. Look through the value to whatever it contains when evaluating whether an undo record is a genuine snapshot. For two numbers this is cheap. For a large document it may take shared immutable structure or explicit copying.
 
 ## Sources
 
-1. <span id="source-1"></span>[Microsoft — Functional programming concepts](https://learn.microsoft.com/en-us/dotnet/fsharp/tutorials/functional-programming-concepts), including immutable values.
-2. <span id="source-2"></span>[Python — dataclasses](https://docs.python.org/3/library/dataclasses.html), especially frozen instances and generated equality.
+- [Microsoft — Functional programming concepts](https://learn.microsoft.com/en-us/dotnet/fsharp/tutorials/functional-programming-concepts)
+- [Python — dataclasses](https://docs.python.org/3/library/dataclasses.html)

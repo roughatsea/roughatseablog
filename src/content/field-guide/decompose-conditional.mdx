@@ -1,17 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Decompose Conditional
-description: "Decompose Conditional gives meaningful names to a condition and its branch calculations so the decision reads in domain language."
+description: "Give a condition and its outcomes domain names when their implementation obscures the choice being made."
+question: "Can I explain this fare rule without translating the month arithmetic?"
 prerequisites: "Conditions, functions, and return values."
 ---
 
 export const checks = {"csharp":{"original":"Check.That(Fares.Price(6, 4) == 8); Check.That(Fares.Price(9, 4) == 15);","revised":"Check.That(Fares.Price(6, 4) == 8); Check.That(Fares.Price(9, 4) == 15);"},"python":{"original":"assert price(6, 4) == 8\nassert price(9, 4) == 15","revised":"assert price(6, 4) == 8\nassert price(9, 4) == 15"}};
 
-**Decompose Conditional** extracts a condition and its branch calculations into named operations. It lets a reader understand the decision before studying the details of each branch. [1](#source-1)
+A reviewer sees that months six through eight cost twice the passenger count. Every other month uses three times the count plus three. Two passengers pay 4 in August and 9 in September. The important policy is the season change and what that change does to the fare.
 
-## Original version: infer the season from month numbers
+## Let the branch read like the tariff
 
-A fictional ferry charges two coins per passenger in June through August. At other times it charges three per passenger plus a three-coin booking fee. The input month is between 1 and 12.
+Name the season predicate and the two fare calculations. To check the boundary, open the predicate and inspect June, August and September. To change the regular surcharge, visit the regular-fare calculation. The caller can now see that these are separate questions.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -42,9 +46,7 @@ def price(month, passengers):
 
 </section>
 
-The expression is not difficult arithmetic. The missing information is what the month range and the two formulas mean to the ferry service.
-
-## Refactored version: name the decision and its outcomes
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -65,8 +67,6 @@ public static class Fares
     }
 }
 ```
-
-`Price` reads as a choice between two named fares. Opening `IsSummer` reveals the exact inclusive month range, while the two fare methods retain their formulas.
 
 </section>
 
@@ -91,17 +91,9 @@ def price(month, passengers):
     return regular_fare(passengers)
 ```
 
-The main function communicates the decision without requiring a reader to interpret both formulas at once. The helpers explain details when needed.
-
 </section>
 
-## A name must add information
-
-`CheckMonth` would say less than `IsSummer`; `CalculateA` would say less than `SummerFare`. Good names identify the rule, not the syntax that implements it.
-
-The same condition still executes first, and only the selected fare calculation runs. Preserve that property when branch calculations have side effects or can fail. Do not compute both branches in advance merely to give them variables.
-
-This small example becomes longer after decomposition. Use the move when naming the rule makes reading or future changes easier, not as a ritual for every `if`. A direct comparison with two obvious results may already be the clearest explanation.
+Avoid spending three names on one already-readable comparison. A helper called `conditionOne` creates a jump without giving the reader a tariff term. Also preserve when the branches run. Computing both fares before choosing one can change behavior if a future fare calculation consults another system.
 
 ## Sources
 

@@ -1,17 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Parameterize Method
-description: "Combine methods that perform the same operation with different fixed values by making the varying value a parameter."
+description: "Combine methods when they run the same operation and differ in a meaningful input value."
+question: "When do two nearly identical methods want a numeric argument?"
 prerequisites: "Methods, parameters, and arithmetic."
 ---
 
 export const checks = {"csharp":{"original":"Check.That(Volume.UpOne(98) == 99 && Volume.UpFive(98) == 100);","revised":"Check.That(Volume.Increase(98, 1) == 99 && Volume.Increase(98, 5) == 100);"},"python":{"original":"assert up_one(98) == 99 and up_five(98) == 100","revised":"assert increase(98, 1) == 99 and increase(98, 5) == 100"}};
 
-**Parameterize Method** combines methods that perform the same operation but use different fixed values. The varying value becomes an argument, while the shared calculation has one implementation. [1](#source-1)
+The volume control offers a fine step of one and a coarse step of five. Both add to the current volume and stop at 100. A third step size would duplicate the cap once more. Here the amount of the increase is a value that belongs in the operation's vocabulary.
 
-## Original version: two volume adjustments with the same rule
+## Check the shared rule at the limit
 
-A volume setting ranges from zero to 100. One button raises it by one point; another raises it by five. Both stop at 100.
+At volume 98, a step of one should produce 99 and a step of five should produce 100. Passing the amount to a single increase operation expresses both cases and puts the cap in one place. The UI can still name its buttons after the actions users recognize.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -38,9 +42,7 @@ def up_five(current):
 
 </section>
 
-The only difference is the increment. Fixing the ceiling rule would otherwise require keeping both methods consistent.
-
-## Refactored version: one adjustment operation
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -75,15 +77,7 @@ print(increase(98, 5))  # 100
 
 </section>
 
-The old operations correspond to arguments 1 and 5. The same ceiling calculation now serves both.
-
-## Generalize only the part that is truly the same
-
-These examples assume a valid current setting and a small nonnegative increment. The new signature can express inputs the old methods could not, such as a negative amount. Add validation or restrict callers when the API must reject those values; do not mistake a generalized signature for a fully specified new contract.
-
-Named convenience methods can remain useful at call sites. They can forward to the parameterized implementation instead of duplicating its rule.
-
-Do not combine methods merely because they look alike. Increasing volume and increasing brightness may have different future rules even if both currently add five. Parameterization works best when the varying value is genuinely an input to one operation, not a flag selecting unrelated behaviors.
+The new method can now receive zero, negative, or very large amounts that the two original entry points never supplied. Decide which values belong in the public contract and how to handle them. If coarse adjustments later snap to a scale while fine adjustments add linearly, they no longer share one algorithm.
 
 ## Sources
 

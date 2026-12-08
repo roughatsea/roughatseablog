@@ -1,17 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Hide Delegate
-description: "Hide Delegate lets a caller ask one object for a result without navigating through that object's internal collaborators."
+description: "Let a caller ask for a stable result when navigating to an internal collaborator exposes a changeable relationship."
+question: "Why does a boarding screen know how a booking stores its route?"
 prerequisites: "Objects, properties, and delegation."
 ---
 
 export const checks = {"csharp":{"original":"Check.That(new Booking(new Route(\"Harbor\")).Route.Destination == \"Harbor\");","revised":"Check.That(new Booking(new Route(\"Harbor\")).Destination == \"Harbor\");"},"python":{"original":"assert Booking(Route('Harbor')).route.destination == 'Harbor'","revised":"assert Booking(Route('Harbor')).destination == 'Harbor'"}};
 
-**Hide Delegate** adds an operation to one object that forwards a request to a collaborator. Callers use the forwarding operation instead of navigating to that collaborator themselves. [1](#source-1)
+Read `booking.route.destination` from the boarding screen's point of view. The screen needs the destination. It also knows the booking has exactly one route and that the route supplies the answer. Add a connection and every screen following the same path must learn what a final destination means.
 
-## Original version: the caller knows how a booking stores its destination
+## Ask the booking for its destination
 
-A booking holds a route. A confirmation screen only needs the destination name, but reaches through the booking to retrieve it.
+Introduce the destination operation on the booking. Today it delegates to the route. When there are multiple legs it can look at the last leg, and callers keep using the same question. Pin down the public meaning with a trip from A to B through C. Should the display show B or C?
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -56,9 +60,7 @@ print(booking.route.destination)
 
 </section>
 
-The screen depends on the relationship between booking and route, not just on the destination it displays.
-
-## Refactored version: ask the booking directly
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -81,8 +83,6 @@ public sealed class Booking
 var booking = new Booking(new Route("Harbor"));
 Console.WriteLine(booking.Destination);
 ```
-
-`Booking.Destination` forwards the read. The screen no longer knows whether the name comes from a route, a saved itinerary, or another internal representation.
 
 </section>
 
@@ -108,15 +108,9 @@ booking = Booking(Route("Harbor"))
 print(booking.destination)
 ```
 
-The property forwards the read. `_route` is internal by convention; the improvement is the public API callers are asked to use.
-
 </section>
 
-## Do not forward an entire universe
-
-Hiding a meaningful detail can reduce callers' dependencies. Forwarding every operation of a large collaborator can instead create a class full of tedious wrappers. In that case, exposing a focused collaborator may be clearer; that is the motivation for Remove Middle Man.
-
-This change removes public navigation in the example. Existing consumers using the old property must be migrated, or the property retained temporarily. Also preserve whether a value is live or a snapshot: the forwarding property reads the current route value each time.
+This is worth doing for a question the booking can own. Exposing one forwarding property for every attribute on the route would create a second route interface to maintain. Clients editing route details may have a legitimate need to receive the route itself.
 
 ## Sources
 

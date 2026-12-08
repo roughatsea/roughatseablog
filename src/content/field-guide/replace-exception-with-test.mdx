@@ -2,16 +2,14 @@
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Replace Exception with Test
 description: "Use an explicit precondition check for a predictable local condition instead of deliberately triggering and catching an exception."
-prerequisites: "Collections, conditionals, and exceptions."
+question: "Should an empty list raise an exception when an empty list is expected?"
 ---
 
 export const checks = {"csharp":{"original":"Check.That(Names.FirstOrDefault(new List<string>()) == \"Nobody\"); Check.That(Names.FirstOrDefault(new List<string> { \"Mira\" }) == \"Mira\");","revised":"Check.That(Names.FirstOrDefault(new List<string>()) == \"Nobody\"); Check.That(Names.FirstOrDefault(new List<string> { \"Mira\" }) == \"Mira\");"},"python":{"original":"assert first_or_default([]) == 'Nobody'\nassert first_or_default(['Mira']) == 'Mira'","revised":"assert first_or_default([]) == 'Nobody'\nassert first_or_default(['Mira']) == 'Mira'"}};
 
-**Replace Exception with Test** checks a predictable condition before an operation instead of deliberately causing an exception to discover that condition. Here *test* means a conditional check in the program, not a unit test. The modern name is **Replace Exception with Precheck**. [1](#source-1)
+An attendance display prints the first name, or `Nobody` when nobody has signed in. Both are everyday outcomes. The old implementation discovers which outcome it needs by indexing into the list and catching the failure.
 
-## Original version: indexing discovers an empty list
-
-The function returns the first name or a fallback for an empty, ordinary in-memory list.
+## The current code
 
 <section data-pilot-language="csharp">
 
@@ -40,9 +38,9 @@ def first_or_default(names):
 
 </section>
 
-An empty list is expected and easy to inspect. Using an exception here can make the ordinary decision less visible.
+## Ask the question the display actually needs answered
 
-## Refactored version: state the empty-list case
+Read the length of the list first. Return `Nobody` for zero entries. Otherwise return the first entry. This is **Replace Exception with Test**. Here “test” means a condition in the program. The two sample inputs, an empty list and a list beginning with Mira, should produce the same two answers before and after the edit. [1](#source-1)
 
 <section data-pilot-language="csharp">
 
@@ -57,6 +55,11 @@ public static class Names
 }
 ```
 
+```csharp group=revised role=run
+Console.WriteLine(Names.FirstOrDefault(new List<string>()));         // Nobody
+Console.WriteLine(Names.FirstOrDefault(new List<string> { "Mira" })); // Mira
+```
+
 </section>
 
 <section data-pilot-language="python">
@@ -68,17 +71,14 @@ def first_or_default(names):
     return names[0]
 ```
 
+```python group=revised role=run
+print(first_or_default([]))        # Nobody
+print(first_or_default(["Mira"]))  # Mira
+```
+
 </section>
 
-Both versions return `Nobody` for an empty list and `Mira` for a list beginning with Mira. The revised branch names the ordinary condition instead of relying on a failed access.
-
-## A precheck does not make the later operation safe forever
-
-The examples assume no concurrent mutation between checking the count and reading the element. With shared mutable data, that gap can create a race. Prefer an atomic operation or appropriate synchronization when the state can change.
-
-Likewise, checking that a file exists does not guarantee it will still exist—or be readable—when opened. The open operation can still fail, so exception handling remains necessary. Remote services and permissions introduce similar gaps.
-
-Python often uses direct operations with exception handling intentionally, especially for mappings and protocol-based objects. Do not turn that idiom into a universal violation. Choose a precheck when it accurately expresses a local, stable condition without duplicating work or creating a check-then-act bug.
+This works for the stable list the display owns. Applying the same trick to a file can create a race. A file can disappear between checking its existence and opening it. In that case handle the outcome of the open itself.
 
 ## Sources
 

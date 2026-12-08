@@ -1,19 +1,18 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: "Retries, Circuit Breakers, and Bulkheads"
-description: "Retries repeat recoverable work, circuit breakers stop repeated calls to a failing dependency, and bulkheads keep one dependency from consuming everyone else's resources."
+description: "Retries repeat an operation, circuit breakers control admission after failures, and bulkheads isolate capacity."
+question: "When a dependency is struggling, should the next call even start?"
 prerequisites: "Exceptions, requests, resource limits, and elapsed time."
 ---
 
 export const checks = {"csharp":{"retry":"int calls = 0; string value = Retry.Run(() => { calls++; if (calls < 3) throw new TemporaryFailure(); return \"ready\"; }); Check.That(value == \"ready\" && calls == 3);","breaker":"var circuit = new Circuit(); circuit.Record(false, 0); circuit.Record(false, 1); Check.That(!circuit.Allow(5)); Check.That(circuit.Allow(11)); Check.That(!circuit.Allow(11)); circuit.Record(true, 11); Check.That(circuit.Allow(11));","bulkhead":"using var images = new System.Threading.SemaphoreSlim(1, 1); using var checkout = new System.Threading.SemaphoreSlim(1, 1); Check.That(images.Wait(0)); Check.That(!images.Wait(0)); Check.That(checkout.Wait(0)); images.Release(); checkout.Release();"},"python":{"retry":"calls = 0\ndef fetch():\n    global calls\n    calls += 1\n    if calls < 3:\n        raise TemporaryFailure()\n    return 'ready'\nassert retry(fetch) == 'ready' and calls == 3","breaker":"circuit = Circuit()\ncircuit.record(False, 0)\ncircuit.record(False, 1)\nassert not circuit.allow(5)\nassert circuit.allow(11)\nassert not circuit.allow(11)\ncircuit.record(True, 11)\nassert circuit.allow(11)","bulkhead":"images = BoundedSemaphore(1)\ncheckout = BoundedSemaphore(1)\nassert images.acquire(blocking=False)\nassert not images.acquire(blocking=False)\nassert checkout.acquire(blocking=False)\nimages.release()\ncheckout.release()"}};
 
-A **retry** repeats an operation after a failure that might be temporary. A **circuit breaker** stops sending ordinary requests to a dependency that appears persistently unhealthy. A **bulkhead** reserves separate resource capacity so trouble in one area does not consume everything. These mechanisms address different problems; none makes a failing dependency healthy by itself.
+The image service is failing while checkout is healthy. Three separate decisions are hiding in “make it resilient.” Should *this request* try again? Should *new requests* go to the unhealthy service? Can image work consume *all available slots*?
 
-Imagine a shop whose image service becomes slow. A retry might recover an occasional failed image fetch. Continual retries during an outage add load. A breaker can stop those calls, and a separate image-worker pool can keep them from occupying the capacity needed by checkout. [1](#source-1)
+## This request
 
-## Retry only a failure that another attempt might fix
-
-This small retry loop permits three total attempts. The designated exception represents a known temporary failure. The example deliberately omits real waiting; a production policy needs bounded backoff, jitter, cancellation, and an overall deadline.
+Retry a failure that may clear, within the caller's budget. In production, delay and spread repeated attempts so clients do not all retry together.
 
 <section data-pilot-language="csharp">
 
@@ -31,8 +30,6 @@ public static class Retry
     }
 }
 ```
-
-The third failure propagates rather than silently becoming success. An unrelated validation or programming exception is not retried.
 
 </section>
 
@@ -52,13 +49,11 @@ def retry(operation):
                 raise
 ```
 
-The loop stops at the first success and propagates a third temporary failure. Retrying a write also requires a safe-retry contract; an uncertain first result may already have committed.
-
 </section>
 
-## Stop ordinary calls while a dependency recovers
+## The next request
 
-A breaker commonly distinguishes closed, open, and half-open states: allow traffic, reject traffic, then permit a limited probe. The following sequential state model opens after two consecutive failures and allows one probe after ten time units. Time is supplied explicitly for deterministic tests. [2](#source-2)
+In this miniature circuit, two failures block ordinary calls for ten time units. One trial call then tests whether the service has recovered. The example assumes sequential access to the circuit state.
 
 <section data-pilot-language="csharp">
 
@@ -117,9 +112,9 @@ class Circuit:
 
 </section>
 
-The caller must record the outcome of an admitted attempt. This model is not a thread-safe production breaker: overlapping completions, rolling windows, abandoned probes, and per-dependency state need deliberate handling. Use a maintained resilience implementation rather than copying this state sketch into a busy service unchanged.
+## An unrelated request
 
-## Keep separate capacity for unrelated work
+Fill the image slot and try to acquire it again. It is busy, while the separate checkout slot is still available. Separating capacity prevents one queue from taking both.
 
 <section data-pilot-language="csharp">
 
@@ -161,13 +156,7 @@ finally:
 
 </section>
 
-A full image pool does not consume the checkout pool's slot. Real isolation also depends on shared CPU, memory, database connections, and downstream capacity; two semaphore objects are not separate machines. Decide whether excess work waits in a bounded queue or is rejected. [3](#source-3)
-
-## Combine policies without multiplying failure
-
-Do not retry requests rejected by an open breaker as though each rejection were a new transient network failure. Avoid holding scarce slots through long backoff delays unless the policy explicitly requires it. Instrument attempts, breaker state, rejections, and queue delay separately so a successful final response does not hide a storm of failed attempts.
-
-The point is controlled recovery and failure isolation, not attaching all three patterns to every method.
+An image request could have a retry limit, a circuit surrounding the image service, and a separate capacity limit. If each of three service layers retries a call three times, one top-level request can produce 27 attempts. Assign retry ownership and a total time budget. An operation with a potentially irreversible effect also needs safe repeat semantics.
 
 ## Sources
 

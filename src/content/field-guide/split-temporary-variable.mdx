@@ -1,17 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Split Temporary Variable
-description: "Split Temporary Variable gives separate names to unrelated values that previously reused one local variable."
+description: "Split a reused temporary when its assignments calculate unrelated quantities."
+question: "Why does the same variable mean hours and then money?"
 prerequisites: "Local variables, assignment, and arithmetic."
 ---
 
 export const checks = {"csharp":{"original":"Check.That(Journey.Describe(100, 50, 3) == \"2 hours; 300 coins\");","revised":"Check.That(Journey.Describe(100, 50, 3) == \"2 hours; 300 coins\");"},"python":{"original":"assert describe(100, 50, 3) == '2 hours; 300 coins'","revised":"assert describe(100, 50, 3) == '2 hours; 300 coins'"}};
 
-**Split Temporary Variable** gives separate names to unrelated values that previously reused one local variable. Each name can then keep one meaning throughout its lifetime. [1](#source-1)
+Put a breakpoint on the second assignment to `value`. Immediately before it, the variable contains hours. Immediately after it, the variable contains coins. There is no conversion between the two. The code simply ran out of names before it ran out of jobs for the variable.
 
-## Original version: one variable changes its meaning
+## Give each calculation its own lifetime
 
-A route planner describes travel time and cost. To keep the arithmetic simple, distance is an exact multiple of speed, speed is positive, and prices are whole coins.
+Write the trip duration to `hours` and the price to `cost`. The time label can still use integer division and the cost can still use distance times price. For distance 12, speed 3, and unit price 5, the two facts are 4 hours and 60 coins. Naming them separately makes a misplaced use visible in review.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -28,8 +32,6 @@ public static class Journey
 }
 ```
 
-`value` first means hours, then coins. The assignment is legal, but the reader must track which meaning is active at each line.
-
 </section>
 
 <section data-pilot-language="python">
@@ -42,11 +44,9 @@ def describe(distance, speed, price_per_unit):
     return time_text + "; " + str(value) + " coins"
 ```
 
-The same name first denotes hours, then coins. `//` performs integer division; the stated exact-multiple assumption avoids rounding differences between languages.
-
 </section>
 
-## Refactored version: one name for each quantity
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -63,8 +63,6 @@ public static class Journey
 }
 ```
 
-`hours` remains a duration and `cost` remains an amount. The calculations and their order stay the same.
-
 </section>
 
 <section data-pilot-language="python">
@@ -77,17 +75,9 @@ def describe(distance, speed, price_per_unit):
     return time_text + "; " + str(cost) + " coins"
 ```
 
-The names now identify stable meanings. `describe(100, 50, 3)` still returns `2 hours; 300 coins`.
-
 </section>
 
-## Do not split a value that is genuinely being accumulated
-
-A running total legitimately changes as each item is added. A loop counter legitimately advances. Those assignments update one concept rather than assigning unrelated concepts to the same name.
-
-Follow the values reaching each use before renaming. Split at the assignment where the meaning changes, and update only the uses belonging to that value. A compiler or editor can help, but blindly renaming every occurrence would recreate the original confusion under a different name.
-
-The improvement is modest but cumulative: a reader no longer has to remember that a variable called `value` stopped meaning time three lines ago.
+Reassignment alone tells you little. A running total with five additions still denotes the same quantity. Split a local when you have to explain what it means with the phrase “by this point in the method.”
 
 ## Sources
 

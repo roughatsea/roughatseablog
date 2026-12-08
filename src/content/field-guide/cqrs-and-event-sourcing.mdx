@@ -1,23 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: CQRS and Event Sourcing
-description: "CQRS separates models for changing and reading state. Event sourcing records state-changing facts as the source from which state can be rebuilt. Either can be used without the other."
+description: "Event sourcing keeps the changes that produced a state. CQRS separates the work of changing a model from reading one."
+question: "If available stock is three, what would it take to explain how it got there?"
 prerequisites: "Commands, queries, immutable records, and sequential processing."
 ---
 
 export const checks = {"csharp":{"example":"var stock = new StockHistory(); stock.Receive(5); stock.Reserve(2); var summary = StockSummary.From(stock.Events); Check.That(summary.Available == 3 && summary.Reserved == 2); Check.That(StockSummary.From(stock.Events.Take(1)).Available == 5); int before = stock.Events.Length; bool rejected = false; try { stock.Reserve(4); } catch (InvalidOperationException) { rejected = true; } Check.That(rejected && stock.Events.Length == before);"},"python":{"example":"stock = StockHistory()\nstock.receive(5)\nstock.reserve(2)\nsummary = StockSummary.from_events(stock.events)\nassert summary.available == 3 and summary.reserved == 2\nassert StockSummary.from_events(stock.events[:1]).available == 5\nbefore = stock.events\ntry:\n    stock.reserve(4)\nexcept RuntimeError:\n    pass\nelse:\n    raise AssertionError('shortage accepted')\nassert stock.events == before"}};
 
-**CQRS**, or **Command Query Responsibility Segregation**, uses separate models for changing information and reading it. **Event sourcing** records the facts that changed state and uses those events to reconstruct the state. They are often combined, but neither requires the other. [1](#source-1) [2](#source-2)
+A delivery brings five items. A customer reserves two. You can store the current answer, three available, or store the two facts `received 5` and `reserved 2`. Replay those facts in order and you get three available and two reserved. Keeping the facts as the authoritative record is **event sourcing**.
 
-Separating two method names, `Get` and `Set`, is not the whole CQRS idea. The read model can be shaped for a screen or report, while the write model is shaped around permitted changes.
-
-## A stock history and a summary screen
-
-A shop receives five potions, then reserves two. The write side must reject a request to reserve four more. The read side wants a summary containing both available and reserved quantities.
-
-Instead of storing only the final number three, the event-sourced demonstration retains two facts: `received 5` and `reserved 2`. A projection processes those facts to produce the summary. The event list is in memory here; durable event storage is deliberately not implemented.
+A reservation makes a decision about whether there is enough stock. A stock report just needs a total. Giving the decision and the report different models is **command query responsibility segregation**, or **CQRS**. Here the summary is the read model.
 
 <section data-pilot-language="csharp">
+
+<details>
+<summary>Show the implementation</summary>
 
 ```csharp group=example role=types
 public sealed record StockEvent(string Kind, int Quantity);
@@ -60,6 +58,8 @@ public sealed class StockHistory
 }
 ```
 
+</details>
+
 ```csharp group=example role=run
 var stock = new StockHistory();
 stock.Receive(5);
@@ -69,11 +69,12 @@ Console.WriteLine(summary.Available); // 3
 Console.WriteLine(summary.Reserved);  // 2
 ```
 
-`Reserve` is a request that can fail. A `reserved` event is a fact appended only after the rule succeeds. The summary contains data for reading, not methods that mutate stock.
-
 </section>
 
 <section data-pilot-language="python">
+
+<details>
+<summary>Show the implementation</summary>
 
 ```python group=example role=types
 from dataclasses import dataclass
@@ -126,6 +127,8 @@ class StockHistory:
         self._events.append(StockEvent("reserved", quantity))
 ```
 
+</details>
+
 ```python group=example role=run
 stock = StockHistory()
 stock.receive(5)
@@ -135,23 +138,9 @@ print(summary.available)  # 3
 print(summary.reserved)   # 2
 ```
 
-Replaying only the first event gives the earlier available count of five. Replaying both gives three. The projection assumes valid events from the writer; it is not a validator for arbitrary imported histories.
-
 </section>
 
-## Separate the two decisions
-
-The demonstration combines a command-oriented writer, a separate summary representation, and an event history. CQRS could instead use ordinary current-state tables, with specialized read queries over those tables. Event sourcing could support one model used for both reading and writing.
-
-Neither choice requires separate services or a message broker. When projections are updated asynchronously, readers may lag behind successful writes. An application needs a user-visible policy for that lag rather than assuming immediate read-after-write consistency.
-
-## A history is not just another log file
-
-A production event stream must preserve order and reject conflicting appends. Events need stable schemas, identities, and enough data for deterministic replay. Rebuilding a projection must not resend emails or repeat payments that originally accompanied those facts. Snapshots can shorten replay, but the underlying history and snapshot version must agree. [2](#source-2)
-
-The example recalculates from the entire list on each reservation, assumes small integer quantities, and has no concurrent writers. It demonstrates reconstruction and rejected commands, not a scalable event store.
-
-Use these techniques when different read/write needs or historical reconstruction justify their complexity. For a simple data-entry application, current-state records with a clear audit trail may be far easier to operate. Keeping an audit log does not by itself make the application event-sourced; the decisive question is whether the recorded events are sufficient and authoritative for rebuilding its state.
+Imagine a warehouse dashboard with a different read model for every aisle, all reading ordinary stock tables. It can use CQRS without event sourcing. Conversely, a small ledger can replay its events on demand with no separate query service. Decide independently whether you need historical reconstruction and whether reads need their own representation.
 
 ## Sources
 

@@ -1,0 +1,82 @@
+---
+layout: ../../layouts/FieldGuidePilotLayout.astro
+title: 'Liskov Substitution Principle'
+question: "Why can a discount with the right method still break checkout?"
+description: "Test the behavioral promises a caller relies on when one coupon type replaces another."
+prerequisites: "Classes, method calls, and return values."
+---
+
+export const checks = {"csharp":{"example":"Check.That(Checkout.Total(3, new FlatCoupon()) == -2); ICoupon coupon = new CappedCoupon(); foreach (int n in new[] { 0, 3, 5, 8 }) Check.That(coupon.Discount(n) >= 0 && coupon.Discount(n) <= n);"},"python":{"example":"assert total(3, FlatCoupon()) == -2\ncoupon = CappedCoupon()\nassert all(0 <= coupon.discount(n) <= n for n in (0, 3, 5, 8))"}};
+
+Checkout promises to sell even a one-token item. Its coupon contract accepts any nonnegative subtotal and returns a discount between zero and that subtotal. A five-token coupon implements the required method and always returns five. Predict the checkout total for a purchase worth three.
+
+<section data-pilot-language="csharp">
+
+```csharp group=example role=types
+public interface ICoupon
+{
+    int Discount(int subtotal);
+}
+
+public sealed class FlatCoupon : ICoupon
+{
+    public int Discount(int subtotal) => 5;
+}
+
+public sealed class CappedCoupon : ICoupon
+{
+    public int Discount(int subtotal) => Math.Min(5, subtotal);
+}
+
+public static class Checkout
+{
+    public static int Total(int subtotal, ICoupon coupon)
+        => subtotal - coupon.Discount(subtotal);
+}
+```
+
+```csharp group=example role=run
+Console.WriteLine(Checkout.Total(3, new FlatCoupon()));  // -2
+Console.WriteLine(Checkout.Total(3, new CappedCoupon())); // 0
+```
+
+</section>
+
+<section data-pilot-language="python">
+
+```python group=example role=types
+from typing import Protocol
+
+
+class Coupon(Protocol):
+    def discount(self, subtotal: int) -> int: ...
+
+
+class FlatCoupon:
+    def discount(self, subtotal):
+        return 5
+
+
+class CappedCoupon:
+    def discount(self, subtotal):
+        return min(5, subtotal)
+
+
+def total(subtotal: int, coupon: Coupon):
+    return subtotal - coupon.discount(subtotal)
+```
+
+```python group=example role=run
+print(total(3, FlatCoupon()))   # -2
+print(total(3, CappedCoupon())) # 0
+```
+
+</section>
+
+Checkout makes exactly the same call in each case. With the flat coupon the total is −2. With the capped coupon the total is zero. The first type can stand in for the coupon type according to its method signature, yet a caller relying on a nonnegative total breaks. Raising an error for subtotals below five would also reject inputs that checkout is entitled to supply.
+
+The **Liskov Substitution Principle** asks whether the promises of a type continue to hold when one of its implementations is substituted. Different coupon types may return different discounts. A shared contract test tries subtotals of 0, 3, 5 and 8 against *each* type and checks the promised range. If five tokens really is a minimum purchase, checkout needs a contract that explicitly allows a coupon to be inapplicable.
+
+## Sources
+
+- [Barbara Liskov and Jeannette Wing — A Behavioral Notion of Subtyping](https://www.cs.cmu.edu/afs/cs/project/venari/www/subtype-toplas.html)

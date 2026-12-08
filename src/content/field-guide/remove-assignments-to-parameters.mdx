@@ -1,17 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Remove Assignments to Parameters
-description: "Keep an input parameter's meaning stable by storing an adjusted value in a separate local variable."
+description: "Keep caller input available under its original name when a calculation derives a second quantity from it."
+question: "Where did the original price go after the coupon was applied?"
 prerequisites: "Parameters, local assignment, and return values."
 ---
 
 export const checks = {"csharp":{"original":"Check.That(Prices.AfterCoupon(100, 20) == 80); Check.That(Prices.AfterCoupon(10, 20) == 0); int price = 100; Prices.AfterCoupon(price, 20); Check.That(price == 100);","revised":"Check.That(Prices.AfterCoupon(100, 20) == 80); Check.That(Prices.AfterCoupon(10, 20) == 0);"},"python":{"original":"assert after_coupon(100, 20) == 80\nassert after_coupon(10, 20) == 0\nprice = 100\nafter_coupon(price, 20)\nassert price == 100","revised":"assert after_coupon(100, 20) == 80\nassert after_coupon(10, 20) == 0"}};
 
-**Remove Assignments to Parameters** keeps an input parameter's meaning stable by putting an adjusted value in a separate local variable. It is a specific use of Split Variable. [1](#source-1)
+A customer asks how an 8-coin coupon affected a 5-coin price. At the end of the original calculation, the parameter called `price` holds zero. The caller's integer is safe, but the method has erased the distinction between the price it received and the amount it intends to charge.
 
-## Original version: the price stops meaning the original price
+## Keep the quoted price in scope
 
-A coupon reduces a price, but the result must not fall below zero. Assume nonnegative whole-coin inputs.
+Derive a discounted amount, apply the floor to that local, and return it. A new audit line can now record both the original 5 and the final 0. The arithmetic and its order remain the same. This is a change in what the names mean while stepping through the code.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -27,8 +31,6 @@ public static class Prices
 }
 ```
 
-After the first assignment, `price` is no longer the amount received from the caller. A later statement cannot refer to that original amount through this name.
-
 </section>
 
 <section data-pilot-language="python">
@@ -41,11 +43,9 @@ def after_coupon(price, coupon):
     return price
 ```
 
-`price` begins as the input and then becomes the discounted result. Anyone adding logic later must remember that change in meaning.
-
 </section>
 
-## Refactored version: name the adjusted amount
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -61,8 +61,6 @@ public static class Prices
 }
 ```
 
-`price` remains the input; `discountedPrice` is the result being calculated. `AfterCoupon(100, 20)` still returns 80.
-
 </section>
 
 <section data-pilot-language="python">
@@ -75,17 +73,9 @@ def after_coupon(price, coupon):
     return discounted_price
 ```
 
-The input name remains available, and the adjusted amount has its own name. A coupon larger than the price still produces zero.
-
 </section>
 
-## This was not mutating the caller's integer
-
-Neither original example changes an integer variable in the caller. C# passes this integer by value, and Python rebinds a local name to another integer. The refactoring improves local meaning; it does not fix a caller-mutation bug that never existed.
-
-Changing a property on a passed object, modifying a list, or using C# `ref` parameters is a different situation. Those operations can affect caller-visible state and require separate analysis.
-
-Parameter reassignment is not universally confusing. A tiny normalization step can be readable. Prefer a separate variable when later code needs both the original and adjusted value, or when one name would otherwise carry several meanings.
+Rebinding an integer parameter affects only this call. Mutating an object reached through a parameter can be visible to every caller sharing the object. Introducing a second local for that object still leaves both names pointing at it. Look at the kind of assignment before choosing this refactoring.
 
 ## Sources
 

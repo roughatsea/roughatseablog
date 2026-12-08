@@ -1,17 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Remove Middle Man
-description: "Remove Middle Man lets callers use a collaborator directly when a forwarding class adds little beyond repetitive wrappers."
+description: "Expose a stable collaborator directly when forwarding its whole interface forces unrelated edits on the owner."
+question: "Should Team really mirror every contact field on Manager?"
 prerequisites: "Objects, properties, and delegation."
 ---
 
 export const checks = {"csharp":{"original":"var team = new Team(new Manager(\"Mira\", \"mira@example.test\")); Check.That(team.ManagerName == \"Mira\" && team.ManagerEmail == \"mira@example.test\");","revised":"var team = new Team(new Manager(\"Mira\", \"mira@example.test\")); Check.That(team.Manager.Name == \"Mira\" && team.Manager.Email == \"mira@example.test\");"},"python":{"original":"team = Team(Manager('Mira', 'mira@example.test'))\nassert team.manager_name == 'Mira' and team.manager_email == 'mira@example.test'","revised":"team = Team(Manager('Mira', 'mira@example.test'))\nassert team.manager.name == 'Mira' and team.manager.email == 'mira@example.test'"}};
 
-**Remove Middle Man** lets callers use a collaborator directly when an intermediate object only forwards requests. It can undo Hide Delegate when the growing collection of forwarding methods costs more than the hidden relationship is worth. [1](#source-1)
+A team lets a directory display the manager's name and email. Tomorrow the directory needs the manager's phone. Follow that change through the forwarding design. A new manager property requires a new team property, even though the team has nothing to decide about phones.
 
-## Original version: the team repeats its manager's interface
+## Hand the directory the manager
 
-A team has a manager. Screens legitimately need the manager's contact details, but the team exposes them one at a time.
+The directory can now obtain the manager once and read the contact fields it needs. The team still owns the relationship that decides who manages it. A fourth manager attribute now has one owner. Existing callers of the old forwarding members may need a transition period.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -58,9 +62,7 @@ class Team:
 
 </section>
 
-Adding a phone number, calendar link, and department would invite more team properties that do nothing except forward reads.
-
-## Refactored version: expose the relevant collaborator
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -79,8 +81,6 @@ public sealed class Team
 }
 ```
 
-The call changes from `team.ManagerEmail` to `team.Manager.Email`. The manager remains the owner of contact information; the team stops duplicating its interface.
-
 </section>
 
 <section data-pilot-language="python">
@@ -97,17 +97,9 @@ class Team:
         self.manager = manager
 ```
 
-The call changes from `team.manager_email` to `team.manager.email`. No contact value changes merely because the forwarding property disappears.
-
 </section>
 
-## Exposing an object is a design decision
-
-Callers now know the team-manager relationship. That dependency is acceptable in this example because contact screens already work with managers as a meaningful concept.
-
-Do not expose a database connection, a mutable collection, or a privileged service merely to delete wrappers. In Python, the exposed manager also has writable attributes; a read-only view may be necessary when callers should only inspect it.
-
-A forwarding method can still be valuable when it expresses a team-level operation such as “request approval,” rather than merely repeating a manager's getter. Keep meaningful behavior at its proper level and remove only forwarding that adds no useful contract.
+Exposing an object hands out everything its public interface permits. If the directory may read a manager's name but must never see private contact details or change them, give it a restricted view. A forwarding method that enforces access or deliberately hides a changing relationship has work to do.
 
 ## Sources
 

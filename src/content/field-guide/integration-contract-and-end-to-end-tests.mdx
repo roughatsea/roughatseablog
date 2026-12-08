@@ -1,21 +1,20 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Integration, Contract, and End-to-End Tests
-description: "Integration tests check connections, contract tests check agreements, and end-to-end tests check a complete journey through a defined system."
+description: "Integration, contract, and end-to-end tests observe different ways the same purchase can fail."
+question: "Did the storage break, did the response change, or did checkout stop connecting them?"
 prerequisites: "Functions, JSON, files, and assertions."
 ---
 
 export const checks = {"csharp":{"example":"Tests.StorageIntegration(); Tests.ResponseContract(); Tests.WholeApplication();"},"python":{"example":"test_storage_integration()\ntest_response_contract()\ntest_whole_application()"}};
 
-An **integration test** checks that components work together, such as an adapter writing to and reading from real storage. A **contract test** checks an agreement between a provider and a consumer: which requests are accepted, and what responses mean. An **end-to-end test** exercises a complete journey through a defined system, from an input boundary to an observable result. [1](#source-1)
+A purchase reads a JSON subtotal, calculates a fee, and writes a receipt. Three edits can break it in three places.
 
-These names describe the questions tests ask, not three mutually exclusive kinds of code. A broad test crosses integrations too. The useful distinction is what a passing result establishes.
-
-## Define a whole application small enough to see
-
-Our application receives JSON containing a nonnegative integer `subtotal`. It calculates shipping, produces a JSON receipt, and writes that receipt to a file. Fifty or more qualifies for free shipping; otherwise the fee is five.
-
-There is no browser, HTTP server, payment processor, or background worker. The complete journey for **this** application is JSON input to a saved receipt. Naming those boundaries prevents an in-process test from being mistaken for evidence about infrastructure that does not exist here.
+| Someone changes… | Test that would notice |
+| --- | --- |
+| How receipt text is written | Write a real temporary file and read it back. That crosses the storage integration. |
+| The numeric fee into a string | Parse the response as a consumer would and check its type. That checks a contract. |
+| The purchase entry point so it skips saving | Invoke the application with a request and inspect the resulting receipt. That covers this application end to end. |
 
 <section data-pilot-language="csharp">
 
@@ -82,8 +81,6 @@ public static class Tests
 }
 ```
 
-`StorageIntegration` uses the actual filesystem but does not calculate a fee. `ResponseContract` checks the serialized field names and values a consumer relies on, without storing anything. `WholeApplication` enters through `Run` and examines the saved result, exercising all of this miniature application's components.
-
 </section>
 
 <section data-pilot-language="python">
@@ -132,23 +129,9 @@ def test_whole_application():
         assert receipt["fee"] == 0
 ```
 
-The integration check crosses into the actual filesystem. The contract check examines the JSON agreement, not a file. The whole-application check enters through `run` and verifies the resulting receipt, with no application component replaced by a fake.
-
 </section>
 
-## What these tests still do not establish
-
-The contract check is a local provider check for one request. In a separately deployed system, consumers must agree on the same contract and providers must be verified against it. Hand-copying similar expectations into two repositories can let them drift. Tools such as Pact coordinate that agreement, but a matching schema alone still does not guarantee matching meaning. [2](#source-2)
-
-The whole-application check runs in the same process. It does not verify a command-line launcher, container permissions, network routing, or production deployment. Add those boundaries to an end-to-end journey when they are part of the product being claimed. A real browser checkout test should use the browser and the required backend path, not merely call the price function and rename the test.
-
-The storage test uses a local temporary directory. It says nothing about a production database driver's transaction behavior or a remote filesystem. Test the actual adapter and technology for the integration whose risks matter.
-
-## Choose the narrowest useful failure report
-
-If the fee comparison breaks, a focused unit test should tell us directly. If only storage breaks, the integration test should locate that problem. If every isolated component works but the application passes the wrong value between them, the complete journey earns its place.
-
-A broad test is valuable because it crosses boundaries. The same breadth makes a failure less specific. Keep the focused checks rather than asking one giant journey to explain every possible defect.
+These tests overlap on purpose. A failing end-to-end test says a purchase failed somewhere. The smaller checks help locate the fault. The boundary of this particular application ends at a file. A web application promising a printable receipt from a browser would need a longer journey to establish that promise.
 
 ## Sources
 

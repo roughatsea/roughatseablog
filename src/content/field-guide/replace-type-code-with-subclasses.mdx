@@ -1,17 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Replace Type Code with Subclasses
-description: "Represent stable categories as subclasses so category-specific behavior can live with the category instead of repeated type-code checks."
+description: "Select a subtype once when an object's stable category determines several distinct behaviors."
+question: "When should delivery kinds become separate implementations?"
 prerequisites: "Classes, inheritance, overriding, and conditionals."
 ---
 
 export const checks = {"csharp":{"original":"Check.That(new Delivery(\"standard\").Days() == 5); Check.That(new Delivery(\"express\").Days() == 1);","revised":"Check.That(Deliveries.Create(\"standard\").Days() == 5); Check.That(Deliveries.Create(\"express\").Days() == 1);"},"python":{"original":"assert Delivery('standard').days() == 5\nassert Delivery('express').days() == 1","revised":"assert create_delivery('standard').days() == 5\nassert create_delivery('express').days() == 1"}};
 
-**Replace Type Code with Subclasses** represents categories as subclasses rather than as codes inside one class. Behavior that differs by category can then move into overridden methods. The category should be a meaningful, reasonably stable kind of the original object. [1](#source-1)
+A delivery's kind fixes its transit time. Standard returns five days and express returns one. For this single lookup, a table is quite persuasive. Suppose express delivery now needs a different cutoff calculation and a special procedure for missed pickups. Three separate switches would now have to agree.
 
-## Original version: ask the delivery which code it contains
+## Locate the moment the kind becomes known
 
-A delivery estimate is five days for standard and one day for express.
+A factory translates the external kind into a delivery implementation. After that, estimating days asks the chosen delivery. Standard and express can carry the rules belonging to them. The factory also gives an unknown kind one explicit failure path, which may occur earlier than when the old object first estimated days.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -48,9 +52,7 @@ class Delivery:
 
 </section>
 
-The method branches on a stored code. If several delivery operations develop substantial category-specific rules, those checks can spread.
-
-## Refactored version: select a subclass when creating the delivery
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -82,8 +84,6 @@ public static class Deliveries
 Delivery delivery = Deliveries.Create("express");
 Console.WriteLine(delivery.Days()); // 1
 ```
-
-The creation function still interprets the external code. The caller then invokes `Days` on the selected subclass without inspecting that code again.
 
 </section>
 
@@ -118,17 +118,9 @@ delivery = create_delivery("express")
 print(delivery.days())  # 1
 ```
 
-Selection happens once. Calls to `days` dispatch to the implementation on the selected object.
-
 </section>
 
-## Do not create subclasses for a small lookup table
-
-For this two-number example, a table or a field would be simpler. The code demonstrates the mechanics; a worthwhile application needs enough differing behavior to justify the extra types. Replace Subclass with Fields is the useful inverse when the subclasses merely return constants.
-
-Also note the error timing: unknown codes now fail during creation rather than during the later `Days` call. Preserve or deliberately migrate that behavior in a real API.
-
-If an object's category must change during its lifetime, a replaceable state or strategy object is often more suitable than trying to change its runtime class. And every subclass must honor the base class's behavioral promises—not merely provide methods with matching names.
+Use the example to price the choice. A new category needs a factory entry and an implementation. A new operation may touch every subtype. If the only differences remain a handful of fixed numbers, put the numbers in data. Prefer subtypes when the behaviors themselves keep growing apart.
 
 ## Sources
 

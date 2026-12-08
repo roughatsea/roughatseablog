@@ -1,32 +1,20 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: "HTTP Semantics and Resource Modeling"
-description: "Model the thing a client addresses separately from the action requested, and preserve the meanings of HTTP methods and response codes."
+description: "HTTP methods express intent about resources. Idempotence concerns their intended effect on server state."
+question: "Can two identical HTTP requests return different statuses and still be idempotent?"
 prerequisites: "HTTP requests, URLs, JSON, and basic client/server interaction."
 ---
 
 export const checks = {"csharp":{"example":"var notes = new Notes(); Check.That(notes.Put(7, \"Harbor\") == 201); Check.That(notes.Put(7, \"Harbor\") == 204); Check.That(notes.Get(7) == \"Harbor\"); Check.That(notes.Delete(7) == 204 && notes.Delete(7) == 204); Check.That(notes.Get(7) == null);"},"python":{"example":"notes = Notes()\nassert notes.put(7, 'Harbor') == 201\nassert notes.put(7, 'Harbor') == 204\nassert notes.get(7) == 'Harbor'\nassert notes.delete(7) == notes.delete(7) == 204\nassert notes.get(7) is None"}};
 
-**Resource modeling** identifies the things a client can address: a note, an order, a collection of images. **HTTP semantics** describes what a request asks the server to do with a resource and how the response communicates the outcome.
+A client chooses `/notes/7` and sends a PUT with the title `Harbor`. The note does not exist, so the service creates it and returns 201. The client sends the same PUT again. The service finds the note already there and returns 204. Reading the resource after either request yields the same title.
 
-The URL identifies a resource; the method expresses the request. For example, `GET /notes/7` asks for a representation of note 7. It should not delete the note as a side effect the client is expected to request. [1](#source-1)
-
-## One note, several requests
-
-Imagine a note service with caller-selected identifiers:
-
-| Request | Intended meaning in this service |
+| Operation | Resource afterward |
 | --- | --- |
-| `GET /notes/7` | Retrieve note 7 without requesting a state change |
-| `PUT /notes/7` | Create or replace note 7 with the supplied representation |
-| `DELETE /notes/7` | Remove the association with note 7 |
-| `POST /notes` | Ask the service to create a new note and assign its identifier |
-
-This is a chosen resource design, not a rule that every business operation must be reducible to a database table. A resource can represent an operation or a processing job when that is useful.
-
-## Repeating a request does not always mean repeating its effect
-
-The following in-memory model implements the first three intentions. Returned integers represent response statuses; there is no HTTP server, routing, or authorization code in this example.
+| PUT the note once | Note 7 contains `Harbor` |
+| PUT the same note twice | Note 7 contains `Harbor` |
+| DELETE the note twice | Note 7 is absent |
 
 <section data-pilot-language="csharp">
 
@@ -93,21 +81,7 @@ print(notes.get(7))           # Harbor
 
 </section>
 
-The second identical put leaves the same note content even though its response status differs from the first. That illustrates **idempotence**: repeating the request has the same intended effect as making it once. It does not require identical response bytes.
-
-Our delete returns 204 even when the note is already absent. Another API can report 404 on the second call and still have an idempotent deletion effect. A handler must translate an absent get into its documented missing-resource response rather than accidentally returning a successful null body.
-
-## Safe does not mean nothing whatsoever happens
-
-A safe method such as GET does not request a state-changing business operation. Logging, accounting, or cache updates can still occur. That distinction allows clients and infrastructure to retrieve representations without intending to place orders or erase records. PUT and DELETE are idempotent but not safe. [1](#source-1)
-
-POST has broader processing semantics and is not inherently idempotent. An application can nevertheless provide safe retry behavior for a particular POST operation through an explicit idempotency contract.
-
-## Resource names do not solve concurrency
-
-Two writers can overwrite each other's edits in this simple model. A real service can require an entity tag through `If-Match` so a client updates only the version it read, returning a failed-precondition response when it is stale. [1](#source-1)
-
-Also specify content types, validation, authorization, and meaningful response bodies. A 202 response means a request was accepted, not that its background job succeeded. A familiar URL structure is useful only when the behavior behind it honors the advertised contract.
+A GET promises retrieval without requesting a state change. An endpoint that deletes a note when someone follows a GET link would break that promise, including for clients that prefetch links. To create a new server-assigned note each time, a POST to the collection expresses a different intention from replacing a known URI.
 
 ## Sources
 

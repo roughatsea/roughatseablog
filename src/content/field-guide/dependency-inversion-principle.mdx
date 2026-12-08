@@ -1,0 +1,77 @@
+---
+layout: ../../layouts/FieldGuidePilotLayout.astro
+title: 'Dependency Inversion Principle'
+question: "Should the stock rule import the library that sends its alerts?"
+description: "Put the required notification operation beside the rule and implement it at the edge."
+prerequisites: "Classes, method calls, and source dependencies."
+---
+
+export const checks = {"csharp":{"example":"var prev = Console.Out; using var output = new System.IO.StringWriter(); try { Console.SetOut(output); StockRule.Inspect(\"Paper\", 3, new ConsoleAlerts()); StockRule.Inspect(\"Pencils\", 2, new ConsoleAlerts()); } finally { Console.SetOut(prev); } Check.That(output.ToString().Trim() == \"Low stock: Pencils\");"},"python":{"example":"class Recorder:\n    def __init__(self): self.items = []\n    def low_stock(self, item): self.items.append(item)\nrec = Recorder()\ninspect_stock(\"Paper\", 3, rec)\ninspect_stock(\"Pencils\", 2, rec)\nassert rec.items == [\"Pencils\"]"}};
+
+The stockroom wants an alert when an item falls below three units. Today the alert goes to a console. Next month it might go to an operations dashboard. If the low-stock rule calls a console library directly, a change of delivery mechanism reaches into the code that decides *when* to send an alert.
+
+<section data-pilot-language="csharp">
+
+```csharp group=example role=types
+// Stock policy
+public interface IStockAlerts
+{
+    void LowStock(string item);
+}
+
+public static class StockRule
+{
+    public static void Inspect(string item, int units, IStockAlerts alerts)
+    {
+        if (units < 3) alerts.LowStock(item);
+    }
+}
+
+// Delivery adapter
+public sealed class ConsoleAlerts : IStockAlerts
+{
+    public void LowStock(string item) => Console.WriteLine($"Low stock: {item}");
+}
+```
+
+```csharp group=example role=run
+StockRule.Inspect("Pencils", 2, new ConsoleAlerts()); // Low stock: Pencils
+```
+
+</section>
+
+<section data-pilot-language="python">
+
+```python group=example role=types
+from typing import Protocol
+
+
+class StockAlerts(Protocol):
+    def low_stock(self, item: str) -> None: ...
+
+
+def inspect_stock(item: str, units: int, alerts: StockAlerts):
+    if units < 3:
+        alerts.low_stock(item)
+
+
+class ConsoleAlerts:
+    def low_stock(self, item):
+        print(f"Low stock: {item}")
+```
+
+```python group=example role=run
+inspect_stock("Pencils", 2, ConsoleAlerts())  # Low stock: Pencils
+```
+
+</section>
+
+Track the call with two units left. The stock rule asks for a low-stock notification. The console adapter decides how to deliver it. In the running program the rule still calls outward. In the source, the delivery code implements the operation defined by the stock policy. That direction of dependency is the **Dependency Inversion Principle**.
+
+Passing an implementation to the rule is dependency injection. Choosing who defines the operation addresses a different question. Passing the stock rule a vendor’s full console client would still be injection, but every caller would remain coupled to that vendor’s vocabulary.
+
+## Sources
+
+- [Architectural principles — Dependency inversion](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/architectural-principles#dependency-inversion)
+- [typing.Protocol](https://docs.python.org/3/library/typing.html#typing.Protocol)
+- [Dependency injection in .NET](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection)

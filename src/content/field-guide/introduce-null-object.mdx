@@ -1,17 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Introduce Null Object
-description: "Replace repeated checks for a missing collaborator with an object that implements the intended do-nothing behavior."
+description: "Supply an implementation with a deliberate no-op when absence has a legitimate, well-defined behavior."
+question: "Can the job run when nobody wants diagnostic logs?"
 prerequisites: "Objects, interfaces or compatible methods, and null checks."
 ---
 
 export const checks = {"csharp":{"original":"var messages = new List<string>(); Check.That(Job.Run(messages.Add) == 7 && messages.SequenceEqual(new[] { \"started\" })); Check.That(Job.Run(null) == 7);","revised":"var log = new RecordingLog(); Check.That(Job.Run(log) == 7 && log.Messages.SequenceEqual(new[] { \"started\" })); Check.That(Job.Run(new SilentLog()) == 7);"},"python":{"original":"messages = []\nassert run(messages.append) == 7 and messages == ['started']\nassert run(None) == 7","revised":"log = RecordingLog()\nassert run(log) == 7 and log.messages == ['started']\nassert run(SilentLog()) == 7"}};
 
-**Introduce Null Object** replaces repeated checks for a missing collaborator with an object that performs the intended “nothing to do” behavior. The object still satisfies the operation's contract; its emptiness is deliberate rather than an accidental missing dependency. It is a form of Special Case. [1](#source-1)
+A job can emit a start message to an optional diagnostic sink. Every stage currently has to check whether one was supplied. The useful promise is that the job can always write a diagnostic event, and its caller decides whether to record or discard that event.
 
-## Original version: optional diagnostic logging
+## Put the decision at setup
 
-A small job can run with or without diagnostic messages. Logging is genuinely optional here; this is not a security audit trail or a required payment record.
+A recording logger stores the message. A silent logger accepts the same call and does nothing. Running with either one returns 7. Tests can distinguish the cases by checking the recording logger's messages and confirming that silence does not alter the job result. The inner stages no longer repeat the absence check.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -39,9 +43,7 @@ def run(log):
 
 </section>
 
-One null check is harmless. If many operations repeat it, the absence rule becomes scattered across callers.
-
-## Refactored version: a logger that intentionally stays silent
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -69,8 +71,6 @@ public static class Job
 }
 ```
 
-`Job.Run(new SilentLog())` returns 7 without recording a message. `Run` no longer distinguishes absence; its caller supplies a logger whose behavior is silence.
-
 </section>
 
 <section data-pilot-language="python">
@@ -94,19 +94,9 @@ def run(log):
     return 7
 ```
 
-`run(SilentLog())` performs the job with no diagnostic message. The recording implementation provides the same method but retains the message for inspection.
-
 </section>
 
-## Absence is not always success
-
-A silent diagnostic logger is plausible. A “null payment processor” that pretends a charge succeeded is not an equivalent fallback for a missing payment service. Decide whether absence should mean a default, a no-op, an explicit missing result, or an error.
-
-The revised API assumes a non-null compatible logger. Passing null directly now fails; construction code must translate intentional absence into `SilentLog`. That migration is part of the change.
-
-Also check argument evaluation. With a null check, an expensive message expression might never run. An unconditional call to a silent object still evaluates ordinary arguments before calling it. Preserve lazy message construction when that matters.
-
-For one optional operation, a simple conditional may remain clearer than three new types. Use a Null Object when one well-defined absence behavior removes repetition without hiding a meaningful failure.
+Now change the requirement to mandatory audit evidence. Silence is no longer a valid outcome. Missing configuration should surface before the job runs, and write failures need a policy. The same no-op that simplifies optional diagnostics would conceal an important fault in an audit path.
 
 ## Sources
 

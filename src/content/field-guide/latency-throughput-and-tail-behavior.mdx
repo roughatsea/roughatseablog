@@ -1,21 +1,16 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Latency, Throughput, and Tail Behavior
-description: "Latency measures how long an operation takes, throughput measures completed work per time interval, and tail latency describes the slower end of the distribution."
+description: "Latency measures a request's duration, throughput counts completions per unit of time, and percentiles locate slow observations in a distribution."
+question: "How can the average request take 30 ms while the 99th percentile takes a second?"
 prerequisites: "Elapsed time, averages, sorting, and percentages."
 ---
 
 export const checks = {"csharp":{"example":"double[] times = Enumerable.Repeat(10d, 98).Concat(new[] { 1000d, 1000d }).ToArray(); var result = Measurements.Describe(times, 2); Check.That(Math.Abs(result.MeanMs - 29.8) < 0.000001); Check.That(result.P50Ms == 10 && result.P99Ms == 1000 && result.PerSecond == 50); Check.That(times[0] == 10);"},"python":{"example":"times = [10.0] * 98 + [1000.0, 1000.0]\nresult = describe(times, 2)\nassert abs(result.mean_ms - 29.8) < 0.000001\nassert result.p50_ms == 10 and result.p99_ms == 1000\nassert result.per_second == 50 and times[0] == 10"}};
 
-**Latency** measures how long an operation takes. **Throughput** measures how much work completes per unit of time. **Tail latency** describes the slower end of the latency distribution, where an average can hide a poor experience for some requests. [1](#source-1)
+A two-second observation window contains 100 completions. Ninety-eight requests took 10 ms. Two took 1,000 ms. The mean is 29.8 ms. A typical request took 10 ms. The person waiting a second is also part of the story.
 
-An application can complete many requests per second while a small but important fraction take far too long.
-
-## An average of thirty milliseconds can hide one-second requests
-
-Consider a hypothetical measured window containing one hundred completed requests. Ninety-eight took 10 milliseconds each; two took 1,000 milliseconds each. Their mean latency is 29.8 milliseconds, but that does not describe the two slow requests well.
-
-A **percentile** identifies a position in the sorted observations. This example uses the *nearest-rank* convention: the p99 observation is at rank `ceil(0.99 × count)`. Different systems may interpolate or approximate percentiles differently, so state the convention when comparing results.
+Sort those 100 durations. Using the nearest-rank convention, entry 50 is 10 ms and entry 99 is 1,000 ms. Throughput is a separate calculation: 100 completions in two seconds is 50 per second.
 
 <section data-pilot-language="csharp">
 
@@ -46,8 +41,6 @@ Console.WriteLine(result.P50Ms);     // 10
 Console.WriteLine(result.P99Ms);     // 1000
 Console.WriteLine(result.PerSecond); // 50
 ```
-
-The p50 is the fiftieth sorted observation, still 10. The p99 is the ninety-ninth observation, which is 1,000. Sorting a copy leaves the original sample unchanged.
 
 </section>
 
@@ -87,25 +80,9 @@ print(result.p99_ms)      # 1000.0
 print(result.per_second)  # 50.0
 ```
 
-The supplied two-second window is independent of the sum of request durations: requests may overlap. Throughput is completed requests divided by observed wall-clock time, not the reciprocal of the average latency in an arbitrarily concurrent service.
-
 </section>
 
-## Define where the timer starts and stops
-
-A server handler's duration may exclude time waiting in a proxy or queue. A user experiences that waiting too. Measure at a boundary appropriate to the promise being evaluated, and distinguish time to first byte from complete response time when both matter.
-
-Track failures alongside successful latency. A fast error response can make an overall average look better while the service becomes less useful. Timeouts and abandoned requests must not simply disappear from the denominator. [1](#source-1)
-
-## More concurrency can improve throughput and worsen latency
-
-Overlapping work can increase completed requests per second until a limiting resource saturates. Beyond that point, queues and contention may grow. A system can appear busy and maintain throughput while individual requests wait longer.
-
-The slow tail can matter disproportionately when a page waits for several dependencies: one slow required call can hold up the whole page. Inspect the distribution and relevant request classes instead of assuming the average represents everyone.
-
-Percentiles also require adequate samples and a consistent time window. A p99 from ten observations is effectively an extreme observation under many conventions, not a precise estimate of a stable one-in-a-hundred boundary. Do not average p99 values from several servers and call the result the global p99; combine compatible distributions or observations instead.
-
-The code summarizes a deliberately constructed dataset. It is not a load generator and does not measure this website. Its purpose is to make the difference between average latency, tail behavior, and throughput numerically visible before applying those measures to real telemetry.
+Change the window length while keeping the same observed durations. Throughput changes, but the percentiles from those observations do not. For a real service, choose a window and population large enough to support the percentile you report. Faster median responses alone can hide a minority of customers waiting much longer.
 
 ## Sources
 

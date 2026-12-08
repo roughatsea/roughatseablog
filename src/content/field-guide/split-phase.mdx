@@ -2,16 +2,14 @@
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Split Phase
 description: "Separate an operation into stages that work with different kinds of information, passing a clear intermediate result from one stage to the next."
-prerequisites: "Functions, parsing, records or data classes, and return values."
+question: "Where should a tile calculator learn that its input contains a colon?"
 ---
 
 export const checks = {"csharp":{"original":"Check.That(Tiles.Area(\"3:4\") == 12);","revised":"Check.That(Tiles.Area(\"3:4\") == 12); Check.That(Tiles.CalculateArea(new Dimensions(3, 4)) == 12);"},"python":{"original":"assert area('3:4') == 12","revised":"assert area('3:4') == 12\nassert calculate_area(Dimensions(3, 4)) == 12"}};
 
-**Split Phase** separates stages that work with different kinds of information. One stage produces a clear intermediate result; the next operates on that result rather than repeating the first stage's concerns. Parsing text and calculating with parsed values is a common example. [1](#source-1)
+The string `3:4` describes a rectangle with width three and height four. Today the area calculation knows both the file spelling and the multiplication rule. A caller that already has numeric dimensions would have to produce text just to use the arithmetic.
 
-## Original version: text handling and geometry share one operation
-
-A tiny input format describes a tile rectangle as `width:height`. This lesson assumes exactly two valid nonnegative integers, small enough for the multiplication. It is not a complete parser for untrusted input.
+## The current code
 
 <section data-pilot-language="csharp">
 
@@ -42,9 +40,9 @@ def area(text):
 
 </section>
 
-A caller with already numeric dimensions still has to manufacture a string to use this operation. The text format and the calculation are tied together.
+## Pass dimensions between parsing and calculation
 
-## Refactored version: parsing produces dimensions
+**Split Phase** makes the first phase parse text into a small dimensions value. The second phase multiplies its width by its height. The old entry point can still accept `3:4` and return 12. A second entry point can calculate the same result directly from dimensions. [1](#source-1)
 
 <section data-pilot-language="csharp">
 
@@ -71,7 +69,10 @@ public static class Tiles
 }
 ```
 
-`Parse` understands colons and integer text. `CalculateArea` understands dimensions. `Area` preserves the original public entry point by connecting the two stages.
+```csharp group=revised role=run
+Console.WriteLine(Tiles.Area("3:4"));                       // 12
+Console.WriteLine(Tiles.CalculateArea(new Dimensions(3, 4))); // 12
+```
 
 </section>
 
@@ -101,17 +102,14 @@ def area(text):
     return calculate_area(dimensions)
 ```
 
-The frozen data class gives the intermediate result a name. Numeric callers can use `calculate_area` directly without knowing the text format.
+```python group=revised role=run
+print(area("3:4"))                        # 12
+print(calculate_area(Dimensions(3, 4)))   # 12
+```
 
 </section>
 
-## Choose an intermediate result that actually separates the work
-
-Passing the original string plus several parser internals would leave the second stage dependent on the first. Passing `Dimensions` gives the calculation exactly the information it needs.
-
-The example retains the original parsing behavior rather than adding new validation. A real input boundary should define missing fields, extra fields, numeric limits, and errors deliberately. Those decisions can live in the parsing stage without making area calculation parse text.
-
-Not every three-line function needs two phases and a record. The split becomes valuable when the stages change independently, require different tests, or are reused separately. It also makes an important distinction visible: converting a representation is different work from applying a rule to the represented data.
+The intermediate value should carry everything the next phase needs. Passing a list of unparsed strings would leave the calculation dependent on the file format. The sample assumes well-formed input. If the product needs a helpful error for a missing height, place that decision in the parser.
 
 ## Sources
 

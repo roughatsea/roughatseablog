@@ -1,27 +1,25 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Database Indexes and Query Plans
-description: "An index provides another way to locate rows. A query plan shows how the database intends to execute a particular query, including whether that index is used."
+description: "A query plan shows the access path selected by a database. Compare the plan and its result before drawing a performance conclusion."
+question: "Did adding an index change how SQLite found the row?"
 prerequisites: "SQL SELECT and WHERE, tables, parameters, and database connections."
 ---
 
 export const checks = {"csharp":{"example":"var before = IndexExperiment.Run(false); var after = IndexExperiment.Run(true); Check.That(before.Ids.SequenceEqual(new[] { 777 }) && after.Ids.SequenceEqual(before.Ids)); Check.That(before.Plan.Any(line => line.Contains(\"SCAN\", StringComparison.OrdinalIgnoreCase))); Check.That(after.Plan.Any(line => line.Contains(\"ix_notes_title\", StringComparison.OrdinalIgnoreCase)));"},"python":{"example":"before_plan, before_ids = index_experiment(False)\nafter_plan, after_ids = index_experiment(True)\nassert before_ids == after_ids == [777]\nassert any('SCAN' in line.upper() for line in before_plan)\nassert any('ix_notes_title' in line for line in after_plan)"}};
 
-A **database index** stores information in a structure that can help locate rows without inspecting every row in a table. A **query plan** shows how the database intends to execute a particular query. Creating an index does not mean every query will use it or become faster. [1](#source-1)
+One of a thousand notes has the title `Harbor`. Run the same parameterized lookup twice on equivalent data, first with no title index, then with one. Both should return ID 777. Ask SQLite for `EXPLAIN QUERY PLAN` in each case.
 
-## Find one title among a thousand notes
-
-Create a table with one thousand notes. Only note 777 has the title `Harbor`. We will run the same parameterized query twice: once without a title index, and once in a separate database with that index.
-
-Each experiment uses a real, temporary in-memory SQLite database. In-memory storage avoids file setup, but SQLite still parses SQL, builds its table and index structures, and chooses a plan.
+Read the plan for the difference between scanning notes and searching the title index. That is direct evidence about the access path. The timing of one query against a tiny in-memory database is weak evidence about production latency.
 
 <section data-pilot-language="csharp">
-
-The C# example uses Microsoft's SQLite provider. Add the tested package to a .NET 8 console project:
 
 ```bash
 dotnet add package Microsoft.Data.Sqlite --version 8.0.31
 ```
+
+<details>
+<summary>Show the implementation</summary>
 
 ```csharp group=example role=types
 public sealed record PlanResult(string[] Plan, int[] Ids);
@@ -65,18 +63,20 @@ public static class IndexExperiment
 }
 ```
 
-```csharp group=example role=run
-Console.WriteLine(string.Join("; ", IndexExperiment.Run(false).Plan));
-Console.WriteLine(string.Join("; ", IndexExperiment.Run(true).Plan));
-```
+</details>
 
-The first plan describes a table scan. The second names `ix_notes_title` and an indexed search. Both queries return identifier 777. The parameter remains data; it is not concatenated into SQL syntax.
+```csharp group=example role=run
+foreach (bool indexed in new[] { false, true })
+{
+    var result = IndexExperiment.Run(indexed);
+    Console.WriteLine($"Indexed = {indexed}, IDs = {string.Join(", ", result.Ids)}");
+    Console.WriteLine(string.Join("; ", result.Plan));
+}
+```
 
 </section>
 
 <section data-pilot-language="python">
-
-Python's standard library includes the SQLite interface used here.
 
 ```python group=example role=types
 import sqlite3
@@ -105,27 +105,15 @@ def index_experiment(indexed):
 ```
 
 ```python group=example role=run
-print(index_experiment(False)[0])
-print(index_experiment(True)[0])
+for indexed in [False, True]:
+    plan, ids = index_experiment(indexed)
+    print(f"Indexed = {indexed}, IDs = {ids}")
+    print("; ".join(plan))
 ```
-
-The plan output changes from scanning the table to searching the named index. `closing` also closes the connection when an exception occurs; a connection's transaction context alone would not necessarily perform that cleanup.
 
 </section>
 
-## Read the plan as evidence, not a performance verdict
-
-SQLite's `SCAN` indicates scanning a table or index; `SEARCH` indicates visiting a selected subset. The exact explanatory text can change between SQLite versions and is intended for interactive diagnosis, not as a stable application protocol. The checks here recognize features of this controlled experiment, not a production parser for arbitrary plans. [2](#source-2)
-
-The plan is not an elapsed-time measurement. On a tiny table a scan may be cheaper. For a real query, inspect realistic row counts, parameter selectivity, statistics, and actual runtime evidence. Database products expose different plan formats and different distinctions between estimated and executed plans.
-
-## An index makes writes do more work
-
-The index occupies space and must be maintained as indexed data changes. Additional indexes can slow inserts or updates, and an index that duplicates another may add cost without helping a workload.
-
-Choose indexes from actual filters, joins, and ordering needs. Column order matters in a multi-column index. Functions, casts, or incompatible comparisons can also prevent a useful search; verify the real plan rather than assuming an indexed column guarantees one.
-
-This experiment proves that the selected query can use a specific index while returning the same row. It does not claim that indexing every column is wise or that the production query became faster. The next step is to measure the actual workload, including the cost paid by writes.
+An index also has to be stored and maintained on writes. For a busy table, measure representative queries and writes before keeping it. Another predicate or a much less selective title can make a different plan reasonable. The C# example uses the Microsoft.Data.Sqlite provider; Python includes SQLite in its standard library.
 
 ## Sources
 

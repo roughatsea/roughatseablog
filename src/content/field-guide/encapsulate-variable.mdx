@@ -2,16 +2,14 @@
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Encapsulate Variable
 description: "Put reads and writes of a variable behind named operations so its owner can control access and change its representation."
-prerequisites: "Variables, assignment, functions, and shared state."
+question: "Where can I put a breakpoint to find who changes the volume?"
 ---
 
 export const checks = {"csharp":{"original":"Preferences.Volume = 30; Check.That(Preferences.Volume == 30);","revised":"Preferences.SetVolume(30); Check.That(Preferences.GetVolume() == 30); Preferences.SetVolume(70); Check.That(Preferences.GetVolume() == 70);"},"python":{"original":"volume = 30\nassert volume == 30","revised":"set_volume(30)\nassert get_volume() == 30\nset_volume(70)\nassert get_volume() == 70"}};
 
-**Encapsulate Variable** puts reads and writes of a variable behind named operations. Callers ask for the value or request an update instead of accessing the storage directly. That creates a place to control access and later change how the value is represented. [1](#source-1)
+The volume starts at 50. One part of the application sets it to 30 and another displays it. When writes are scattered, figuring out who changed the setting can take longer than changing the number. Give readers and writers one way to reach it.
 
-## Original version: any caller can assign the shared setting
-
-A small application stores its volume as a shared integer. The examples deliberately keep that shared lifetime so we can distinguish encapsulation from removing global state.
+## The current code
 
 <section data-pilot-language="csharp">
 
@@ -27,8 +25,6 @@ Preferences.Volume = 30;
 Console.WriteLine(Preferences.Volume);
 ```
 
-There is no preference-owned operation between the caller and the assignment. Finding every write requires finding every use of the field.
-
 </section>
 
 <section data-pilot-language="python">
@@ -42,11 +38,11 @@ volume = 30
 print(volume)
 ```
 
-In a module, other code can assign the exported variable directly. The representation and its access points are the same thing.
-
 </section>
 
-## Refactored version: give access an explicit API
+## Route writes through one operation
+
+**Encapsulate Variable** puts the shared value behind a getter and setter. Migrate each assignment, then stop advertising direct access. You can observe writes or add a rule in the setter later. The sample still stores whatever value a caller supplies. [1](#source-1)
 
 <section data-pilot-language="csharp">
 
@@ -64,8 +60,6 @@ public static class Preferences
 Preferences.SetVolume(30);
 Console.WriteLine(Preferences.GetVolume());
 ```
-
-The private field is now reached through two operations. A property could offer similar access control while retaining assignment syntax; the explicit methods make the access paths easy to see.
 
 </section>
 
@@ -89,19 +83,9 @@ set_volume(30)
 print(get_volume())
 ```
 
-`global` makes the setter update the module variable rather than create a local one. The underscore marks internal storage by convention; Python still permits a caller to bypass that convention deliberately.
-
 </section>
 
-## What has—and has not—improved
-
-The value still begins at fifty, and setting it to thirty still returns thirty on the next read. There is no new range validation. Rejecting values outside zero through one hundred could be useful, but that would change the contract and deserves a separate decision.
-
-The setting is also still shared. Accessor functions do not remove hidden dependencies, make concurrent updates safe, or provide per-user settings. An injected preferences object may be the right next step when those concerns matter.
-
-If a variable holds a mutable collection, returning the collection directly may expose the same uncontrolled mutation through another path. Encapsulate Collection addresses that additional problem.
-
-Use this refactoring when controlling access or preparing a representation change is valuable. Two forwarding functions are an opportunity to establish a boundary, not proof that a good boundary already exists.
+Placing the accessors on the same global object keeps the same shared lifetime. If two documents should each remember their own volume, the next decision is who owns each setting. Clamping values to 0–100 would also change behavior, so decide that separately.
 
 ## Sources
 

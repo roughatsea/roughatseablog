@@ -1,34 +1,16 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Threat Modeling and Secure Design
-description: "Threat modeling examines what a system protects, who can influence it, how it could be abused, and which controls and tests address those risks."
+description: "Threat modeling follows valuable data across trust boundaries, identifies ways a promise could fail, and connects each protection to a check."
+question: "What must a private-note service check before returning the text?"
 prerequisites: "Web requests, authentication, data storage, and trust boundaries."
 ---
 
 export const checks = {"csharp":{"example":"var app = new Notes(); Check.That(app.Read(\"Mira\", \"N-7\") == \"Private draft\"); Check.That(app.Read(\"Sol\", \"N-7\") == null); Check.That(app.Read(null, \"N-7\") == null); Check.That(app.Read(\"Mira\", \"missing\") == null);"},"python":{"example":"app = Notes()\nassert app.read('Mira', 'N-7') == 'Private draft'\nassert app.read('Sol', 'N-7') is None\nassert app.read(None, 'N-7') is None\nassert app.read('Mira', 'missing') is None"}};
 
-**Threat modeling** examines what a system protects, who can influence it, how it could be abused, and which controls address those risks. The result should guide design and verification, not merely produce a document saying that security was considered. [1](#source-1)
+The promise is simple: only the owner may read a private note. The server knows the signed-in identity and stores an owner alongside the note. The request supplies a note ID. The ID tells the server which record to examine. It provides no evidence about who is allowed to read it.
 
-A vulnerability scanner can find some known weaknesses. A threat model also asks application-specific questions, such as whether changing a note identifier lets one customer read another customer's draft.
-
-## Model a private-note application
-
-Assume a browser sends note requests to an API. Trusted authentication middleware establishes the user's identity. The API reads a private note store and returns content to the browser. It also sends operational events to a logging service.
-
-The browser, its request fields, and note text are not trusted simply because a user signed in. The API-to-store connection and the log destination have separate credentials and access policies.
-
-| What we want to protect | Plausible abuse | Design response | Evidence to obtain |
-|---|---|---|---|
-| Private note contents | A signed-in user requests another user's note identifier | Check resource ownership on the server for each read | Change only the requested identifier and verify that no foreign content is returned |
-| Browser execution | A saved note is interpreted as executable HTML | Render plain text with context-appropriate encoding | Display hostile-looking text and verify it remains text |
-| Service availability | A request supplies an enormous note | Bound request size and processing cost | Exercise limits through the actual HTTP server, not just a helper function |
-| Secrets and private text | An exception or log entry exposes tokens or note contents | Use approved event fields and safe public errors | Inspect failure responses and recorded events |
-
-This table is a small threat model: concrete assets, a stated system boundary, abuse paths, controls, and verification. It is not a complete security assessment of every possible deployment.
-
-## Implement and test one identified control
-
-The code below addresses the first row only. The `user` argument represents an identity already established by trusted server authentication. It must not be copied from a request's claimed owner field.
+Trace two requests for the same note, one from its owner, Mira, and one from Sol. The comparison with the stored owner is the line that enforces the promise.
 
 <section data-pilot-language="csharp">
 
@@ -57,8 +39,6 @@ var app = new Notes();
 Console.WriteLine(app.Read("Mira", "N-7"));             // Private draft
 Console.WriteLine(app.Read("Sol", "N-7") ?? "Not found"); // Not found
 ```
-
-The same absent result is used for a missing note and a note this user may not read. A real API should deliberately choose its external status and timing behavior; returning null here is not an implementation of the whole HTTP security boundary.
 
 </section>
 
@@ -93,17 +73,9 @@ print(app.read("Mira", "N-7"))  # Private draft
 print(app.read("Sol", "N-7"))   # None
 ```
 
-The local tests show that the ownership decision rejects a different identity. They do not establish that the real authentication middleware resists forged credentials or that every deployed route calls this operation.
-
 </section>
 
-## Turn the model into continuing work
-
-Record who owns each mitigation and which tests verify it. Revisit the model when the design changes: sharing links, file attachments, administrator tools, and third-party integrations each add new relationships to examine.
-
-A threat can be avoided by removing a feature, reduced by a control, or accepted through an explicit risk decision. Do not describe an unimplemented control as protection already provided. The last three rows above still need their own implementations and system-level checks.
-
-Secure design starts by making consequential assumptions visible. “Users cannot reach that button” is not the same as a server enforcing permission. “The database is private” is not the same as its credentials having minimal privileges. A useful threat model helps the team find those gaps before an attacker does.
+This small model gives you a precise review question: where does the authenticated identity come from? The sample accepts it as an input for testing. The real handler must get it from a trusted authentication mechanism. Extend the model when a new path, such as document sharing, changes the promise or brings a new party across that boundary.
 
 ## Sources
 

@@ -1,23 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Ports and Adapters
-description: "Ports and Adapters keeps an application's operations separate from the technologies that invoke them or provide their external services."
+description: "A port names an operation the application offers or needs. An adapter translates a particular external interface to that operation."
+question: "How can a command line and a stockroom database meet in one rule?"
 prerequisites: "Functions, interfaces or protocols, and dependency injection."
 ---
 
 export const checks = {"csharp":{"example":"var stock = new MemoryStock(); var app = new StockCheck(stock); Check.That(app.HasEnough(\"potion\", 3)); Check.That(!app.HasEnough(\"potion\", 4)); Check.That(new TextCommand(app).Handle(\"potion 3\") == \"available\");"},"python":{"example":"app = StockCheck(MemoryStock())\nassert app.has_enough('potion', 3)\nassert not app.has_enough('potion', 4)\nassert TextCommand(app).handle('potion 3') == 'available'"}};
 
-**Ports and Adapters** keeps an application's operations separate from the technologies that invoke them or provide external services. A **port** is a defined way to interact with the application. An **adapter** translates between that port and a particular technology or external representation. It is also called **Hexagonal Architecture**. [1](#source-1)
+Type `potion 3`. The command line has a string. The stock rule needs an item, a quantity, and a way to find the quantity on hand. Only the first of those facts changes when a button replaces the command line.
 
-A port here is not a TCP port number. It is an application-level conversation, such as checking stock or requesting a stored order.
-
-## One stock check, several ways to use it
-
-A shop needs to answer whether enough potions are available. A command-line tool supplies text; an automated test supplies arguments directly. The application should use the same quantity rule for both.
-
-The application also needs a stock count. It defines that requirement without depending on a particular database. The demonstration supplies an in-memory adapter, not a simulated database transaction.
+Read the example from the outside in. The text adapter splits the string and parses `3`. The rule asks for a stock count and compares two numbers. An in-memory stock adapter answers with `3`. Asking for three succeeds. Asking for four fails.
 
 <section data-pilot-language="csharp">
+
+<details>
+<summary>Show the implementation</summary>
 
 ```csharp group=example role=types
 public interface IStockCounts
@@ -57,7 +55,7 @@ public sealed class TextCommand
 }
 ```
 
-`HasEnough` is an incoming application operation. `IStockCounts` is the outgoing requirement. `TextCommand` converts text into a call; `MemoryStock` supplies the outgoing capability. The application names neither adapter.
+</details>
 
 ```csharp group=example role=run
 var app = new StockCheck(new MemoryStock());
@@ -65,11 +63,12 @@ Console.WriteLine(new TextCommand(app).Handle("potion 3")); // available
 Console.WriteLine(app.HasEnough("potion", 4));              // False
 ```
 
-The second call drives the application without any command-line parsing. A web adapter could call the same operation after validating an HTTP request.
-
 </section>
 
 <section data-pilot-language="python">
+
+<details>
+<summary>Show the implementation</summary>
 
 ```python group=example role=types
 from typing import Protocol
@@ -107,25 +106,17 @@ class TextCommand:
         return "available" if self._app.has_enough(parts[0], quantity) else "unavailable"
 ```
 
+</details>
+
 ```python group=example role=run
 app = StockCheck(MemoryStock())
 print(TextCommand(app).handle("potion 3"))  # available
 print(app.has_enough("potion", 4))         # False
 ```
 
-The protocol documents the count operation. Tests can exercise the application directly, while adapter tests separately cover parsing and external behavior.
-
 </section>
 
-## Keep the rule inside; translate outside
-
-Text parsing belongs to the text adapter. The rule that a request must contain a positive quantity belongs to the application because it applies regardless of who calls it. A database adapter would translate its storage representation into the count promised by the port.
-
-The original hexagon is a drawing convention, not a requirement for six ports. The significant distinction is inside versus outside: application behavior should not be trapped inside one UI or persistence technology. [1](#source-1)
-
-Neither an interface nor an in-memory test proves a production adapter is compatible. A database implementation must honor missing-item semantics, errors, and freshness requirements. The stock check is only a query; it does not reserve inventory or prevent another customer buying the last potion immediately afterward.
-
-For a small script, separate functions may provide enough isolation. Use explicit ports where they make real external dependencies and alternate drivers manageable. Do not create layers of forwarding interfaces that merely rename the same dependency without removing knowledge of its technology.
+The two boundaries have different directions. One lets a caller drive the stock check. The other lets the stock check ask the outside world a question. A SQL adapter can replace the in-memory one by answering the same question. Returning SQL rows to the stock rule would push translation back across that boundary.
 
 ## Sources
 

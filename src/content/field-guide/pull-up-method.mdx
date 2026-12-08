@@ -2,14 +2,14 @@
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Pull Up Method
 description: "Move equivalent methods from subclasses into their common base class so one implementation supplies the shared behavior."
-prerequisites: "Inheritance, methods, and constructors."
+question: "Where should the heading rule live when two reports print it the same way?"
 ---
 
 export const checks = {"csharp":{"original":"Check.That(new SalesReport(\"July\").Heading() == \"Report: July\"); Check.That(new StockReport(\"Parts\").Heading() == \"Report: Parts\");","revised":"Check.That(new SalesReport(\"July\").Heading() == \"Report: July\"); Check.That(new StockReport(\"Parts\").Heading() == \"Report: Parts\");"},"python":{"original":"assert SalesReport('July').heading() == 'Report: July'\nassert StockReport('Parts').heading() == 'Report: Parts'","revised":"assert SalesReport('July').heading() == 'Report: July'\nassert StockReport('Parts').heading() == 'Report: Parts'"}};
 
-**Pull Up Method** moves equivalent methods from subclasses into their common base class. One inherited implementation then supplies behavior that previously had to be kept consistent in several places. [1](#source-1)
+Sales and stock reports both print `Report: ` followed by their title. If the editor changes that prefix, either report can reveal an overlooked copy. Both reports already inherit a title from the same parent.
 
-## Original version: report subclasses duplicate a heading rule
+## The current code
 
 <section data-pilot-language="csharp">
 
@@ -53,9 +53,9 @@ class StockReport(Report):
 
 </section>
 
-Both methods use the same inherited title and the same prefix. A change to the shared heading convention should not require editing both subclasses.
+## Move one implementation to the parent
 
-## Refactored version: reports inherit the common behavior
+**Pull Up Method** makes the parent responsible for formatting a title it already owns. A sales report for July still prints `Report: July`. Now a third kind of report can inherit the same heading without copying the punctuation. [1](#source-1)
 
 <section data-pilot-language="csharp">
 
@@ -74,6 +74,11 @@ public sealed class StockReport : Report
 {
     public StockReport(string title) : base(title) { }
 }
+```
+
+```csharp group=revised role=run
+Console.WriteLine(new SalesReport("July").Heading());  // Report: July
+Console.WriteLine(new StockReport("Parts").Heading()); // Report: Parts
 ```
 
 </section>
@@ -97,17 +102,14 @@ class StockReport(Report):
     pass
 ```
 
+```python group=revised role=run
+print(SalesReport("July").heading())   # Report: July
+print(StockReport("Parts").heading())  # Report: Parts
+```
+
 </section>
 
-The call sites and strings remain unchanged. The subclasses no longer own separate copies of the heading rule.
-
-## Equivalent behavior matters more than identical text
-
-Two methods can look different because they use different local names yet perform the same operation. Conversely, identical text can access subclass fields with different meanings. Confirm the inputs, side effects, exceptions, and dependencies before moving the method.
-
-The base class must have access to everything the method needs. Avoid pulling unrelated subclass-specific fields upward merely to force one method into a common implementation. A shared helper or composition may be a better fit.
-
-If the operation genuinely varies, a base algorithm with explicit overridden steps may be appropriate; that is Form Template Method. Pull Up Method is simpler: the shared operation itself is equivalent and can have one home.
+Before moving a real method, trace the operations it calls. Two identical-looking headings can produce different values if one class localizes the title and the other uses a fixed identifier. Put behavior in the parent when its promise holds for every report that will inherit it.
 
 ## Sources
 

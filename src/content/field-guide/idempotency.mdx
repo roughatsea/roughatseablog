@@ -1,23 +1,27 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: "Idempotency"
-description: "An idempotent operation has the same intended effect when repeated as when performed once. Retries need an explicit way to distinguish the same request from a new one."
+description: "An idempotent operation can be repeated without adding another intended effect."
+question: "Did the customer buy twice, or did the same request arrive twice?"
 prerequisites: "Requests, retries, stored state, and locks."
 ---
 
 export const checks = {"csharp":{"example":"var shop = new Purchases(); int first = shop.Place(\"customer7/request1\", 20); Check.That(shop.Place(\"customer7/request1\", 20) == first && shop.Count == 1); bool rejected = false; try { shop.Place(\"customer7/request1\", 21); } catch (InvalidOperationException) { rejected = true; } Check.That(rejected && shop.Count == 1); Check.That(shop.Place(\"customer7/request2\", 20) != first && shop.Count == 2);"},"python":{"example":"shop = Purchases()\nfirst = shop.place('customer7/request1', 20)\nassert shop.place('customer7/request1', 20) == first and shop.count == 1\ntry:\n    shop.place('customer7/request1', 21)\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError('key reused for a different request')\nassert shop.place('customer7/request2', 20) != first and shop.count == 2"}};
 
-An **idempotent operation** has the same intended effect when repeated as when performed once. Setting a note's title to “Harbor” is naturally idempotent; appending “Harbor” to a list is not. Repeating the append adds another item.
+A purchase succeeds, but its reply gets lost. The customer clicks retry. Now compare the three requests below. Same price in every row.
 
-This matters when a client does not know whether a request succeeded. Suppose an order was saved, but its response was lost. A retry should recover that order's result rather than create another order by accident.
+| Request | What the store does | Orders afterward |
+| --- | --- | --- |
+| Request A, amount 20 | Create order 1 | 1 |
+| Request A again, amount 20 | Return order 1 | 1 |
+| New request B, amount 20 | Create order 2 | 2 |
 
-## Name the request, not merely its contents
-
-A customer may legitimately buy the same item twice. Comparing request contents alone cannot distinguish a retry from another intentional purchase. An idempotency key supplies a caller-chosen identity for one logical request. Reuse it for retries; choose a new one for a new action. [1](#source-1)
-
-The miniature shop below stores that key, the requested amount, and the resulting order identifier together. It rejects reuse of a key with a different amount.
+The customer chooses a new request ID for a new purchase and reuses it for a retry. Comparing just the basket or the amount would merge purchases the customer really meant to make.
 
 <section data-pilot-language="csharp">
+
+<details>
+<summary>Show the implementation</summary>
 
 ```csharp group=example role=types
 public sealed class Purchases
@@ -48,17 +52,21 @@ public sealed class Purchases
 }
 ```
 
+</details>
+
 ```csharp group=example role=run
 var shop = new Purchases();
-Console.WriteLine(shop.Place("customer7/request1", 20)); // 1
-Console.WriteLine(shop.Place("customer7/request1", 20)); // 1, not another order
+Console.WriteLine(shop.Place("A", 20)); // Order 1
+Console.WriteLine(shop.Place("A", 20)); // Order 1 again
+Console.WriteLine(shop.Place("B", 20)); // Order 2
 ```
-
-The lock covers lookup and creation together. Protecting only the dictionary write would allow two callers to observe a missing key and both perform the action first.
 
 </section>
 
 <section data-pilot-language="python">
+
+<details>
+<summary>Show the implementation</summary>
 
 ```python group=example role=types
 from threading import Lock
@@ -90,29 +98,18 @@ class Purchases:
             return order_id
 ```
 
+</details>
+
 ```python group=example role=run
 shop = Purchases()
-print(shop.place("customer7/request1", 20))  # 1
-print(shop.place("customer7/request1", 20))  # 1
+print(shop.place("A", 20))  # Order 1
+print(shop.place("A", 20))  # Order 1 again
+print(shop.place("B", 20))  # Order 2
 ```
-
-The request record represents the only effect in this in-memory example. There is no payment provider or external database call hidden inside it.
 
 </section>
 
-## Put the record and the effect in the same reliability boundary
-
-A process-local dictionary forgets everything after restart and does not coordinate other servers. Production storage needs a uniqueness rule and an atomic way to couple the request record with the protected business change.
-
-Recording a key before a remote payment can leave a key for a payment never made. Recording it afterward can leave an unrecorded payment when the process crashes. Use the remote provider's idempotency mechanism or another explicit recovery design; a local lock does not span the network.
-
-Scope keys to the authenticated caller and operation so one user cannot retrieve another's result. Store enough request identity to detect incompatible reuse. Decide how long records live: deleting them ends the guarantee for sufficiently late retries. Do not use an unlimited in-memory map as a production retention policy.
-
-## Same effect is not identical execution
-
-A retry can produce another access log entry or a response indicating that an earlier result was replayed. The business effect being protected is the order creation. State that boundary rather than claiming every instruction runs once.
-
-Idempotency does not make a failed operation succeed, nor does it replace validation or authorization. It makes a particular repeated request safe to recognize, which is what lets a client recover from an uncertain response without guessing whether it has purchased twice.
+Find the point where the code looks up a request and creates its result. Those steps share one lock here. A real store needs a durable uniqueness rule and must commit the request record with the local order. If it also charges a separate payment system, the charge needs its own safe retry protocol. A local lock cannot tell you whether a remote charge succeeded.
 
 ## Sources
 

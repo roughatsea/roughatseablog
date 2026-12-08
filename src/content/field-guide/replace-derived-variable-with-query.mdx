@@ -2,16 +2,14 @@
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Replace Derived Variable with Query
 description: "Calculate a value from its authoritative inputs instead of storing a second value that must be updated whenever those inputs change."
-prerequisites: "Fields, computed values, methods, and state changes."
+question: "Why can the area of a rectangle disagree with its width?"
 ---
 
 export const checks = {"csharp":{"original":"var rectangle = new Rectangle(3, 4); Check.That(rectangle.Area == 12); rectangle.SetWidth(5); Check.That(rectangle.Area == 20);","revised":"var rectangle = new Rectangle(3, 4); Check.That(rectangle.Area == 12); rectangle.SetWidth(5); Check.That(rectangle.Area == 20);"},"python":{"original":"rectangle = Rectangle(3, 4)\nassert rectangle.area == 12\nrectangle.set_width(5)\nassert rectangle.area == 20","revised":"rectangle = Rectangle(3, 4)\nassert rectangle.area == 12\nrectangle.set_width(5)\nassert rectangle.area == 20"}};
 
-**Replace Derived Variable with Query** calculates a value from its authoritative inputs instead of storing it separately. The class no longer has to keep two representations of the same fact synchronized. Here *query* means a read operation, not necessarily a database request. [1](#source-1)
+A rectangle starts at three by four. Its stored area is twelve. A width change to five must also write twenty into a second field. Any later setter that forgets that second assignment leaves callers with two competing descriptions of the same rectangle.
 
-## Original version: width and area must be updated together
-
-A rectangle stores width, height, and their product. The original code updates the product correctly; the concern is the maintenance obligation, not an existing arithmetic defect.
+## The current code
 
 <section data-pilot-language="csharp">
 
@@ -53,9 +51,9 @@ class Rectangle:
 
 </section>
 
-Every operation that changes a dimension must also update area. Forgetting the second assignment in a future method would leave contradictory state.
+## Compute the area at the point of use
 
-## Refactored version: derive area when asked
+**Replace Derived Variable with Query** makes the area a read operation that multiplies the current width and height. Changing the width is now sufficient. Reading area afterward gives twenty without a separate update, and the original property-style access still works. [1](#source-1)
 
 <section data-pilot-language="csharp">
 
@@ -72,6 +70,13 @@ public sealed class Rectangle
     public int Area { get { return width * height; } }
     public void SetWidth(int width) { this.width = width; }
 }
+```
+
+```csharp group=revised role=run
+var rectangle = new Rectangle(3, 4);
+Console.WriteLine(rectangle.Area); // 12
+rectangle.SetWidth(5);
+Console.WriteLine(rectangle.Area); // 20
 ```
 
 </section>
@@ -92,19 +97,16 @@ class Rectangle:
         self._width = width
 ```
 
+```python group=revised role=run
+rectangle = Rectangle(3, 4)
+print(rectangle.area)  # 12
+rectangle.set_width(5)
+print(rectangle.area)  # 20
+```
+
 </section>
 
-A three-by-four rectangle still reports twelve. After changing width to five, it reports twenty without an area-update statement. There is no stored area to become stale.
-
-## A cached value and a query make different promises
-
-Multiplication is cheap, and the example uses small sequentially accessed integers. An expensive calculation may justify caching, but then cache invalidation is an explicit responsibility rather than an accidental duplicate field.
-
-A saved historical result is also different from a derived current value. Replacing a recorded invoice total with a query against today's prices would change meaning. Preserve snapshots when they represent what happened at a particular time.
-
-The Python revision also removes ordinary assignment to the public `area` attribute. Callers that previously set area directly must migrate; preserving the shown dimension-based operations does not preserve every possible mutation of the old object.
-
-The useful question is whether this value is an independent fact or merely an inexpensive consequence of facts already stored. Derive the second kind when doing so makes consistency easier to maintain.
+Two multiplications per pair of reads cost very little here. If the value requires scanning millions of rows, storing a computed answer may buy real time. Then identify what makes it stale, how it gets refreshed, and whether a caller may observe an older value.
 
 ## Sources
 

@@ -1,17 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Move Method
-description: "Move Method relocates behavior to the class or module where it belongs, then updates callers to use its new home."
+description: "Move a method toward the data and policy that explain its result."
+question: "Does the trip or the pricing service own this fare calculation?"
 prerequisites: "Objects, methods, fields, and parameters."
 ---
 
 export const checks = {"csharp":{"original":"Check.That(new FareCalculator().For(new Trip(8, 3)) == 24);","revised":"Check.That(new Trip(8, 3).Fare() == 24); Check.That(new Trip(0, 3).Fare() == 0);"},"python":{"original":"assert FareCalculator().for_trip(Trip(8, 3)) == 24","revised":"assert Trip(8, 3).fare() == 24\nassert Trip(0, 3).fare() == 0"}};
 
-**Move Method** relocates behavior to another class or module, then updates callers to use its new home. It is useful when a method works mainly with another object's data and naturally describes something that object does. [1](#source-1)
+The fare calculator receives a trip and immediately retrieves its distance and price per unit. It supplies no rate table, discount, or other data of its own. When a trip's units change, the trip and this external formula must be changed together.
 
-## Original version: a fare calculator borrows everything
+## Trace the inputs back to their owner
 
-A trip stores its distance and price per distance unit. A separate calculator reads both values to multiply them. Use small nonnegative integers here; currency rounding is not part of this example.
+Asking the trip for its fare keeps the multiplication beside the fields it interprets. A caller can request a fare for a trip without knowing the field names. During a migration the old calculator can forward to the new method until its callers move. A fare for 4 units at 3 per unit should remain 12 through both entry points.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -36,8 +40,6 @@ public sealed class FareCalculator
 }
 ```
 
-`FareCalculator` has no data of its own. Its method reads two properties of `Trip` and performs a trip-specific calculation.
-
 </section>
 
 <section data-pilot-language="python">
@@ -54,11 +56,9 @@ class FareCalculator:
         return trip.distance * trip.price_per_unit
 ```
 
-The calculator uses only the trip's distance and rate. The calculation has a plausible home on the trip itself.
-
 </section>
 
-## Refactored version: ask the trip for its fare
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -80,8 +80,6 @@ public sealed class Trip
 }
 ```
 
-The caller changes from `new FareCalculator().For(trip)` to `trip.Fare()`. The calculation and result remain the same.
-
 </section>
 
 <section data-pilot-language="python">
@@ -96,15 +94,9 @@ class Trip:
         return self.distance * self.price_per_unit
 ```
 
-The caller changes from `FareCalculator().for_trip(trip)` to `trip.fare()`. For distance 8 and rate 3, either version returns 24.
-
 </section>
 
-## Move responsibility, not merely text
-
-Create the method at its destination, redirect the old method temporarily if callers need a gradual migration, then remove the forwarding method when it is safe. Check access to private fields, overridden methods, side effects, and external API users before deleting anything.
-
-A separate calculator can be appropriate when pricing is an independent policy used with many trip types, or when the model intentionally uses plain data and functions. Do not move a function into a class merely because it reads that class. Move it when the new home makes ownership and likely changes easier to understand.
+Ownership changes if the price depends on a carrier tariff, a date, or a promotion shared across trips. In that case the pricing service may have the strongest claim to the rule. Following the data helps you ask the question. Discovering who sets the policy helps you answer it.
 
 ## Sources
 

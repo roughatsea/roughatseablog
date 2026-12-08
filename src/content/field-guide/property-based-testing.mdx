@@ -1,23 +1,19 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Property-Based Testing
-description: "Property-based testing checks general rules across generated inputs instead of relying only on individual examples chosen by the author."
+description: "A property describes a relationship that should hold for many inputs. Generated cases try to find one that breaks it."
+question: "How can you test a number clamp without listing every number?"
 prerequisites: "Functions, assertions, loops, and simple random-number generation."
 ---
 
 export const checks = {"csharp":{"example":"Properties.CheckGeneratedInputs(); Check.That(Limits.Clamp(12, 0, 10) == 10); Check.That(Limits.Clamp(4, 0, 10) == 4);"},"python":{"example":"check_generated_inputs()\nassert clamp(12, 0, 10) == 10\nassert clamp(4, 0, 10) == 4"}};
 
-**Property-based testing** checks rules that should hold across many inputs. Rather than write only “this input should produce this answer,” you describe a property and generate values with which to challenge it.
-
-An image editor's brightness control provides a small example. Its `clamp` operation keeps a value inside an inclusive interval: values below the minimum become the minimum, values above the maximum become the maximum, and values already inside stay unchanged.
-
-## Turn the requirement into several properties
-
-For a valid interval, the answer must be inside the bounds. Clamping an answer again must not change it. An input already inside the interval must be returned unchanged.
-
-These rules complement one another. A broken function that always returns the minimum would satisfy the first two. The third property prevents that particular mistake. Writing several weak properties does not automatically make a strong specification.
+Clamp a number to an interval. `clamp(12, 0, 10)` should return 10. That example covers one number and one interval. Now write a claim about all valid intervals: the result is always between the bounds. Generate varied triples, including intervals of width zero, and try to falsify the claim.
 
 <section data-pilot-language="csharp">
+
+<details>
+<summary>Show the implementation</summary>
 
 ```csharp group=example role=types
 public static class Limits
@@ -54,15 +50,18 @@ public static class Properties
 }
 ```
 
+</details>
+
 ```csharp group=example role=run
 Properties.CheckGeneratedInputs();
 ```
 
-The generator always creates an ordered interval and sometimes creates a zero-width interval. The fixed seed makes this example repeatable within its runtime. It is not a promise that different runtimes or languages generate the same sequence.
-
 </section>
 
 <section data-pilot-language="python">
+
+<details>
+<summary>Show the implementation</summary>
 
 ```python group=example role=types
 import random
@@ -92,29 +91,15 @@ def check_generated_inputs():
             assert result == value
 ```
 
+</details>
+
 ```python group=example role=run
 check_generated_inputs()
 ```
 
-The generated bounds are valid by construction, leaving the checks to focus on clamping behavior. Invalid intervals need a separate rejection test rather than being silently filtered out of every test suite.
-
 </section>
 
-## A framework does more than this loop
-
-The example exposes the mechanism without adding a library dependency. A property-testing framework such as Hypothesis also guides generation, remembers useful failures, and simplifies failing inputs. That last operation, often called **shrinking**, turns a complicated counterexample into a smaller one that still fails. [1](#source-1)
-
-Our loop has no shrinker. It samples a small integer range and checks selected properties. Five hundred passes are not proof for every integer, overflow boundary, or invalid input.
-
-Keep ordinary examples too: `clamp(12, 0, 10)` should return ten, and `clamp(4, 0, 10)` should return four. Examples communicate particular expectations; properties search more broadly for violations of relationships.
-
-## Find a property that is independent of the implementation
-
-Useful candidates include encode/decode round trips, preserving a sum while moving values between accounts, or agreement between an optimized algorithm and a simpler reference algorithm. Be careful: two inverse functions can share a compensating mistake, and a reference algorithm can also be wrong.
-
-Choose generators that include the shapes your code actually sees: empty collections, repeated values, unusual text, and boundary sizes. A thousand lists of five positive integers do not explore empty lists or negative values at all.
-
-When a generated input exposes a defect, keep a small regression example alongside the broader property. The failure becomes both a discovered counterexample and a readable part of the specification.
+Try replacing the implementation with one that always returns the lower bound. It passes the range check and even the “clamp twice” check. The rule that an in-range value stays unchanged catches it. A handful of direct examples at both endpoints also helps. A property-testing library can shrink a failing case to a smaller counterexample. This seeded loop deliberately keeps the generator visible.
 
 ## Sources
 

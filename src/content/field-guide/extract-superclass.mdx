@@ -2,16 +2,14 @@
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Extract Superclass
 description: "Create a common base class for existing classes that share a genuine contract and implementation."
-prerequisites: "Classes, inheritance, constructors, and shared behavior."
+question: "Can image and audio assets share an identity without sharing how they play?"
 ---
 
 export const checks = {"csharp":{"original":"Check.That(new ImageAsset(\"Map\").Label() == \"Asset: Map\"); Check.That(new AudioAsset(\"Theme\").Label() == \"Asset: Theme\");","revised":"Asset image = new ImageAsset(\"Map\"); Asset audio = new AudioAsset(\"Theme\"); Check.That(image.Label() == \"Asset: Map\" && audio.Label() == \"Asset: Theme\");"},"python":{"original":"assert ImageAsset('Map').label() == 'Asset: Map'\nassert AudioAsset('Theme').label() == 'Asset: Theme'","revised":"assert ImageAsset('Map').label() == 'Asset: Map'\nassert AudioAsset('Theme').label() == 'Asset: Theme'"}};
 
-**Extract Superclass** creates a common base class for existing classes that share a genuine contract and implementation. Common fields and methods move into that base, while specialized features remain in the original classes. [1](#source-1)
+An asset browser needs a label for anything it lists. Images and audio clips both store a name and return `Asset: ` plus that name. Neither class currently says that the browser can rely on this operation for all assets.
 
-## Original version: two asset types repeat their common identity
-
-An editor manages image and audio assets. Both have a name and use the same browser label.
+## The current code
 
 <section data-pilot-language="csharp">
 
@@ -53,9 +51,9 @@ class AudioAsset:
 
 </section>
 
-The duplicated code represents the same editor concept: a named asset that can supply a label. That shared meaning matters more than the similar syntax.
+## Extract only what the browser can rely on
 
-## Refactored version: make the asset contract explicit
+With **Extract Superclass**, the new asset parent stores the name and gives its children a label. The map image reads `Asset: Map`. The theme music reads `Asset: Theme`. A common browser can display either and still leave playback and decoding to the appropriate type. [1](#source-1)
 
 <section data-pilot-language="csharp">
 
@@ -74,6 +72,11 @@ public sealed class AudioAsset : Asset
 {
     public AudioAsset(string name) : base(name) { }
 }
+```
+
+```csharp group=revised role=run
+Asset[] assets = { new ImageAsset("Map"), new AudioAsset("Theme") };
+foreach (Asset asset in assets) Console.WriteLine(asset.Label()); // Asset: Map, then Asset: Theme
 ```
 
 </section>
@@ -97,17 +100,14 @@ class AudioAsset(Asset):
     pass
 ```
 
+```python group=revised role=run
+for asset in [ImageAsset("Map"), AudioAsset("Theme")]:
+    print(asset.label())  # Asset: Map, then Asset: Theme
+```
+
 </section>
 
-Both types inherit one initialization and labeling implementation. A browser can work with the common asset capability without knowing whether it is displaying an image or audio item.
-
-## Similar code does not always imply a shared parent
-
-If two classes merely happen to format strings similarly, a helper function may be sufficient. If they share a capability but not implementation, an interface can express that contract without imposing shared storage or a base constructor.
-
-A base class also creates coupling: changes to common initialization or behavior can affect all subclasses. Keep image-specific decoding and audio-specific playback out of the shared base unless every asset truly supports the same contract.
-
-The example omits those specialized features to isolate the extraction itself. In a production hierarchy, verify that inherited behavior remains valid for every subtype and that existing callers retain their expected results.
+Try proposing a sound-only operation on the parent. If an image would have to throw when called, that operation belongs elsewhere. If two unrelated classes merely happen to prefix text the same way, a shared formatting function does the work with less commitment.
 
 ## Sources
 

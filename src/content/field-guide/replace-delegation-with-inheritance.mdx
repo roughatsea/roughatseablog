@@ -2,16 +2,14 @@
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Replace Delegation with Inheritance
 description: "Replace repetitive forwarding with inheritance only when the delegating object genuinely supports the delegate's entire public contract."
-prerequisites: "Composition, inheritance, and substitutability."
+question: "Is this printable thing a document, or a view of somebody else’s document?"
 ---
 
 export const checks = {"csharp":{"original":"var document = new PrintableDocument(\"Guide\", 12); Check.That(document.Name == \"Guide\" && document.LineCount == 12 && document.Summary() == \"Guide: 12 lines\");","revised":"var document = new PrintableDocument(\"Guide\", 12); Check.That(document.Name == \"Guide\" && document.LineCount == 12 && document.Summary() == \"Guide: 12 lines\");"},"python":{"original":"document = PrintableDocument('Guide', 12)\nassert document.name == 'Guide' and document.line_count == 12\nassert document.summary() == 'Guide: 12 lines'","revised":"document = PrintableDocument('Guide', 12)\nassert document.name == 'Guide' and document.line_count == 12\nassert document.summary() == 'Guide: 12 lines'"}};
 
-**Replace Delegation with Inheritance** makes a forwarding class inherit the behavior it previously obtained from a contained object. It can remove repetitive wrappers, but it is appropriate only when the new subtype genuinely supports the base class's entire public contract. [1](#source-1)
+A printable document constructs its own document internally. It then forwards every request for the name and line count to that private object. A caller wants to use it wherever a document is expected. The forwarding methods alone do not establish that contract.
 
-## Original version: a printable document forwards every document property
-
-The contained document is created privately for this wrapper; it is not shared with another owner.
+## The current code
 
 <section data-pilot-language="csharp">
 
@@ -64,9 +62,9 @@ class PrintableDocument:
 
 </section>
 
-The wrapper supports all shown document data and adds a summary. Its forwarding properties contain no independent rule.
+## Use the document as the parent
 
-## Revised version: inherit the document contract
+For this case, **Replace Delegation with Inheritance** makes a printable document a document with an additional summary operation. Construct `Guide` with twelve lines and the summary still reads `Guide: 12 lines`. The inherited properties describe the same document the summary prints. [1](#source-1)
 
 <section data-pilot-language="csharp">
 
@@ -84,7 +82,10 @@ public sealed class PrintableDocument : Document
 }
 ```
 
-The same public reads and summary remain, and the object is now usable as a `Document`.
+```csharp group=revised role=run
+var document = new PrintableDocument("Guide", 12);
+Console.WriteLine(document.Summary()); // Guide: 12 lines
+```
 
 </section>
 
@@ -102,17 +103,14 @@ class PrintableDocument(Document):
         return self.name + ": " + str(self.line_count) + " lines"
 ```
 
-The subclass inherits initialization and attributes. Unlike the old wrapper's getter-only properties, those attributes are now ordinarily writable. That access difference is real and must be accepted or explicitly constrained in a production migration.
+```python group=revised role=run
+document = PrintableDocument("Guide", 12)
+print(document.summary())  # Guide: 12 lines
+```
 
 </section>
 
-## Fewer forwarding methods are not enough reason
-
-Inheritance exposes present and future base-class operations and couples the subtype to base implementation decisions. It also prevents independently replacing the contained implementation as ordinary composition allows.
-
-Do not apply this move when the delegate is shared, has a separate identity or lifecycle, or supports operations the wrapper intentionally hides. Those are strong reasons to retain composition.
-
-The examples preserve the shown reads and summary, but do not claim identical reflection, type identity, mutation access, or serialization behavior. Inheritance is justified by substitutability, not by the convenience of deleting a few wrapper methods.
+Change one detail and the decision changes. Suppose two independently configured print previews must track edits to an existing shared document. Both previews need a reference to that same document. Turning each preview into a separate document would lose the shared identity. Keep delegation in that design.
 
 ## Sources
 

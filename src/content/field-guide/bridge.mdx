@@ -2,20 +2,16 @@
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Bridge
 description: "Bridge separates two dimensions of variation into cooperating object families instead of creating a subclass for every combination."
-prerequisites: "Inheritance, object composition, and interfaces or compatible methods."
+question: "Do urgent notices need a separate class for every delivery channel?"
 ---
 
 export const checks = {"csharp":{"example":"Check.That(new Notice(new EmailChannel()).Send(\"Ready\") == \"email: Ready\"); Check.That(new UrgentNotice(new EmailChannel()).Send(\"Ready\") == \"email: URGENT Ready\"); Check.That(new Notice(new ConsoleChannel()).Send(\"Ready\") == \"console: Ready\"); Check.That(new UrgentNotice(new ConsoleChannel()).Send(\"Ready\") == \"console: URGENT Ready\");"},"python":{"example":"assert Notice(EmailChannel()).send('Ready') == 'email: Ready'\nassert UrgentNotice(EmailChannel()).send('Ready') == 'email: URGENT Ready'\nassert Notice(ConsoleChannel()).send('Ready') == 'console: Ready'\nassert UrgentNotice(ConsoleChannel()).send('Ready') == 'console: URGENT Ready'"}};
 
-**Bridge** separates two dimensions of variation into cooperating object families. One object handles the higher-level operation and holds another object that supplies the underlying implementation. They can then vary independently. [1](#source-1)
+There are two choices to make when sending a notice. Its urgency controls the wording. Its channel controls delivery. Joining them into names such as UrgentEmailNotice is manageable until the team adds console output, a second priority, and then another channel.
 
-That description becomes useful when we name the two things that vary. In a notification feature, **what kind of notice is this?** and **which channel delivers it?** are different questions.
+## Let a notice use a channel
 
-## Avoid a class for every combination
-
-Suppose notices can be ordinary or urgent, and delivery can be email or console. A hierarchy organized around every combination would need ordinary-email, urgent-email, ordinary-console, and urgent-console classes. A third channel would require another pair.
-
-Instead, let notices decide their message wording and let channels decide how delivery works. Each notice receives a channel. This example returns a delivery description rather than sending real email, so the composition can be tested without external effects.
+A **Bridge** gives these two design choices independent homes. An urgent notice adds `URGENT` to the message and hands it to its channel. Pairing that same notice type with email or console produces distinct deliveries. Both examples here return text so you can inspect the combination. [1](#source-1)
 
 <section data-pilot-language="csharp">
 
@@ -59,8 +55,6 @@ public sealed class UrgentNotice : Notice
 }
 ```
 
-`Notice.Send` prepares a message, then asks its channel to deliver it. `UrgentNotice` changes preparation. The two channel classes know nothing about the notice hierarchy; they receive already prepared text.
-
 ```csharp group=example role=run
 var notice = new UrgentNotice(new EmailChannel());
 Console.WriteLine(notice.Send("Low fuel")); // email: URGENT Low fuel
@@ -68,8 +62,6 @@ Console.WriteLine(notice.Send("Low fuel")); // email: URGENT Low fuel
 var localNotice = new UrgentNotice(new ConsoleChannel());
 Console.WriteLine(localNotice.Send("Low fuel")); // console: URGENT Low fuel
 ```
-
-We selected urgency and channel separately. No `UrgentEmailNotice` class was needed.
 
 </section>
 
@@ -102,8 +94,6 @@ class UrgentNotice(Notice):
         return "URGENT " + message
 ```
 
-A notice uses a channel through `deliver`. Urgency affects `_prepare`, while the channel remains responsible for its own delivery implementation.
-
 ```python group=example role=run
 notice = UrgentNotice(EmailChannel())
 print(notice.send("Low fuel"))  # email: URGENT Low fuel
@@ -112,21 +102,9 @@ local_notice = UrgentNotice(ConsoleChannel())
 print(local_notice.send("Low fuel"))  # console: URGENT Low fuel
 ```
 
-The same urgent-notice class works with both channels. A new channel can be supplied to existing notice classes, provided it honors their delivery contract.
-
 </section>
 
-## What is actually independent?
-
-Adding a text-message channel should not require duplicating urgent-message preparation. Adding another notice kind should not require reimplementing every channel. The shared channel interface is the connection between those two sets of classes—the bridge.
-
-Independence has limits. If email can fail or complete asynchronously, the channel contract must explain those outcomes. A caller cannot safely pretend a remote delivery behaves exactly like returning a local string. The example deliberately isolates class organization, not delivery reliability.
-
-## Distinguish the design reason from the class diagram
-
-Strategy also places interchangeable behavior behind a common operation. Its emphasis is selecting a way to perform a task. Bridge emphasizes two families that would otherwise grow into a combination hierarchy. The code shapes can resemble each other because composition is useful in both situations.
-
-For one notice type and one channel, a plain function may be enough. Even with two dimensions, simple data parameters may work when the variation is just a label. Choose Bridge when the separate families have meaningful behavior and are expected to evolve independently—not because every constructor parameter deserves a pattern name.
+Adding a new channel now means implementing delivery once for every kind of notice to use. This assumes each channel can carry the message the notice constructs. If one channel requires a character limit or a subject line, surface that constraint before promising full interchangeability. With one fixed channel, the extra structure can wait.
 
 ## Sources
 

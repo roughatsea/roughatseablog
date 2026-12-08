@@ -1,17 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Replace Array with Object
-description: "Replace Array with Object gives named fields to array positions that represent different kinds of information."
+description: "Translate a fixed positional record into named fields when its slots have distinct meanings or units."
+question: "What do positions zero and one in this input row stand for?"
 prerequisites: "Arrays or lists, indexing, and classes."
 ---
 
 export const checks = {"csharp":{"original":"Check.That(Travel.Speed(new[] { 120, 2 }) == 60);","revised":"Check.That(Travel.Speed(new JourneyReading(120, 2)) == 60);"},"python":{"original":"assert speed([120, 2]) == 60","revised":"assert speed(JourneyReading(120, 2)) == 60"}};
 
-**Replace Array with Object** gives named fields to array positions that represent different information. Instead of remembering that element 0 means distance and element 1 means duration, the caller reads those meanings in the code. [1](#source-1)
+A speed calculation divides `reading[0]` by `reading[1]`. You can infer distance and time from the formula. You cannot infer whether the second slot measures hours or minutes. At the next call site, the list `[120, 2]` supplies no more evidence.
 
-## Original version: two numbers and a private convention
+## Decode the row where it enters the system
 
-A journey reading contains distance in kilometers and elapsed time in hours. This example uses positive whole hours and distances divisible by the duration, so integer division gives an exact speed.
+Construct a journey reading with distance in kilometers and duration in hours. The original whole-number division yields 60 for 120 kilometers over two hours. The benefit is that callers can inspect names and units without consulting the file format. A positional import is still fine at the file boundary.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -29,8 +33,6 @@ public static class Travel
 Console.WriteLine(Travel.Speed(new[] { 120, 2 })); // 60
 ```
 
-The compiler knows both elements are integers. It does not know which one is kilometers. Swapping them remains legal source code and produces a different answer.
-
 </section>
 
 <section data-pilot-language="python">
@@ -44,11 +46,9 @@ def speed(reading):
 print(speed([120, 2]))  # 60
 ```
 
-The meaning of each index is a convention callers must remember. A list of two values does not express what those values measure.
-
 </section>
 
-## Refactored version: name the parts
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -78,8 +78,6 @@ var reading = new JourneyReading(distanceKm: 120, durationHours: 2);
 Console.WriteLine(Travel.Speed(reading)); // 60
 ```
 
-The calculation now names both quantities. Named constructor arguments make the call easy to inspect too; the two parameter types alone still cannot prevent an accidental swap.
-
 </section>
 
 <section data-pilot-language="python">
@@ -100,17 +98,9 @@ reading = JourneyReading(distance_km=120, duration_hours=2)
 print(speed(reading))  # 60
 ```
 
-The field names expose units and intent. A dataclass or named tuple could supply a shorter declaration, but the explicit constructor shows the transformation directly.
-
 </section>
 
-## Keep arrays for collections of the same kind of thing
-
-A list of hourly temperatures is naturally a collection. A two-element array whose positions mean a temperature and a sensor identifier is a record disguised as a collection. This refactoring addresses the second situation, not every use of indexing.
-
-Migrate all indexed reads and writes together. If external input arrives as an array, convert it at that boundary and validate its shape there. This example adds no new duration validation; dividing by zero is still outside its stated input assumptions. Adding a friendly error would be a separate behavior change.
-
-The result should be a clearer data model, not a wrapper that preserves the same unexplained `Get(0)` calls inside another class.
+Now test an asymmetric row and a duration of zero. Naming the fields makes a swap easier to catch. It does not establish an input-validation policy or choose a rounding convention. Homogeneous sequences, such as a hundred successive speed readings, can stay ordinary collections.
 
 ## Sources
 

@@ -56,13 +56,13 @@ jobs:
         run: python -m pip install beautifulsoup4==4.14.3 PyYAML==6.0.3 playwright==1.57.0
       - name: Check the gate rejects known regressions
         run: python scripts/test-field-guide-complete-contract.py
-      - name: Require all 206 sources and unchanged approved articles
+      - name: Require all 206 canonical articles and preserve the historical review copies
         run: python scripts/test-field-guide-complete.py --source-only
-      - name: Test the seven approved examples
+      - name: Test the historical review examples
         run: |
           python scripts/test-field-guide-pilots.py --require-dotnet
           python scripts/test-field-guide-solid.py --require-dotnet
-      - name: Test every remaining displayed example and require complete scope
+      - name: Test the displayed examples in all 206 canonical articles
         run: python scripts/test-field-guide-rewrite.py --complete --require-dotnet
       - run: npm ci
       - run: npm run build

@@ -13,7 +13,7 @@ import hashlib
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
-import re
+import runpy
 import threading
 import time
 from urllib.parse import unquote, urljoin, urlparse
@@ -22,6 +22,7 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'verification/field-guide-release'
 PREFIX = '/guides/software-engineering/'
+gate = runpy.run_path(str(Path(__file__).with_name('test-field-guide-complete.py')))
 REPRESENTATIVES = {
     'open-closed-principle', 'single-responsibility-principle', 'long-method',
     'extract-method', 'factory-method', 'decorator', 'observer', 'ports-and-adapters',
@@ -30,24 +31,6 @@ REPRESENTATIVES = {
     'threat-modeling-and-secure-design', 'database-indexes-and-query-plans',
     'load-stress-soak-and-capacity-testing',
 }
-
-
-def inventory():
-    source = (ROOT / 'src/data/code-guru/concept-slugs.js').read_text()
-    slugs = set(re.findall(r"\d+: '([^']+)'", source)) | {'singleton-lifetime'}
-    assert len(slugs) == 206, f'Unexpected catalog size: {len(slugs)}'
-    reference = json.loads((ROOT / 'experiments/field-guide-approved-source-sha256.json').read_text())
-    assert len(reference) == 7
-    for path, expected in reference.items():
-        actual = hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
-        assert actual == expected, f'Approved source changed: {path}'
-    approved = {'single-responsibility-principle', 'open-closed-principle',
-                'liskov-substitution-principle', 'interface-segregation-principle',
-                'dependency-inversion-principle', 'switch-statements',
-                'deadlocks-and-lock-discipline'}
-    additions = {p.stem for p in (ROOT / 'src/content/field-guide').glob('*.mdx')}
-    assert additions == slugs - approved, f'Incomplete inventory: {sorted(slugs - approved - additions)}'
-    return sorted(slugs)
 
 
 def live(origin, slugs):
@@ -62,13 +45,7 @@ def live(origin, slugs):
                     html = response.read().decode('utf-8')
                     assert response.status == 200
                     final_url = response.url
-                assert 'data-publication="published"' in html, 'replacement missing'
-                assert 'class="recognition-block"' not in html, 'legacy template returned'
-                assert len(re.findall(r'<h1\b', html)) == 1, 'wrong h1 count'
-                canonical = re.search(r'<link[^>]+rel="canonical"[^>]+href="([^"]+)"', html)
-                assert canonical and urlparse(canonical.group(1)).path.rstrip('/') == path.rstrip('/'), 'wrong canonical'
-                assert not re.search(r'<meta[^>]+name="robots"[^>]+content="[^"]*noindex', html), 'noindex'
-                assert 'data-pilot-language="csharp"' in html and 'data-pilot-language="python"' in html
+                gate['check_article'](html, slug, slugs[slug])
                 return {'slug': slug, 'status': 'passed', 'url': final_url,
                         'html_sha256': hashlib.sha256(html.encode()).hexdigest()}
             except Exception as exc:
@@ -97,7 +74,6 @@ def built(slugs):
     origin = f'http://127.0.0.1:{server.server_port}'
     screenshots = OUT / 'screenshots'; screenshots.mkdir(parents=True, exist_ok=True)
     results = []
-    expected_descriptions = {}
     try:
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
@@ -120,7 +96,9 @@ def built(slugs):
                 assert robots.count() == 0 or 'noindex' not in (robots.get_attribute('content') or ''), slug
                 description = page.locator('meta[name="description"]').get_attribute('content')
                 assert description and len(description) > 20, slug
-                expected_descriptions[slug] = description
+                assert description == slugs[slug]['description'], (slug, 'stale description')
+                assert root.locator('.article-question').inner_text() == slugs[slug]['question'], (slug, 'stale question')
+                root.locator('details').evaluate_all('(nodes) => nodes.forEach(node => node.open = true)')
                 assert len(root.locator('.pilot-body').inner_text()) > 500, (slug, 'empty lesson')
                 for language, other in [('csharp', 'python'), ('python', 'csharp')]:
                     page.locator(f'[data-pilot-choice="{language}"]').click()
@@ -133,6 +111,7 @@ def built(slugs):
                     assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'), (slug, language, 'page overflow')
                 page.reload(wait_until='load')
                 assert root.get_attribute('data-pilot-language') == 'python', (slug, 'language persistence')
+                root.locator('details').evaluate_all('(nodes) => nodes.forEach(node => node.open = true)')
                 page.locator('[data-pilot-choice="both"]').click()
                 for language in ['csharp', 'python']:
                     assert root.locator(f'.pilot-body [data-pilot-language="{language}"]').first.is_visible()
@@ -147,7 +126,7 @@ def built(slugs):
                     page.locator('[data-pilot-choice="csharp"]').click()
                     page.evaluate('window.scrollTo(0, 0)')
                     page.screenshot(path=str(screenshots / f'{slug}-mobile.png'))
-                    root.locator('.pilot-body pre').first.scroll_into_view_if_needed()
+                    root.locator('.pilot-body pre:visible').first.scroll_into_view_if_needed()
                     page.screenshot(path=str(screenshots / f'{slug}-mobile-code.png'))
                     page.set_viewport_size({'width': 1280, 'height': 900})
                     page.evaluate('window.scrollTo(0, 0)')
@@ -161,6 +140,9 @@ def built(slugs):
             for slug in slugs:
                 plain.goto(origin + PREFIX + slug + '/', wait_until='load')
                 assert not plain.locator('.language-controls').is_visible(), (slug, 'dead controls without JS')
+                for details in plain.locator('.pilot-body details').all():
+                    if details.get_attribute('open') is None:
+                        details.locator('summary').first.click()
                 for language in ['csharp', 'python']:
                     sections = plain.locator(f'.pilot-body [data-pilot-language="{language}"]')
                     assert sections.count() and all(sections.nth(i).is_visible() for i in range(sections.count())), (slug, 'no-JS fallback', language)
@@ -170,12 +152,7 @@ def built(slugs):
             page.goto(origin + PREFIX, wait_until='load')
             cards = page.locator('[data-guide-card]')
             assert cards.count() == 206
-            for slug in slugs:
-                card = cards.filter(has=page.locator(f'a[href="{PREFIX}{slug}/"]'))
-                assert card.count() == 1, (slug, 'index missing or duplicated')
-                text = re.sub(r'\s+', ' ', card.inner_text()).strip()
-                expected = re.sub(r'\s+', ' ', expected_descriptions[slug]).strip()
-                assert expected in text, (slug, 'index still uses old explanation')
+            gate['check_index'](page.content(), slugs)
             search = page.locator('[data-guide-search]')
             search.fill('OCP')
             assert page.locator(f'[data-guide-card]:visible a[href="{PREFIX}open-closed-principle/"]').count() == 1
@@ -198,7 +175,7 @@ def main():
     parser.add_argument('--origin', help='Read-only verification of a deployed origin instead of the local build')
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    slugs = inventory()
+    slugs = gate['load_inventory']()
     if args.origin:
         live(args.origin, slugs)
     else:

@@ -1,17 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Extract Class
-description: "Extract Class moves a coherent group of fields and methods into a new class with its own clear purpose."
+description: "Extract a class around fields that participate in the same operations and have a useful meaning together."
+question: "Is there an object hiding in these two coordinates?"
 prerequisites: "Classes, constructors, and object composition."
 ---
 
 export const checks = {"csharp":{"original":"Check.That(new Actor(\"Mira\", 3, 4).PositionLabel() == \"3,4\");","revised":"var actor = new Actor(\"Mira\", 3, 4); Check.That(actor.PositionLabel() == \"3,4\" && actor.Name == \"Mira\");"},"python":{"original":"assert Actor('Mira', 3, 4).position_label() == '3,4'","revised":"actor = Actor('Mira', 3, 4)\nassert actor.position_label() == '3,4' and actor.name == 'Mira'"}};
 
-**Extract Class** moves a coherent group of fields and methods into a new class. The original class keeps a reference to the new object and delegates the relevant work to it. [1](#source-1)
+A character has a name, row, and column. Printing a position reads the last two fields every time. Moving a character or comparing two positions would use that pair too. Imagine passing just the row to one of those operations. What information is missing?
 
-## Original version: a position is hidden among actor fields
+## Give the coordinate pair its own operation
 
-An actor in a tile-based game has a name, a row, and a column. Position formatting belongs to the row and column together.
+Construct a tile position from row and column and let it format itself. The actor still answers a position-label request, but delegates to the thing that knows the coordinate order. Use an asymmetric case such as row 2, column 7. A test at the origin would hide an accidental swap.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -48,9 +52,7 @@ class Actor:
 
 </section>
 
-If positions also appear on treasure chests, doors, and map markers, each type would otherwise repeat the same grouping and formatting.
-
-## Refactored version: position becomes an explicit object
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -80,8 +82,6 @@ public sealed class Actor
 }
 ```
 
-`TilePosition` owns the paired coordinates and their formatting. `Actor.PositionLabel` preserves the old call while delegating to the new object.
-
 </section>
 
 <section data-pilot-language="python">
@@ -105,17 +105,9 @@ class Actor:
         return self._position.label()
 ```
 
-The actor still produces `3,4` for row 3 and column 4. Other game objects can now use the same position concept without pretending to be actors.
-
 </section>
 
-## Extract a concept, not an arbitrary slice
-
-Move the fields and the behavior that belongs with them. If the new class constantly reaches back into the old one, reconsider whether the split follows a real responsibility.
-
-No map-boundary validation is added here, so negative coordinates retain their prior behavior. Adding validation could be sensible, but it would be a separate behavior change.
-
-For a single tiny class, extraction may cost more navigation than it saves. The stronger reason is that a group has its own meaning, rules, reuse, or independent changes. A name such as `TilePosition` explains the group; `ActorHelper2` does not.
+The extraction earns its keep when other operations can speak in positions or a rule belongs to the pair. If the only requirement is to print two private numbers once, the combined representation has to justify another type and another constructor.
 
 ## Sources
 

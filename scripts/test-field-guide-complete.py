@@ -67,31 +67,33 @@ def load_inventory() -> dict[str, dict[str, Any]]:
     text = (ROOT / 'src/data/code-guru/concept-slugs.js').read_text(encoding='utf-8')
     known = set(re.findall(r"\d+: '([^']+)'", text)) | {'singleton-lifetime'}
     require(len(known) == 206, f'Expected 206 canonical entries; found {len(known)}')
-    paths = {p.stem: str(p.relative_to(ROOT))
+    paths = {p.stem: p.relative_to(ROOT).as_posix()
              for p in (ROOT / 'src/content/field-guide').glob('*.mdx')}
-    require(not (set(paths) & set(APPROVED_PATHS)), 'An approved article has a duplicate replacement')
-    require(set(paths) == known - set(APPROVED_PATHS),
-            f'Incomplete or unexpected rewrite: missing={sorted(known-set(APPROVED_PATHS)-set(paths))}; '
+    require(set(paths) == known,
+            f'Incomplete or unexpected rewrite: missing={sorted(known-set(paths))}; '
             f'unknown={sorted(set(paths)-known)}')
     manifest = json.loads((ROOT / 'experiments/field-guide-approved-manifest.json').read_text())
     require(set(manifest['files']) == set(APPROVED_PATHS.values()), 'Approved manifest does not cover the seven approved sources')
+    for filename, checksum in manifest['files'].items():
+        require(digest((ROOT / filename).read_bytes().replace(b'\r\n', b'\n')) == checksum,
+                f'{filename}: historical review source changed')
     inventory = {}
-    for slug, filename in sorted({**paths, **APPROVED_PATHS}.items()):
-        raw = (ROOT / filename).read_bytes()
-        if filename in manifest['files']:
-            require(digest(raw) == manifest['files'][filename], f'{slug}: reader-approved source changed')
-        source = raw.decode('utf-8')
+    questions = set()
+    for slug, filename in sorted(paths.items()):
+        source = (ROOT / filename).read_text(encoding='utf-8')
         front = re.match(r'\A---\r?\n(.*?)\r?\n---(?:\r?\n|$)', source, re.S)
         require(front, f'{slug}: missing frontmatter')
         metadata = yaml.safe_load(front.group(1))
-        for key in ('title', 'description', 'prerequisites'):
+        for key in ('title', 'description', 'question'):
             require(isinstance(metadata.get(key), str) and metadata[key].strip(), f'{slug}: missing {key}')
+        question = metadata['question'].strip()
+        require(question.endswith('?') and question.casefold() not in questions, f'{slug}: incomplete or duplicate question')
+        questions.add(question.casefold())
         snippets = [(language, code.rstrip('\n')) for language, code in FENCE.findall(source)]
         require({language for language, _ in snippets} == {'csharp', 'python'}, f'{slug}: missing language examples')
         inventory[slug] = {
-            'path': filename, 'sha256': digest(raw), 'title': metadata['title'],
+            'path': filename, 'sha256': digest(source), 'title': metadata['title'], 'question': question,
             'description': metadata['description'], 'snippets': snippets,
-            'approved': filename in manifest['files'],
         }
     save_report('inventory.json', {
         'canonical_articles': len(inventory), 'new_rewrites': len(paths),
@@ -100,7 +102,7 @@ def load_inventory() -> dict[str, dict[str, Any]]:
                      {'slug': slug, 'displayed_snippets': len(item['snippets'])}
                      for slug, item in inventory.items()],
     })
-    print('PASS source inventory: 199 rewrites + 7 hash-verified approved articles = 206')
+    print('PASS source inventory: 206 canonical articles and seven preserved historical review copies')
     return inventory
 
 
@@ -109,6 +111,9 @@ def check_article(html: str, slug: str, source: dict[str, Any]) -> dict[str, Any
     path = BASE_PATH + slug + '/'
     require(len(soup.select('h1')) == 1, f'{slug}: expected one article heading')
     require(soup.h1.get_text(' ', strip=True) == source['title'], f'{slug}: heading does not match source')
+    questions = soup.select('.article-question')
+    require(len(questions) == 1 and questions[0].get_text(' ', strip=True) == source['question'],
+            f'{slug}: article question does not match source')
     require(len(soup.select('[data-field-guide-pilot][data-publication="published"]')) == 1,
             f'{slug}: missing published replacement layout')
     require(len(soup.select('.pilot-body')) == 1, f'{slug}: missing article body')
@@ -162,11 +167,14 @@ def check_index(html: str, inventory: dict[str, dict[str, Any]]) -> dict[str, An
         require(slug in inventory and slug not in found, f'Unknown/duplicate index slug: {slug}')
         found.add(slug)
         require(link.get_text(' ', strip=True) == inventory[slug]['title'], f'{slug}: index title is stale')
+        question = card.select_one('.card-question')
+        require(question and question.get_text(' ', strip=True) == inventory[slug]['question'],
+                f'{slug}: index question does not match the article')
         description = card.select_one('.definition-text')
         require(description and description.get_text(' ', strip=True) == inventory[slug]['description'],
                 f'{slug}: index does not display the revised definition')
     require(found == set(inventory), 'Index omits canonical entries')
-    return {'cards': len(cards), 'definitions_match': True, 'canonical_links_complete': True}
+    return {'cards': len(cards), 'questions_match': True, 'definitions_match': True, 'canonical_links_complete': True}
 
 
 def check_built(inventory: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
@@ -186,7 +194,7 @@ def check_built(inventory: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any
                             f'{slug}: internal navigation target missing: {target.path}')
         except Exception as error:
             failures.append(f'{slug}: {error}')
-    index = check_index((ROOT / 'dist' / BASE_PATH.lstrip('/') / 'index.html').read_text(), inventory)
+    index = check_index((ROOT / 'dist' / BASE_PATH.lstrip('/') / 'index.html').read_text(encoding='utf-8'), inventory)
     save_report('built.json', {'passed': not failures, 'pages': list(pages.values()), 'index': index, 'failures': failures})
     require(not failures, '\n'.join(failures))
     print(f'PASS built pages: {len(pages)} canonical replacements; every printed C#/Python fence matches source')
@@ -223,6 +231,7 @@ def browser_checks(inventory: dict[str, dict[str, Any]]) -> None:
                 response = page.goto(url, wait_until='domcontentloaded')
                 require(response and response.status == 200, f'{slug}: browser page failed')
                 page.wait_for_selector('[data-field-guide-pilot][data-ready="true"]')
+                page.locator('.pilot-body details').evaluate_all('(nodes) => nodes.forEach(node => node.open = true)')
                 page.set_viewport_size({'width': 1280, 'height': 900})
                 for language in ('csharp', 'python', 'both'):
                     page.locator(f'[data-pilot-choice="{language}"]').click()
@@ -246,11 +255,14 @@ def browser_checks(inventory: dict[str, dict[str, Any]]) -> None:
                 require(width['page'] <= width['viewport'] + 1, f'{slug}: horizontal page overflow at 390px: {width}')
                 if slug in SAMPLES:
                     page.screenshot(path=str(screens / f'{slug}-mobile.png'))
-                    page.locator('.pilot-body pre').first.scroll_into_view_if_needed()
+                    page.locator('.pilot-body pre:visible').first.scroll_into_view_if_needed()
                     page.screenshot(path=str(screens / f'{slug}-mobile-code.png'))
                 response = plain.goto(url, wait_until='domcontentloaded')
                 require(response and response.status == 200, f'{slug}: no-JavaScript page failed')
                 require(not plain.locator('.language-controls').is_visible(), f'{slug}: nonfunctional no-JS controls visible')
+                for details in plain.locator('.pilot-body details').all():
+                    if details.get_attribute('open') is None:
+                        details.locator('summary').first.click()
                 require(all(item['visible'] for item in plain.evaluate(section_state)), f'{slug}: no-JS example hidden')
                 results.append({'slug': slug, 'three_language_modes': True, 'preference_reload': True,
                                 'mobile_390px': True, 'no_javascript': True})
@@ -259,10 +271,11 @@ def browser_checks(inventory: dict[str, dict[str, Any]]) -> None:
             page.goto(origin + BASE_PATH, wait_until='domcontentloaded')
             page.wait_for_selector('[data-guide-index][data-ready="true"]')
             require(page.locator('[data-guide-card]').count() == 206, 'Browser index is incomplete')
-            for query, slug in [('OCP', 'open-closed-principle'), ('DI', 'dependency-injection')]:
+            for query, slug in [('OCP', 'open-closed-principle'), ('DI', 'dependency-injection'),
+                                (inventory['extract-method']['question'], 'extract-method')]:
                 page.locator('[data-guide-search]').fill(query)
                 require(page.locator(f'[data-guide-card] h2 a[href="{BASE_PATH}{slug}/"]').is_visible(),
-                        f'Index alias search {query} missed {slug}')
+                        f'Index search {query} missed {slug}')
             page.locator('[data-guide-reset]').click()
             require(page.locator('[data-guide-card]:visible').count() == 206, 'Clearing filters lost entries')
             page.locator('[data-guide-filter="tier"]').select_option('CORE')

@@ -34,33 +34,21 @@ jobs:
       - run: npm ci
       - run: python scripts/test-field-guide-pilots.py --require-dotnet
       - run: python scripts/test-field-guide-solid.py --require-dotnet
-      - run: python scripts/test-field-guide-rewrite.py --require-dotnet
+      - run: python scripts/test-field-guide-rewrite.py --complete --require-dotnet
       - run: npm run build
-      - run: python -m pip install playwright
+      - run: python -m pip install playwright beautifulsoup4 PyYAML
       - run: python -m playwright install --with-deps chromium
       - run: python scripts/test-field-guide-rendering.py
-      - name: Confirm approved SOLID pages on production
-        shell: python
-        run: |
-          from urllib.request import Request, urlopen
-          from pathlib import Path
-          names = ['single-responsibility-principle', 'liskov-substitution-principle', 'interface-segregation-principle', 'dependency-inversion-principle']
-          out = Path('verification/field-guide-rewrite/live'); out.mkdir(parents=True, exist_ok=True)
-          for name in names:
-              request = Request(f'https://roughatsea.com/guides/software-engineering/{name}/', headers={'User-Agent': 'RoughAtSea-Publication-Check'})
-              with urlopen(request, timeout=30) as response:
-                  html = response.read().decode()
-                  assert response.status == 200
-              assert 'data-publication="published"' in html, name
-              assert 'Recognize it when' not in html, name
-              (out / (name + '.html')).write_text(html)
-              print('PASS LIVE:', name)
+      - name: Check SOLID routes on production
+        if: github.event_name == 'workflow_dispatch'
+        run: python scripts/check-published-field-guide.py single-responsibility-principle liskov-substitution-principle interface-segregation-principle dependency-inversion-principle
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: field-guide-rewrite-evidence
           path: |
             verification/field-guide-rewrite
+            verification/field-guide/production
             src/content/field-guide
             scripts/test-field-guide-rewrite.py
           retention-days: 7

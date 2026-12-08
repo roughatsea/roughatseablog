@@ -3,16 +3,14 @@ layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Collapse Interface
 subtitle: Removing a redundant interface
 description: "Remove an interface that adds no useful contract or boundary, letting local callers use the concrete component directly."
-prerequisites: "Interfaces, implementations, and dependency boundaries."
+question: "Does this interface let the counter view do anything useful?"
 ---
 
 export const checks = {"csharp":{"original":"Check.That(new CounterView(new LocalCounter()).Value() == 0);","revised":"Check.That(new CounterView(new LocalCounter()).Value() == 0);"},"python":{"original":"assert CounterView(LocalCounter()).value() == 0","revised":"assert CounterView(LocalCounter()).value() == 0"}};
 
-This guide uses **Collapse Interface** to mean removing an interface that contributes no useful contract or boundary. Local callers depend directly on the concrete component instead. Do not confuse this label with Fowler's **Collapse Hierarchy**, which removes a redundant level in a class inheritance hierarchy. [1](#source-1)
+A counter view sits next to a local counter. Opening the view leads to a one-method interface, then to the one implementation of that exact method. In this little program they ship together. No external package implements the contract, and no test supplies another counter.
 
-## Original version: an interface repeats a tiny local component
-
-Assume the counter and its view are maintained together, no alternative implementation is needed, and the interface provides no architectural or testing separation.
+## The current code
 
 <section data-pilot-language="csharp">
 
@@ -61,9 +59,9 @@ class CounterView:
 
 </section>
 
-Under these stated assumptions, the interface is another declaration to maintain without a distinct role to explain.
+## Follow the view straight to the counter
 
-## Revised version: use the local component directly
+**Collapse Interface** removes the declaration and lets the view depend on the local counter. Both versions read zero. The trade is concrete: the code has one fewer declaration to navigate and the view now names its particular counter. [1](#source-1)
 
 <section data-pilot-language="csharp">
 
@@ -78,6 +76,11 @@ public sealed class CounterView
     public CounterView(LocalCounter counter) { this.counter = counter; }
     public int Value() { return counter.Value(); }
 }
+```
+
+```csharp group=revised role=run
+var view = new CounterView(new LocalCounter());
+Console.WriteLine(view.Value()); // 0
 ```
 
 </section>
@@ -98,17 +101,14 @@ class CounterView:
         return self._counter.value()
 ```
 
+```python group=revised role=run
+view = CounterView(LocalCounter())
+print(view.value())  # 0
+```
+
 </section>
 
-The call and result are unchanged. The reader follows one fewer type declaration. Python's runtime dispatch remains structural; the annotation now names the concrete component.
-
-## One implementation does not prove an interface is redundant
-
-A clock, database port, or external-service adapter can deserve an interface before a second production implementation exists. The interface may protect a dependency direction, permit controlled testing, or express a smaller contract than the concrete library.
-
-Therefore the decision cannot be made by counting implementations. Ask what consumers are insulated from and whether that insulation matters. Removing a public interface also breaks implementers and callers outside the code you control.
-
-The related Collapse Hierarchy refactoring follows a similar judgment about unnecessary levels, but it is not an interchangeable technical name for every interface removal. Keeping that distinction explicit is more useful than preserving an impressive-sounding catalog label without explaining its scope.
+One implementation is also perfectly ordinary at a real boundary. If another team depends on the published interface or a test controls time or hardware through it, check that use before collapsing it. Count the independent callers and the promises they depend on, as well as the production implementations.
 
 ## Sources
 

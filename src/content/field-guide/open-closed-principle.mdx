@@ -1,0 +1,56 @@
+---
+layout: ../../layouts/FieldGuidePilotLayout.astro
+title: 'Open/Closed Principle'
+question: "Can I add a new discount without editing the checkout calculation?"
+description: "Stabilize checkout around the one operation each discount supplies."
+prerequisites: "Functions and passing a function as an argument."
+---
+
+export const checks = {"csharp":{"example":"Check.That(Checkout.Total(new[] { 8, 12 }, n => n / 2) == 10); Check.That(Checkout.Total(new[] { 2 }, n => Math.Min(n, 3)) == 0);"},"python":{"example":"assert checkout([8, 12], lambda n: n // 2) == 10\nassert checkout([2], lambda n: min(3, n)) == 0"}};
+
+Checkout totals a basket and then subtracts a discount. New promotions arrive monthly. Each one changes how to calculate the discount, yet none changes how the subtotal is assembled. That is a specific direction in which we might want checkout to be **open for extension and closed for modification**.
+
+<section data-pilot-language="csharp">
+
+```csharp group=example role=types
+public static class Checkout
+{
+    public static int Total(int[] prices, Func<int, int> discount)
+    {
+        int subtotal = prices.Sum();
+        return subtotal - discount(subtotal);
+    }
+}
+```
+
+```csharp group=example role=run
+int[] prices = { 8, 12 };
+Console.WriteLine(Checkout.Total(prices, subtotal => subtotal / 2));       // 10
+Console.WriteLine(Checkout.Total(prices, subtotal => Math.Min(3, subtotal))); // 17
+```
+
+</section>
+
+<section data-pilot-language="python">
+
+```python group=example role=types
+def checkout(prices, discount):
+    subtotal = sum(prices)
+    return subtotal - discount(subtotal)
+```
+
+```python group=example role=run
+prices = [8, 12]
+print(checkout(prices, lambda subtotal: subtotal // 2))    # 10
+print(checkout(prices, lambda subtotal: min(3, subtotal))) # 17
+```
+
+</section>
+
+Follow the subtotal of 20. Checkout passes it to the supplied function. With a half-price discount it receives 10 and returns 10. With a three-token discount it receives 3 and returns 17. A third promotion fits by providing another function with the same promise. The caller that selects promotions still has a choice to make.
+
+The promise matters. These examples use nonnegative whole-token prices and discounts between zero and the subtotal. A “buy the cheapest title free” offer needs item-level information that this function contract discards. That requirement would justify reopening the design. Closure always applies to some anticipated kind of change.
+
+## Sources
+
+- [Robert C. Martin — The Open Closed Principle](https://blog.cleancoder.com/uncle-bob/2014/05/12/TheOpenClosedPrinciple.html)

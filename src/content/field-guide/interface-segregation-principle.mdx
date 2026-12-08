@@ -1,0 +1,75 @@
+---
+layout: ../../layouts/FieldGuidePilotLayout.astro
+title: 'Interface Segregation Principle'
+question: "Should displaying an address require a directory that can also edit it?"
+description: "Shape a dependency around the operations its caller actually uses."
+prerequisites: "Classes, dictionaries, and method calls."
+---
+
+export const checks = {"csharp":{"example":"Check.That(Label.City(new Snapshot(), 7) == \"Tucson\");"},"python":{"example":"assert label_city(Snapshot(), 7) == \"Tucson\""}};
+
+A shipping-label screen looks up city names by customer ID. An administration screen can also change those names. If both screens request the entire editable directory, a read-only snapshot used by the label screen has to pretend it can write.
+
+<section data-pilot-language="csharp">
+
+```csharp group=example role=types
+public interface ICityLookup
+{
+    string CityFor(int customerId);
+}
+
+public sealed class Snapshot : ICityLookup
+{
+    private readonly Dictionary<int, string> cities = new() { [7] = "Tucson" };
+    public string CityFor(int customerId) => cities[customerId];
+}
+
+public static class Label
+{
+    public static string City(ICityLookup lookup, int id) => lookup.CityFor(id);
+}
+```
+
+```csharp group=example role=run
+Console.WriteLine(Label.City(new Snapshot(), 7)); // Tucson
+```
+
+</section>
+
+<section data-pilot-language="python">
+
+```python group=example role=types
+from typing import Protocol
+
+
+class CityLookup(Protocol):
+    def city_for(self, customer_id: int) -> str: ...
+
+
+class Snapshot:
+    def __init__(self):
+        self._cities = {7: "Tucson"}
+
+    def city_for(self, customer_id):
+        return self._cities[customer_id]
+
+
+def label_city(lookup: CityLookup, customer_id: int):
+    return lookup.city_for(customer_id)
+```
+
+```python group=example role=run
+print(label_city(Snapshot(), 7))  # Tucson
+```
+
+</section>
+
+The label requests one capability, a city lookup. A read-only snapshot satisfies that contract without a dummy update method. An editable directory could satisfy this same reader contract while offering editing through a second interface to administrative callers.
+
+The **Interface Segregation Principle** draws this boundary from the client’s side. Look at the methods the caller actually needs to do its job. This can keep the display working when administrative editing changes. The narrow interface also documents intent for a reviewer. Permission enforcement is a separate responsibility of the system that accepts writes.
+
+## Sources
+
+- [Dangers of Violating SOLID Principles in C# — Interface Segregation](https://learn.microsoft.com/en-us/archive/msdn-magazine/2014/may/csharp-best-practices-dangers-of-violating-solid-principles-in-csharp#the-interface-segregation-principle)
+- [Interfaces](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/interfaces)
+- [typing.Protocol](https://docs.python.org/3/library/typing.html#typing.Protocol)

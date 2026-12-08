@@ -1,17 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Replace Type Code with Class
-description: "Replace a primitive category code with a named type so its meaning and permitted values are explicit."
+description: "Represent a category as a named type when raw integers allow values with no domain meaning."
+question: "How do I prevent a caller from supplying an invented category code?"
 prerequisites: "Classes, constructors, constants, and primitive types."
 ---
 
 export const checks = {"csharp":{"original":"Check.That(new Card(1).Suit == 1);","revised":"var card = new Card(Suit.Hearts); Check.That(card.Suit.Name == \"Hearts\"); Check.That(Suit.Clubs.Name == \"Clubs\");"},"python":{"original":"assert Card(1).suit == 1","revised":"assert Card(Suit.HEARTS).suit.value == 'Hearts'\nassert Card(Suit.CLUBS).suit.value == 'Clubs'"}};
 
-**Replace Type Code with Class** replaces a primitive category code with a named type. Instead of remembering that the integer 1 means hearts, a caller supplies a value that explicitly represents a suit. It is useful even when the categories do not require different algorithms. [1](#source-1)
+The card constructor accepts an integer for suit. Can a caller pass 9? Yes. What does the program do with a nine-suit card? Nobody has decided. Adding a comment next to one call leaves every other call responsible for remembering the convention.
 
-## Original version: a suit is any integer
+## Close the set of ordinary construction choices
 
-This miniature card application only models hearts and clubs.
+Replace the raw category with named suit values. The miniature deck includes hearts and clubs. A card can now advertise which sort of value belongs in its constructor. At the boundary of an imported deck, translate a wire code to a recognized suit and handle unknown codes explicitly.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -23,8 +27,6 @@ public sealed class Card
 }
 ```
 
-`new Card(1)` relies on a convention. `new Card(700)` is equally legal, although 700 represents no supported suit.
-
 </section>
 
 <section data-pilot-language="python">
@@ -35,11 +37,9 @@ class Card:
         self.suit = suit
 ```
 
-The constructor accepts an arbitrary value. Each caller must know which codes are meaningful.
-
 </section>
 
-## Revised version: use named category values
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -62,10 +62,6 @@ public sealed class Card
 }
 ```
 
-The caller writes `new Card(Suit.Hearts)`. The private constructor limits ordinary callers to the declared instances, and a null value is rejected. No subclass hierarchy is needed: the values differ only in their names.
-
-For many fixed categories, a C# enum is simpler. A class becomes useful when the category needs associated data or behavior, or when you want construction to restrict the values more tightly than an enum's underlying integer representation.
-
 </section>
 
 <section data-pilot-language="python">
@@ -86,17 +82,9 @@ class Card:
         self.suit = suit
 ```
 
-`Card(Suit.HEARTS)` states the category directly. Python's enum class is a compact way to define named members, and the constructor checks that callers supply one. A type annotation alone would not perform that runtime check.
-
 </section>
 
-## Do not confuse naming a category with polymorphism
-
-This change gives the code a clearer vocabulary and rejects unsupported inputs. It does not automatically replace conditionals with dynamically selected methods. That is a separate refactoring, useful when different categories genuinely require different behavior.
-
-External storage may still use integers or strings. Translate and validate those representations at the boundary rather than letting arbitrary codes flow through the whole program.
-
-The valid category has the same meaning, but callers' signatures and invalid-input behavior have changed. Treat that as an API migration, and avoid inventing a class when a well-named enum or literal type already solves the problem.
+A category type can remain a small enum or a controlled set of instances. It does not have to grow a subclass for every label. Reserve behavior-bearing variants for the point at which specific categories actually perform different operations. For a wire protocol, keep stable external codes separate from display names.
 
 ## Sources
 

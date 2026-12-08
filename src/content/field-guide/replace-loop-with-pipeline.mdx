@@ -2,16 +2,14 @@
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Replace Loop with Pipeline
 description: "Express a collection transformation as named stages such as filtering and mapping instead of manually managing the result inside a loop."
-prerequisites: "Loops, collections, predicates, and simple lambda expressions."
+question: "Would a filtering pipeline make this rewards loop easier to inspect?"
 ---
 
 export const checks = {"csharp":{"original":"Check.That(Rewards.Bonuses(new[] { -1, 3, 0, 2 }).SequenceEqual(new[] { 6, 4 })); Check.That(Rewards.Bonuses(Array.Empty<int>()).Length == 0);","revised":"Check.That(Rewards.Bonuses(new[] { -1, 3, 0, 2 }).SequenceEqual(new[] { 6, 4 })); Check.That(Rewards.Bonuses(Array.Empty<int>()).Length == 0);"},"python":{"original":"assert bonuses([-1, 3, 0, 2]) == [6, 4]\nassert bonuses([]) == []","revised":"assert bonuses([-1, 3, 0, 2]) == [6, 4]\nassert bonuses([]) == []"}};
 
-**Replace Loop with Pipeline** expresses a collection transformation as stages such as filtering, mapping, and combining. Here a *pipeline* means that the output of one stage becomes the input of the next. It does not imply threads, network services, or asynchronous execution. [1](#source-1)
+The rule takes reward amounts in order, drops zero and negative values, doubles each survivor, and returns a collection. With inputs −1, 3, 0, and 2, the answer is 6 followed by 4. That example tells you exactly which three operations the loop performs.
 
-## Original version: collect doubled positive rewards
-
-A reward list can contain zero and negative adjustments. This operation keeps only positive values and doubles them, preserving their order. Assume small integers without overflow.
+## The current code
 
 <section data-pilot-language="csharp">
 
@@ -45,9 +43,9 @@ def bonuses(amounts):
 
 </section>
 
-The loop handles selection, transformation, and storage. It is already reasonable code; the alternative names the first two jobs more directly.
+## Keep selection, transformation, and collection visible
 
-## Refactored version: filter, transform, collect
+**Replace Loop with Pipeline** expresses those operations through a query chain in C# or a list comprehension in Python. Both eagerly build the result here. Empty input gives an empty result, and repeated positive amounts should stay repeated. [1](#source-1)
 
 <section data-pilot-language="csharp">
 
@@ -64,7 +62,10 @@ public static class Rewards
 }
 ```
 
-`Where` keeps positive values. `Select` doubles each retained value. `ToArray` executes the deferred query and returns a completed array, as the original method did. Omitting that final collection step would change the result type and when the work happens. [2](#source-2)
+```csharp group=revised role=run
+var amounts = new[] { -1, 3, 0, 2 };
+Console.WriteLine(string.Join(", ", Rewards.Bonuses(amounts))); // 6, 4
+```
 
 </section>
 
@@ -75,19 +76,13 @@ def bonuses(amounts):
     return [amount * 2 for amount in amounts if amount > 0]
 ```
 
-The list comprehension expresses filtering and transformation in one collection expression. It returns a completed list, not a generator. The `if` selects an amount before the leading expression doubles it.
+```python group=revised role=run
+print(bonuses([-1, 3, 0, 2]))  # [6, 4]
+```
 
 </section>
 
-For `-1, 3, 0, 2`, both versions return `6, 4`. Nothing sorts the result or processes it in parallel.
-
-## Prefer a loop when the loop tells the story better
-
-A transformation with several early exits, complex state, or important side effects may be clearer as an ordinary loop. A long chain of unfamiliar functions can be harder to read than the code it replaces.
-
-Preserve order, number of evaluations, exception timing, and whether the result is eager or lazy. A pipeline over a database query may translate into SQL rather than execute like an in-memory loop. The example's arrays and lists avoid that additional distinction.
-
-Use the transformation vocabulary when it makes the operation recognizable: filter these values, map them to those values, then collect. Do not substitute compact syntax merely to make the original code look old-fashioned.
+Suppose processing stops at the first invalid input and must report its position. An ordinary loop with an early return may make the rule easier to see. Also check when the work runs: returning a lazy query in place of a collected result can move exceptions into the caller’s loop.
 
 ## Sources
 

@@ -1,21 +1,14 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Temporary Field
-description: "A Temporary Field stores a value on an object even though that value is meaningful only during one operation. Working variables are often better kept local to that operation."
+question: "Why does a calculator keep the previous quote’s subtotal?"
+description: "Give working values the lifetime of a calculation and reserve fields for information that must survive it."
 prerequisites: "The difference between an object's fields and a method's local variables."
 ---
 
 export const checks = {"csharp":{"before":"var calculator = new QuoteCalculator(); Check.That(calculator.Calculate(new[] {10, 20}) == 33); Check.That(calculator.Calculate(new[] {100}) == 110); Check.That(calculator.Calculate(Array.Empty<int>()) == 0);","after":"var calculator = new QuoteCalculator(); Check.That(calculator.Calculate(new[] {10, 20}) == 33); Check.That(calculator.Calculate(new[] {100}) == 110); Check.That(calculator.Calculate(Array.Empty<int>()) == 0);"},"python":{"before":"calculator = QuoteCalculator()\nassert calculator.calculate([10, 20]) == 33\nassert calculator.calculate([100]) == 110\nassert calculator.calculate([]) == 0","after":"calculator = QuoteCalculator()\nassert calculator.calculate([10, 20]) == 33\nassert calculator.calculate([100]) == 110\nassert calculator.calculate([]) == 0"}};
 
-A **Temporary Field** stores a value on an object even though that value is meaningful only during one operation. The object carries working state that is empty before the operation or stale after it.
-
-A field is useful when the object needs to remember something between calls. A local variable is often better when only the current call needs the value. [1](#source-1)
-
-## A calculator that remembers yesterday's subtotal
-
-Suppose a fictional marketplace adds a surcharge of ten percent, rounded down to whole tokens. A quote calculator sums prices and calculates the charge. The example accepts nonnegative integer prices with totals small enough to fit in a C# integer.
-
-### Original version: working values live on the object
+A quote adds prices and charges a surcharge of one tenth of the subtotal, rounded down for whole tokens. A caller makes two quotes with the same calculator. Does the answer to the second one depend on anything the first one did?
 
 <section data-pilot-language="csharp">
 
@@ -38,8 +31,6 @@ public sealed class QuoteCalculator
 }
 ```
 
-`subtotal` and `surcharge` are fields. They remain stored after `Calculate` returns, even though no later operation needs the previous quote's intermediate values.
-
 </section>
 
 <section data-pilot-language="python">
@@ -58,13 +49,9 @@ class QuoteCalculator:
         return self.subtotal + self.surcharge
 ```
 
-`subtotal` and `surcharge` are instance attributes. They remain stored after `calculate` returns, even though no later operation needs the previous quote's intermediate values. Here they are implementation details, not a promised API for retrieving quote history.
-
 </section>
 
-The original calculation works for ordinary sequential calls. The concern is unnecessary shared working state. If two calls could overlap on the same object, one could reset the subtotal while the other is still using it. Merely resetting a field at the start of a method does not make that field local to the call.
-
-### Refactored version: keep each call's values local
+The code resets the subtotal every time because it has no use for the previous result. Between calls the fields expose remnants of a completed calculation. During a call they represent unfinished work. In neither case do they describe a lasting property of the calculator.
 
 <section data-pilot-language="csharp">
 
@@ -90,8 +77,6 @@ Console.WriteLine(calculator.Calculate(new[] {10, 20})); // 33
 Console.WriteLine(calculator.Calculate(new[] {100}));    // 110
 ```
 
-Each invocation has its own `subtotal` and `surcharge`. The calculator no longer stores either result between calls, and the arithmetic remains unchanged.
-
 </section>
 
 <section data-pilot-language="python">
@@ -112,21 +97,11 @@ print(calculator.calculate([10, 20]))  # 33
 print(calculator.calculate([100]))    # 110
 ```
 
-Each invocation has its own `subtotal` and `surcharge`. The calculator no longer stores either result between calls, and the arithmetic remains unchanged.
-
 </section>
 
-With no persistent state left, a standalone function or static method could be simpler still. That is a separate design choice; moving the working values already removes the unnecessary dependency between calls.
-
-## A cache is a different promise
-
-An object may intentionally remember the last quote or cache an expensive result. Such state has a purpose after the calculation finishes. It needs an explicit policy for when it is valid and when it is replaced; it should not be confused with incidental working variables.
-
-If a calculation genuinely needs many intermediate values shared among helper methods, a short-lived calculation object can own them for one invocation. The important part is making their lifetime match the operation, rather than leaving them on a long-lived service.
-
-Removing these two fields does not make every possible use thread-safe. Callers could still mutate a shared input collection, and later methods could introduce other shared state. The correction removes the particular shared working state shown in the original code.
+Local values have the lifetime this work requires. Quoting 10 and 20 yields 33. Quoting 100 immediately afterward yields 110. A **temporary field** is a field serving as scratch space for an operation. A real quote history, by contrast, would deliberately retain completed results and define how to retrieve them. Give that requirement an explicit representation if it arrives.
 
 ## Sources
 
-1. <span id="source-1"></span>Martin Fowler, *Refactoring*, “Temporary Field” in the code-smells discussion.
-2. [Microsoft — Variables](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/variables), for the distinction between instance fields and local variables. The quote example is original.
+- Martin Fowler, *Refactoring*, “Temporary Field” in the code-smells discussion.
+- [Microsoft — Variables](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/variables)

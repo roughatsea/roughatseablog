@@ -1,17 +1,21 @@
 ---
 layout: ../../layouts/FieldGuidePilotLayout.astro
 title: Replace Temp with Query
-description: "Replace Temp with Query moves a calculation from a local variable into a method that returns the calculated value."
+description: "Move a pure derived value into a query when more than one operation needs its meaning."
+question: "Can the receipt and the eligibility rule ask for the same subtotal?"
 prerequisites: "Classes, local variables, and methods that return values."
 ---
 
 export const checks = {"csharp":{"original":"Check.That(new OrderLine(5, 20).Qualifies()); Check.That(!new OrderLine(4, 20).Qualifies());","revised":"Check.That(new OrderLine(5, 20).Qualifies()); Check.That(!new OrderLine(4, 20).Qualifies()); Check.That(new OrderLine(5, 20).Subtotal() == 100);"},"python":{"original":"assert OrderLine(5, 20).qualifies()\nassert not OrderLine(4, 20).qualifies()","revised":"assert OrderLine(5, 20).qualifies()\nassert not OrderLine(4, 20).qualifies()\nassert OrderLine(5, 20).subtotal() == 100"}};
 
-**Replace Temp with Query** moves a calculation from a local variable into a method that returns the value. Here *query* means an operation that asks for information without changing the object—not necessarily a database query. [1](#source-1)
+A line item qualifies for an offer when quantity times unit price reaches 100. A receipt formatter now needs that amount too. Copying the multiplication gives the receipt and the offer two definitions of “subtotal” to keep in step.
 
-## Original version: a calculation belongs to one method
+## Give the order line a question it can answer
 
-An order line qualifies for a promotion when its subtotal reaches 100 coins. The quantity and unit price are nonnegative integers in this simplified example.
+The order line already owns both inputs. Its subtotal query returns their product. Eligibility compares that answer with 100 and the receipt can use the same query without learning what fields to multiply. For five items at 20, the subtotal is 100 and the offer applies. Test the threshold independently from the arithmetic.
+
+<details>
+<summary>Read the earlier implementation</summary>
 
 <section data-pilot-language="csharp">
 
@@ -34,8 +38,6 @@ public sealed class OrderLine
 }
 ```
 
-The subtotal exists only as a local variable inside `Qualifies`. A second operation needing the same calculation would have to repeat it or move it somewhere reusable.
-
 </section>
 
 <section data-pilot-language="python">
@@ -51,11 +53,9 @@ class OrderLine:
         return subtotal >= 100
 ```
 
-The subtotal exists only while `qualifies` runs. Its formula is not yet available through a named operation.
-
 </section>
 
-## Refactored version: ask the line for its subtotal
+</details>
 
 <section data-pilot-language="csharp">
 
@@ -82,8 +82,6 @@ public sealed class OrderLine
 }
 ```
 
-`Subtotal` owns the formula. `Qualifies` asks for its result. Five items at 20 coins still qualify, while four do not.
-
 </section>
 
 <section data-pilot-language="python">
@@ -101,17 +99,9 @@ class OrderLine:
         return self.subtotal() >= 100
 ```
 
-`subtotal` owns the formula, and `qualifies` uses its result. The promotion threshold has not changed.
-
 </section>
 
-## A query is not a cached value
-
-Calling the new method calculates the subtotal each time. The old temporary stored one result for the remainder of that invocation. Those are equivalent here because the inputs do not change during the calculation and multiplication is inexpensive.
-
-They need not be equivalent for a clock reading, a database lookup, an expensive traversal, or mutable inputs. Preserve a deliberate snapshot when later steps must use the same value. Do not turn one external request into repeated requests merely to remove a local variable.
-
-The method is public here to demonstrate reuse; keep it private when only the class needs it. Extracting a query is valuable when the named calculation clarifies several operations, not because local variables are inherently undesirable.
+A stored local evaluates once. A method recomputes on every call. Here both values reside on the line and multiplication is cheap. If calculating a subtotal reads a live exchange rate, two calls could disagree. Capture the applicable rate or snapshot the result before sharing the calculation.
 
 ## Sources
 
