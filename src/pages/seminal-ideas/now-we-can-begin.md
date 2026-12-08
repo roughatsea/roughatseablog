@@ -6,7 +6,7 @@ author: Crystal Eastman
 thinker: crystal-eastman
 discipline: Feminist political thought, economics of care, and social criticism
 year: 1920
-updated: '2026-12-06'
+updated: '2026-12-08'
 ---
 
 *Edition and references: this lesson reads the complete English text presented by Teaching American History, edited and introduced by Sarah A. Morgan Smith, alongside the article in The Liberator, vol. 3, no. 12, serial no. 33 (December 1920), printed pp. 23–24. No translation is involved. Page references below belong to that magazine printing; its PDF leaves are numbered differently. Paragraph openings help locate passages in the web transcription, whose paragraph breaks and spelling are modernized. The printed opening’s August 23 date is retained as a textual feature, not adopted as the date of Tennessee’s ratification. The historical distinction is explained below. Examples, reconstructions, comparisons, and evaluation are editorial unless attributed.*
@@ -183,6 +183,8 @@ These are comparisons of arguments, not claims of direct influence.
 - [Wollstonecraft on educated dependence](/seminal-ideas/a-vindication-of-the-rights-of-woman/#educated-dependence) examines how a formation imposed on women becomes an apparent reason to preserve dependence. Eastman adds a pointed account of men’s cultivated domestic incapacity and its advantages.
 - [Cooper on self-development](/seminal-ideas/the-higher-education-of-women/#self-development-beyond-pleasing-others) defends powers and interests that belong to the person. Eastman likewise resists making women’s activity a destination fixed by someone else’s needs.
 - [Smith on specialization](/seminal-ideas/the-wealth-of-nations/) offers a different entry into the organization of work. Eastman prompts a further question: does specialization enlarge common resources while leaving one worker without independent control of them? This is an editorial question across the works, not a position attributed to Smith without passage analysis.
+
+Compare [Veblen on vicarious consumption and household power](/seminal-ideas/the-theory-of-the-leisure-class/#vicarious-consumption-and-household-power). He asks whose reputation household presentation serves; Eastman asks who retains responsibility and economic independence. Reading them together requires distinguishing necessary care from ceremonial display. This is an editorial comparison, not a claim of direct influence.
 
 ### Common distortions
 

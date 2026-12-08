@@ -154,6 +154,11 @@ export const thinkers = [{
 }, {
   slug: 'kamo-no-chomei', name: 'Kamo no Chōmei', years: 'c.1155–1216',
   introduction: 'A Japanese poet and Buddhist recluse whose account of disasters and a small dwelling questions the security of people and places. This guide examines impermanence, dependence, cultivated solitude, and attachment to the refuge itself through Sadler’s English translation.'
+}, {
+  "slug": "veblen",
+  "name": "Thorstein Veblen",
+  "years": "1857–1929",
+  "introduction": "An American economist and social critic whose institutional approach examines habits, status, and economic conduct. This guide reads chapter IV of his 1899 book on conspicuous consumption, household display, changing audiences, and the contested meaning of waste."
 }];
 
 export const works = [{
@@ -787,6 +792,45 @@ export const works = [{
     { name: 'A dwelling fitted to a changing life', anchor: 'a-dwelling-fitted-to-a-changing-life', question: 'Which needs does an arrangement serve, and which demands does it create?' },
     { name: 'Cultivated solitude is not an empty life', anchor: 'cultivated-solitude-is-not-an-empty-life', question: 'What supports the meaning found in a quiet life?' },
     { name: 'Attachment can migrate into the refuge', anchor: 'attachment-can-migrate-into-the-refuge', question: 'Has the chosen remedy become something its chooser cannot examine?' }
+  ]
+}, {
+  "slug": "the-theory-of-the-leisure-class",
+  "thinker": "veblen",
+  "title": "The Theory of the Leisure Class",
+  "year": 1899,
+  "question": "When does spending become a compulsory performance of respectability?",
+  "description": "Read chapter IV on conspicuous consumption, vicarious display, social standards, audiences, and the difference between individual advantage and shared benefit.",
+  "disciplines": [
+    "Economics",
+    "Sociology",
+    "Social criticism"
+  ],
+  "concepts": [
+    {
+      "name": "Wealth needs an audience",
+      "anchor": "wealth-needs-an-audience",
+      "question": "Who can recognize the resources being displayed?"
+    },
+    {
+      "name": "Vicarious consumption and household power",
+      "anchor": "vicarious-consumption-and-household-power",
+      "question": "Whose effort produces whose reputation?"
+    },
+    {
+      "name": "A standard becomes a necessity",
+      "anchor": "a-standard-becomes-a-necessity",
+      "question": "Which shared expectation makes an expense feel compulsory?"
+    },
+    {
+      "name": "Changing audiences change the display",
+      "anchor": "changing-audiences-change-the-display",
+      "question": "What can strangers observe that neighbors already know?"
+    },
+    {
+      "name": "Useful goods and competitive waste",
+      "anchor": "useful-goods-and-competitive-waste",
+      "question": "Can individual advantage coexist with collective expense?"
+    }
   ]
 }];
 
