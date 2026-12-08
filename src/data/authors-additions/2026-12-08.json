@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-08",
+  "timezone": "America/Phoenix",
+  "authorId": "flaubert-gustave",
+  "authorName": "Gustave Flaubert",
+  "selection": "Nineteenth-century French literary fiction, following twentieth-century American science fiction.",
+  "lifespan": {
+    "born": 1821,
+    "died": 1880,
+    "source": "https://www.amis-flaubert-maupassant.fr/gustave-flaubert/biographie/",
+    "verified": "Yvan Leclerc's chronology records birth December 12, 1821 and death May 8, 1880."
+  },
+  "publishingSpan": {
+    "start": 1857,
+    "end": 1877,
+    "scope": "Lifetime French book-publication span for novels and story collections, from Madame Bovary to Trois contes, used as a publishing proxy rather than a full-career span or a claim of uninterrupted writing. The four markers date original French books and retain French titles, not composition, serialization, translations, reissues or adaptations. Madame Bovary was begun in 1851 and serialized in 1856 before its April 1857 book. The Trois contes marker dates the 1877 collection; its individual tales also appeared in newspapers that April. Bouvard et Pécuchet remained unfinished at Flaubert's death in May 1880 and appeared posthumously in 1881, so it does not extend the bar. Dramatic works, including La Tentation de saint Antoine, correspondence, travel writing, unpublished manuscripts and other posthumous releases are outside this novel-and-story-collection scope."
+  },
+  "works": [
+    {
+      "year": 1857,
+      "title": "Madame Bovary (book edition)",
+      "firstBookPublication": "April 1857, Michel Lévy"
+    },
+    {
+      "year": 1862,
+      "title": "Salammbô",
+      "firstBookPublication": "November 24, 1862, Michel Lévy"
+    },
+    {
+      "year": 1869,
+      "title": "L’Éducation sentimentale",
+      "firstBookPublication": "November 17, 1869, Michel Lévy"
+    },
+    {
+      "year": 1877,
+      "title": "Trois contes (story collection)",
+      "firstBookPublication": "April 24, 1877, Charpentier"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://www.amis-flaubert-maupassant.fr/gustave-flaubert/biographie/",
+      "verified": "Chronology supplies the four book dates, distinguishes Madame Bovary's 1851 composition and 1856 serial, and identifies Bouvard et Pécuchet as posthumous in March 1881."
+    },
+    {
+      "url": "https://catalogue.bnf.fr/ark:/12148/cb120628591",
+      "verified": "BnF identifies Trois contes as a 1877 story collection and records each tale's separate newspaper appearance in April 1877."
+    },
+    {
+      "url": "https://publis-shs.univ-rouen.fr/ceredi/867.html",
+      "verified": "Yvan Leclerc's scholarly study distinguishes lifetime books, periodical texts, unpublished manuscripts and posthumous works; Bouvard et Pécuchet was unfinished at death."
+    }
+  ],
+  "verifiedNotes": [
+    "Years date original French books, not initial composition, magazine/newspaper installments, later translations or adaptations.",
+    "The bar covers novels and story collections only. Dramatic texts and posthumous publications are excluded; temporal overlap is not used to assert influence."
+  ]
+}
