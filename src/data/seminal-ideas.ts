@@ -159,6 +159,9 @@ export const thinkers = [{
   "name": "Thorstein Veblen",
   "years": "1857–1929",
   "introduction": "An American economist and social critic whose institutional approach examines habits, status, and economic conduct. This guide reads chapter IV of his 1899 book on conspicuous consumption, household display, changing audiences, and the contested meaning of waste."
+}, {
+  slug: 'olive-schreiner', name: 'Olive Schreiner', years: '1855–1920',
+  introduction: 'A South African writer whose feminist allegories connect bodily experience with questions of freedom and shared life. This guide examines damaged agency, reason, love, collective struggle, and the risks of treating suffering as a duty.'
 }];
 
 export const works = [{
@@ -831,6 +834,18 @@ export const works = [{
       "anchor": "useful-goods-and-competitive-waste",
       "question": "Can individual advantage coexist with collective expense?"
     }
+  ]
+}, {
+  slug: 'three-dreams-in-a-desert', thinker: 'olive-schreiner', title: 'Three Dreams in a Desert', year: 1887,
+  question: 'What turns release from a constraint into a capacity for shared freedom?',
+  description: 'Read Schreiner’s complete allegory on damaged agency, interdependence, reason, love, collective struggle, and unafraid companionship, including its difficult account of sacrifice.',
+  disciplines: ['South African literature', 'Feminist thought', 'Political imagination'],
+  concepts: [
+    { name: 'A removed burden and a damaged capacity', anchor: 'a-removed-burden-and-a-damaged-capacity', question: 'Which effects of a constraint remain after it is removed?' },
+    { name: 'Interdependence does not make burdens equal', anchor: 'interdependence-does-not-make-burdens-equal', question: 'Does a shared limitation imply equal vulnerability or responsibility?' },
+    { name: 'Reason as a staff for uncertain action', anchor: 'reason-as-a-staff-for-uncertain-action', question: 'How can a next step be tested without a guaranteed destination?' },
+    { name: 'Love that must grow beyond dependence', anchor: 'love-that-must-grow-beyond-dependence', question: 'What kind of attachment can welcome another person’s agency?' },
+    { name: 'Making a path for people who follow', anchor: 'making-a-path-for-people-who-follow', question: 'Can an effort matter without making its participant expendable?' }
   ]
 }];
 

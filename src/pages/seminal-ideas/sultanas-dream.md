@@ -6,7 +6,7 @@ author: Rokeya Sakhawat Hossain
 thinker: rokeya
 discipline: Literature, feminist thought, and science fiction
 year: 1905
-updated: '2026-10-25'
+updated: '2026-12-09'
 ---
 
 *Edition and scope: first published in English in The Indian Ladies’ Magazine, Madras, in 1905; issued as a book by S. K. Lahiri & Co., Calcutta, in 1908. This lesson reads the complete story in the undated English PDF hosted by Bangladesh’s Liberation War Museum, alongside the University of Pennsylvania’s searchable transcription. No translation is involved. The museum PDF reproduces the 1908 title page but includes a modern introduction and newly typeset story: references below are to its printed pp. 7–18, not to the original booklet’s pagination. The story has no numbered chapters. Minor spelling and punctuation differences between these reproductions should not be mistaken for different translations. Present-day examples, conceptual labels, and evaluations are editorial unless attributed.*
@@ -169,6 +169,8 @@ The MOWCAP regional register records the work’s 2024 inscription and describes
 ### Care and a constrained voice
 
 [Gilman’s The Yellow Wall-Paper](/seminal-ideas/the-yellow-wall-paper/#care-and-paternalism) follows a woman whose protective household arrangements leave little room for effective disagreement. Compare its secret journal with Sultana’s guided tour: who can speak, who can challenge the account of safety, and what counts as release? This is an editorial comparison of literary forms and protective authority, not a claim of influence between the writers.
+
+Compare [Schreiner’s Three Dreams in a Desert](/seminal-ideas/three-dreams-in-a-desert/#a-removed-burden-and-a-damaged-capacity). Its fallen burden does not immediately restore the woman’s ability to stand. Read that difficulty beside Ladyland’s educational and scientific transformation: how do changed conditions become effective agency? The stories imagine different paths and leave different voices unheard. This is an editorial comparison, not evidence of influence.
 
 ### Common distortions
 
