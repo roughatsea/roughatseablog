@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-09",
+  "timezone": "America/Phoenix",
+  "authorId": "lindgren-astrid",
+  "authorName": "Astrid Lindgren",
+  "category": "Swedish children's fantasy",
+  "lifespan": {
+    "born": 1907,
+    "died": 2002
+  },
+  "publishingSpan": {
+    "start": 1945,
+    "end": 1981,
+    "scope": "First Swedish book publication years of the five selected fantasy chapter books; a selected-work proxy, not a complete career or continuous writing span."
+  },
+  "works": [
+    [
+      1945,
+      "Pippi Longstocking"
+    ],
+    [
+      1954,
+      "Mio, My Son"
+    ],
+    [
+      1955,
+      "Karlsson on the Roof"
+    ],
+    [
+      1973,
+      "The Brothers Lionheart"
+    ],
+    [
+      1981,
+      "Ronja the Robber's Daughter"
+    ]
+  ],
+  "sources": [
+    {
+      "url": "https://www.astridlindgren.com/gb/about-astrid-lindgren",
+      "verified": "Born 14 November 1907; died 28 January 2002. The Confidences of Britt-Mari was the 1944 debut, outside the selected fantasy scope."
+    },
+    {
+      "url": "https://www.astridlindgren.com/gb/about-astrid-lindgren/milestones",
+      "verified": "Pippi storytelling began in 1941; manuscript in 1944; revised book released in November 1945. The Brothers Lionheart released before Christmas 1973. A picture book appeared in 1993, so 1981 is not a full-career endpoint."
+    },
+    {
+      "url": "https://www.astridlindgren.com/gb/mio-min-mio-900024",
+      "verified": "Mio, min Mio: 1954, original Swedish Rabén & Sjögren book; later illustrated editions excluded."
+    },
+    {
+      "url": "https://www.astridlindgren.com/be/characters/mio",
+      "verified": "An earlier short newspaper story preceded the expanded Mio book by several years; the marker dates the book, not the newspaper story."
+    },
+    {
+      "url": "https://www.astridlindgren.com/no/lillebror-och-karlsson-pa-taket-swedish-900025",
+      "verified": "Lillebror och Karlsson på taket: 1955, original Swedish Rabén & Sjögren first Karlsson book."
+    },
+    {
+      "url": "https://www.astridlindgren.com/gb/about-astrid-lindgren/astrid-worldwide",
+      "verified": "Ronja the Robber's Daughter: 1981. Pippi was published in Sweden in 1945 and in the USA in 1949; a new English translation appeared in 2007. The 1973 Russian Karlsson omnibus is not the original first-book date."
+    }
+  ],
+  "note": "Selected original-Swedish fantasy chapter-book publication span, from Pippi Longstocking to Ronja the Robber's Daughter, used as a publishing proxy rather than a complete career or continuous writing span. English titles label Swedish first-book publication years, not translation, adaptation or reissue dates. Pippi began as oral stories in 1941 and a manuscript in 1944, but the revised book appeared in 1945; its US edition followed in 1949. Mio, My Son uses the expanded 1954 book, not the earlier newspaper story. Karlsson on the Roof marks the first book, not later sequels or the 1973 Russian omnibus. The scope excludes her 1944 debut The Confidences of Britt-Mari, other unselected books, picture books, scripts and nonfiction; 1981 is not the end of her publishing career."
+}
