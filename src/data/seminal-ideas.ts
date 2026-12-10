@@ -162,6 +162,9 @@ export const thinkers = [{
 }, {
   slug: 'olive-schreiner', name: 'Olive Schreiner', years: '1855–1920',
   introduction: 'A South African writer whose feminist allegories connect bodily experience with questions of freedom and shared life. This guide examines damaged agency, reason, love, collective struggle, and the risks of treating suffering as a duty.'
+}, {
+  slug: 'haldane', name: 'J. B. S. Haldane', years: '1892–1964',
+  introduction: 'A biologist and geneticist whose public essays make scientific reasoning available to general readers. This guide examines size, form, support, exchange, performance, and the limits of transferring a physical argument to political institutions.'
 }];
 
 export const works = [{
@@ -846,6 +849,18 @@ export const works = [{
     { name: 'Reason as a staff for uncertain action', anchor: 'reason-as-a-staff-for-uncertain-action', question: 'How can a next step be tested without a guaranteed destination?' },
     { name: 'Love that must grow beyond dependence', anchor: 'love-that-must-grow-beyond-dependence', question: 'What kind of attachment can welcome another person’s agency?' },
     { name: 'Making a path for people who follow', anchor: 'making-a-path-for-people-who-follow', question: 'Can an effort matter without making its participant expendable?' }
+  ]
+}, {
+  slug: 'on-being-the-right-size', thinker: 'haldane', title: 'On Being the Right Size', year: 1926,
+  question: 'Which relationships stop holding when a successful form is enlarged?',
+  description: 'Read Haldane on length, area, volume, support, exchange, flight, warmth, relative performance, and the evidential limits of a political analogy.',
+  disciplines: ['Biology', 'Physical reasoning', 'Scientific writing'],
+  concepts: [
+    { name: 'Geometric similarity and unequal powers', anchor: 'geometric-similarity-and-unequal-powers', question: 'Which quantity is actually being multiplied when something becomes bigger?' },
+    { name: 'Support and the changing importance of forces', anchor: 'support-and-the-changing-importance-of-forces', question: 'How does a force change relative to the load or capacity opposing it?' },
+    { name: 'Exchange surfaces and transport distances', anchor: 'exchange-surfaces-and-transport-distances', question: 'Can sufficient total capacity coexist with an overloaded interface or slow route?' },
+    { name: 'Flight, warmth, and conditional tradeoffs', anchor: 'flight-warmth-and-conditional-tradeoffs', question: 'Which task and conditions make a size advantageous?' },
+    { name: 'Absolute performance and relative spectacle', anchor: 'absolute-performance-and-relative-spectacle', question: 'Does an impressive ratio answer the question we meant to ask?' }
   ]
 }];
 

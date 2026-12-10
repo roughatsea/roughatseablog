@@ -6,7 +6,7 @@ author: Eunice Newton Foote
 thinker: eunice-foote
 discipline: Experimental science and climate science history
 year: 1856
-updated: '2026-12-01'
+updated: '2026-12-10'
 ---
 
 *Edition and scope: the complete paper by “Eunice Foote” in The American Journal of Science and Arts, second series, volume XXII (1856), article XXXI, printed pp. 382–383. We read both pages and inspected all three tables in the facsimile hosted with Harvard climate-course sources. English original; no translator. The paper records that it was read before the American Association on August 23, 1856; that meeting date should not be silently treated as the journal’s publication date. The linked three-page PDF also contains material outside her paper. Her article begins at its own title on printed p. 382 and ends with the gas-temperature comparison on p. 383; the neighboring papers belong to other authors. References below use printed pages and her “First,” “Secondly,” and “Thirdly” divisions. Temperatures are reported in degrees as printed, without silently relabeling them Celsius or using them as a modern calibration. The historical paper is public domain in the United States. Interpretive terms, examples, proposed tests, and evaluations are editorial unless attributed.*
@@ -160,6 +160,8 @@ It is also worth resisting the idea that historical recovery matters only if it 
 [Dewey on defining the difficulty](/seminal-ideas/how-we-think/#defining-the-difficulty) provides a further discipline. “Which receiver became hotter?” and “How would atmospheric composition change climate?” are related questions with different evidential requirements. Clarifying which one is being answered prevents an interesting result from carrying an unsupported assignment.
 
 These are comparisons across the catalogue. They make no claim that these authors read Foote, influenced her design, or used equivalent methods.
+
+Compare [Haldane on geometric similarity and unequal powers](/seminal-ideas/on-being-the-right-size/#geometric-similarity-and-unequal-powers). His enlargement argument makes explicit how surface and volume change differently. Read it beside Foote’s atmospheric inference: which relationships does a model preserve when its size or surroundings change? This is an editorial comparison, not evidence of influence between the authors.
 
 ### Common distortions
 
