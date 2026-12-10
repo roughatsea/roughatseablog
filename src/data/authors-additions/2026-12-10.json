@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-10",
+  "timezone": "America/Phoenix",
+  "authorId": "gogol-nikolai",
+  "authorName": "Nikolai Gogol",
+  "category": "Nineteenth-century Ukrainian-born, Russian-language satire",
+  "lifespan": {
+    "born": 1809,
+    "died": 1852
+  },
+  "publishingSpan": {
+    "start": 1831,
+    "end": 1842,
+    "scope": "Selected prose-fiction releases, not a complete career."
+  },
+  "works": [
+    [
+      1831,
+      "Evenings on a Farm near Dikanka, volume I"
+    ],
+    [
+      1832,
+      "Evenings on a Farm near Dikanka, volume II"
+    ],
+    [
+      1835,
+      "Mirgorod (first collection)"
+    ],
+    [
+      1836,
+      "The Nose (magazine publication)"
+    ],
+    [
+      1842,
+      "Dead Souls, Part I"
+    ],
+    [
+      1842,
+      "The Overcoat (Collected Works, volume III)"
+    ]
+  ],
+  "sources": [
+    {
+      "url": "https://penguinrandomhousehighereducation.com/book/?isbn=9780307269690",
+      "verified": "Pevear's introduction dates Evenings I to September 1831 and II to March 1832; Mirgorod to 1835; The Nose to The Contemporary's third 1836 issue; Dead Souls I to May 1842; The Overcoat to Collected Works III later in 1842. Earlier composition and later translations do not set markers."
+    },
+    {
+      "url": "https://www.encyclopediaofukraine.com/pages/G/O/GogolNikolai.htm",
+      "verified": "Born 1 April 1809 in Velyki Sorochyntsi; died 4 March 1852 in Moscow. Ukrainian origin. Selected Passages from Correspondence with Friends appeared in 1847, outside this fiction selection. For The Nose and The Overcoat, markers follow the publisher's explicit release history rather than this biography's 1835 and 1841 work dates."
+    }
+  ],
+  "note": "Selected Russian-language prose-fiction publication window, used as a publishing proxy rather than a full career or continuous writing span. English labels date original releases: Evenings volumes separately, Mirgorod's first collection, The Nose in The Contemporary magazine, Dead Souls Part I as a book, and The Overcoat in Collected Works volume III. These are publication years, not composition, translations or later revisions. Earlier tales, poetry, plays, essays and posthumous releases are outside this selection; 1842 does not mark the end of all literary activity."
+}
