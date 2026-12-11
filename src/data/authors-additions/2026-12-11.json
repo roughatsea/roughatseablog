@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-11",
+  "timezone": "America/Phoenix",
+  "authorId": "abe-kobo",
+  "authorName": "Kōbō Abe",
+  "category": "Japanese science fiction and experimental novels",
+  "lifespan": {
+    "born": 1924,
+    "died": 1993
+  },
+  "publishingSpan": {
+    "start": 1959,
+    "end": 1984,
+    "scope": "Seven selected original Japanese novel first-book years; not the full career or an exclusively SF bibliography."
+  },
+  "works": [
+    [
+      1959,
+      "Inter Ice Age 4 (book edition)"
+    ],
+    [
+      1962,
+      "The Woman in the Dunes"
+    ],
+    [
+      1964,
+      "The Face of Another"
+    ],
+    [
+      1967,
+      "The Ruined Map"
+    ],
+    [
+      1973,
+      "The Box Man"
+    ],
+    [
+      1977,
+      "Secret Rendezvous"
+    ],
+    [
+      1984,
+      "The Ark Sakura"
+    ]
+  ],
+  "sources": [
+    {
+      "url": "https://id.ndl.go.jp/auth/ndlna/00000116",
+      "verified": "National Diet Library authority record confirms birth year 1924, death year 1993 and identity Abe, Kobo (Kimifusa Abe)."
+    },
+    {
+      "url": "https://sf-encyclopedia.com/entry/abe_kobo",
+      "verified": "Bibliography lists original Japanese books in 1959, 1962, 1964, 1967, 1973, 1977 and 1984, separately from English editions. Inter Ice Age 4 serialized July 1958–March 1959; book 1959; English 1970. Woman in the Dunes: Japanese 1962, English 1964. Later Kangaroo Notebook: Japanese 1991, English 1996; excluded from this selected window. Box Man uses the consistent 1973 Japanese date, without relying on the entry's differing English dates."
+    },
+    {
+      "url": "https://doi.org/10.1525/sfs.29.3.0340",
+      "verified": "Opened UC Press author information for Two Essays on Science Fiction confirms 1924–1993, Inter Ice Age 4 (1959/English 1970), Woman in the Dunes (1962/English 1964), and Abe's crossing of SF and other literary genres; full essay not accessed."
+    }
+  ],
+  "note": "Selected original-Japanese novel first-book-publication window, from Inter Ice Age 4 to The Ark Sakura, used as a publishing proxy rather than a complete career or continuous writing span. The selection crosses science fiction and other experimental fiction; it does not classify every novel as SF. English titles label Japanese book years, not composition, serialization, translation, adaptation or reissue dates. Inter Ice Age 4 ran in Sekai from July 1958 to March 1959 before its 1959 book; its English translation followed in 1970. The Woman in the Dunes appeared in Japanese in 1962 and English in 1964. Earlier and later unselected novels, stories, collections, plays, essays and posthumous releases are excluded; 1984 is not the end of Abe's literary activity."
+}
