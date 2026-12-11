@@ -165,6 +165,11 @@ export const thinkers = [{
 }, {
   slug: 'haldane', name: 'J. B. S. Haldane', years: '1892–1964',
   introduction: 'A biologist and geneticist whose public essays make scientific reasoning available to general readers. This guide examines size, form, support, exchange, performance, and the limits of transferring a physical argument to political institutions.'
+}, {
+  "slug": "wang-yangming",
+  "name": "Wang Yangming",
+  "years": "1472–1529",
+  "introduction": "A Ming Chinese philosopher, official, and military commander who asks how moral learning becomes a way of living. This guide reads the opening conversations of Instructions for Practical Living on the heart-mind, knowing and acting, self-examination, and the risks of trusting moral certainty."
 }];
 
 export const works = [{
@@ -861,6 +866,45 @@ export const works = [{
     { name: 'Exchange surfaces and transport distances', anchor: 'exchange-surfaces-and-transport-distances', question: 'Can sufficient total capacity coexist with an overloaded interface or slow route?' },
     { name: 'Flight, warmth, and conditional tradeoffs', anchor: 'flight-warmth-and-conditional-tradeoffs', question: 'Which task and conditions make a size advantageous?' },
     { name: 'Absolute performance and relative spectacle', anchor: 'absolute-performance-and-relative-spectacle', question: 'Does an impressive ratio answer the question we meant to ask?' }
+  ]
+}, {
+  "slug": "instructions-for-practical-living",
+  "thinker": "wang-yangming",
+  "title": "Instructions for Practical Living",
+  "year": 1518,
+  "question": "What would show that a moral lesson has actually been understood?",
+  "description": "Read the opening conversations on moral understanding, practical attention, innate knowing, corrective teaching, and the limits of judging from an assured conscience.",
+  "disciplines": [
+    "Chinese philosophy",
+    "Moral education",
+    "Knowledge and action"
+  ],
+  "concepts": [
+    {
+      "name": "The heart-mind and moral principle",
+      "anchor": "the-heart-mind-and-moral-principle",
+      "question": "Where does a responsibility become something that matters to its bearer?"
+    },
+    {
+      "name": "Knowing is more than saying the right thing",
+      "anchor": "knowing-is-more-than-saying-the-right-thing",
+      "question": "Which kind of understanding does an accurate statement establish?"
+    },
+    {
+      "name": "Knowledge and action as one task",
+      "anchor": "knowledge-and-action-as-one-task",
+      "question": "Does an intelligent response belong to learning itself?"
+    },
+    {
+      "name": "Care needs particulars",
+      "anchor": "care-needs-particulars",
+      "question": "Can a sincere concern determine how another person should be helped?"
+    },
+    {
+      "name": "Innate knowing and sustained correction",
+      "anchor": "innate-knowing-and-sustained-correction",
+      "question": "What distinguishes moral discernment from a confident private preference?"
+    }
   ]
 }];
 

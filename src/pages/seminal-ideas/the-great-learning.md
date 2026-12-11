@@ -216,6 +216,8 @@ Compare [Okakura on adjustment and daily practice](/seminal-ideas/the-book-of-te
 
 Compare [Mencius on good nature and actual conduct](/seminal-ideas/mencius/#good-nature-and-actual-conduct). His account asks what moral education develops in a person and how destructive conditions can obscure that capacity. Both works connect cultivation with government; this is a comparison of arguments, not a claim of a settled chronology or direct borrowing between the transmitted texts.
 
+Compare [Wang Yangming’s opening conversations on knowing and acting](/seminal-ideas/instructions-for-practical-living/#knowledge-and-action-as-one-task). This later interpreter explicitly contests separating moral learning from its exercise. His reading is one historically situated response to *The Great Learning*, not a neutral statement of what its ancient compilers must have meant.
+
 ## Sources
 
 **Primary translation:** *The Great Learning*, translated by James Legge, in *The Chinese Classics*, vol. 1; first volume originally published 1861, revised edition 1893. The [full Tianmu reproduction](https://tianmu.org/good-work-library/confucian/general-texts/the-great-learning-james-legge), including the opening and transmitted commentary, identifies the 1893 edition and its dependence on the Sacred Texts archive. That reproduction was read in full. Its colophon reports minor OCR corrections; it is not a photographic facsimile. The [Sacred Texts version](https://sacred-texts.com/cfu/conf2.htm) was also opened. Its confident header attribution and “500 BC” display are not adopted as established authorship or dating. The ancient work and Legge’s translation are public domain in the United States. The quoted root-and-wealth sentence belongs to the transmitted commentary.
