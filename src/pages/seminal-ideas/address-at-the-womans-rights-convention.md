@@ -219,6 +219,8 @@ The address is short enough to read completely. Use the [Voices of Democracy tex
 
 Before repeating a familiar historical sentence, ask a small but consequential question: whose record of the voice have I learned to remember?
 
+Compare [Harper’s account of common categories and different exposure](/seminal-ideas/we-are-all-bound-up-together/#a-common-category-can-conceal-different-exposure). Her 1866 convention address asks which racialized injuries a movement for women’s rights must learn to confront. This is a comparison of arguments and occasions, not a claim that Harper derived her speech from Truth’s address.
+
 ## Sources
 
 **Primary texts:** Sojourner Truth, May 29, 1851 address, read in full in both reported versions at [Voices of Democracy](https://voicesofdemocracy.umd.edu/truth-address-at-the-womans-rights-convention-speech-text/). The principal reading text is the Robinson report, *Anti-Slavery Bugle*, June 21, 1851, p. 4. The comparative text is Gage’s recollection, *New York Independent*, April 23, 1863, p. 1. The short quotation about hearing follows the Robinson version’s spelling. These are historical English texts; no translator is involved. Passage openings refer to this electronic edition and do not imply independently numbered chapters or verified verbatim delivery.

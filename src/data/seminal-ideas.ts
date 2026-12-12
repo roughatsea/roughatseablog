@@ -170,6 +170,11 @@ export const thinkers = [{
   "name": "Wang Yangming",
   "years": "1472–1529",
   "introduction": "A Ming Chinese philosopher, official, and military commander who asks how moral learning becomes a way of living. This guide reads the opening conversations of Instructions for Practical Living on the heart-mind, knowing and acting, self-examination, and the risks of trusting moral certainty."
+}, {
+  "slug": "frances-harper",
+  "name": "Frances Ellen Watkins Harper",
+  "years": "1825–1911",
+  "introduction": "A Black American writer and reformer whose oratory examines the relation between equal rights and unequal experiences. This guide reads her 1866 convention address on legal protection, racial exclusion, voting, and the responsibilities of political allies."
 }];
 
 export const works = [{
@@ -904,6 +909,45 @@ export const works = [{
       "name": "Innate knowing and sustained correction",
       "anchor": "innate-knowing-and-sustained-correction",
       "question": "What distinguishes moral discernment from a confident private preference?"
+    }
+  ]
+}, {
+  "slug": "we-are-all-bound-up-together",
+  "thinker": "frances-harper",
+  "title": "We Are All Bound Up Together",
+  "year": 1866,
+  "question": "What must a movement learn from injuries its account of freedom leaves out?",
+  "description": "Read Harper’s complete 1866 address on unequal law, interdependence, suffrage, racial exclusion, service, and the responsibilities of allies.",
+  "disciplines": [
+    "Political thought",
+    "Feminist thought",
+    "Rhetoric"
+  ],
+  "concepts": [
+    {
+      "name": "Unequal law reaches into ordinary life",
+      "anchor": "unequal-law-reaches-into-ordinary-life",
+      "question": "Which capacities disappear when possessions are seized?"
+    },
+    {
+      "name": "Shared consequences do not mean equal injuries",
+      "anchor": "shared-consequences-do-not-mean-equal-injuries",
+      "question": "Who bears the direct injury, and who sustains the arrangement?"
+    },
+    {
+      "name": "Voting rights without a myth of moral purity",
+      "anchor": "voting-rights-without-a-myth-of-moral-purity",
+      "question": "Does equal standing require a guarantee of virtuous conduct?"
+    },
+    {
+      "name": "A common category can conceal different exposure",
+      "anchor": "a-common-category-can-conceal-different-exposure",
+      "question": "Whose experience supplies the movement’s picture of need?"
+    },
+    {
+      "name": "Service exposes inconsistency without becoming an entrance test",
+      "anchor": "service-exposes-inconsistency-without-becoming-an-entrance-test",
+      "question": "What does exceptional achievement refute without making rights conditional?"
     }
   ]
 }];
