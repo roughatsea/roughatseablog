@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-12",
+  "timezone": "America/Phoenix",
+  "authorId": "peake-mervyn",
+  "authorName": "Mervyn Peake",
+  "category": "British gothic fantasy and comic fiction",
+  "lifespan": {
+    "born": 1911,
+    "died": 1968
+  },
+  "publishingSpan": {
+    "start": 1946,
+    "end": 1959,
+    "scope": "Lifetime adult novels in their first English-language book editions; excludes novella, children's books, poetry, plays and posthumous work."
+  },
+  "works": [
+    [
+      1946,
+      "Titus Groan"
+    ],
+    [
+      1950,
+      "Gormenghast"
+    ],
+    [
+      1953,
+      "Mr Pye"
+    ],
+    [
+      1959,
+      "Titus Alone (first edition)"
+    ]
+  ],
+  "sources": [
+    {
+      "url": "https://www.mervynpeake.org/biography.html",
+      "verified": "Official biography dates birth to 9 July 1911 and death to 17 November 1968. Titus Groan began in 1940 and was published in 1946; Gormenghast in 1950; Titus Alone in 1959."
+    },
+    {
+      "url": "https://sf-encyclopedia.com/entry/peake_mervyn",
+      "verified": "Bibliography confirms Titus Groan (Eyre and Spottiswoode, 1946), Gormenghast (same publisher, 1950), Mr Pye (William Heinemann, 1953), and Titus Alone (Eyre and Spottiswoode, 1959). The cut first Titus Alone edition is distinct from Langdon Jones's posthumous 1970 manuscript reconstruction. Titus Awakes (2011) was written by Peake's widow from a fragment and is excluded. Boy in Darkness is a shorter work, first in a 1956 anthology, outside the adult-novel bar."
+    }
+  ],
+  "note": "Lifetime adult-novel first-book-publication span, from Titus Groan to Titus Alone, used as a publishing proxy rather than a full career or continuous writing span. The four markers use original English-language book years, not composition, serialization, translations, adaptations or reissues. Peake began writing Titus Groan in 1940; its book appeared in 1946. Titus Alone marks the cut 1959 first edition, not Langdon Jones's posthumous 1970 reconstruction from the manuscript. The novella Boy in Darkness, children's books, poetry, plays, illustration and posthumous releases are outside this adult-novel scope. Titus Awakes (2011), developed by his widow from his fragment, does not extend the bar."
+}
