@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-13",
+  "timezone": "America/Phoenix",
+  "authorId": "emecheta-buchi",
+  "authorName": "Buchi Emecheta",
+  "category": "Nigerian and Black British literary fiction",
+  "lifespan": {
+    "born": 1944,
+    "died": 2017
+  },
+  "publishingSpan": {
+    "start": 1972,
+    "end": 1994,
+    "scope": "Seven selected adult novels in their first English-language book publication years; not a complete career."
+  },
+  "works": [
+    [
+      1972,
+      "In the Ditch (book edition)"
+    ],
+    [
+      1974,
+      "Second-Class Citizen"
+    ],
+    [
+      1976,
+      "The Bride Price"
+    ],
+    [
+      1977,
+      "The Slave Girl"
+    ],
+    [
+      1979,
+      "The Joys of Motherhood"
+    ],
+    [
+      1982,
+      "Destination Biafra"
+    ],
+    [
+      1994,
+      "Kehinde"
+    ]
+  ],
+  "sources": [
+    {
+      "url": "https://sahistory.org.za/archive/biography-buchi-emecheta-alphonce-baraza",
+      "verified": "Biography records birth on 21 July 1944 and death on 25 January 2017. It dates all seven selected novels to 1972, 1974, 1976, 1977, 1979, 1982 and 1994. In the Ditch's earlier New Statesman episodes are distinguished from its 1972 book. Later The New Tribe confirms the selected endpoint is not her career endpoint; no marker is assigned to that unselected work."
+    },
+    {
+      "url": "https://www.encyclopedia.com/social-sciences/encyclopedias-almanacs-transcripts-and-maps/emecheta-buchi-principal-works",
+      "verified": "Gale's Feminism in Literature: A Gale Critical Companion lists the seven selected works as novels and independently confirms each selected year. Its dates for unselected autobiography and other works are not used."
+    }
+  ],
+  "note": "Selected adult-novel first-book-publication window, from In the Ditch to Kehinde, used as a publishing proxy rather than a full career or continuous writing span. The seven markers use original English-language book years, not composition, magazine appearances, translations, adaptations or reissues. In the Ditch first appeared as New Statesman episodes; its marker dates the 1972 book. Unselected novels, including the later The New Tribe, children's books, plays, essays, autobiography and posthumous releases are outside this selection; 1994 does not mark the end of her literary activity."
+}
