@@ -175,6 +175,11 @@ export const thinkers = [{
   "name": "Frances Ellen Watkins Harper",
   "years": "1825–1911",
   "introduction": "A Black American writer and reformer whose oratory examines the relation between equal rights and unequal experiences. This guide reads her 1866 convention address on legal protection, racial exclusion, voting, and the responsibilities of political allies."
+}, {
+  "slug": "poe",
+  "name": "Edgar Allan Poe",
+  "years": "1809–1849",
+  "introduction": "An American poet, fiction writer, and critic whose analysis of composition makes artistic decisions available for scrutiny. This guide examines intended effects, repetition, structure, suggestion, and the limits of a creator’s retrospective account."
 }];
 
 export const works = [{
@@ -948,6 +953,50 @@ export const works = [{
       "name": "Service exposes inconsistency without becoming an entrance test",
       "anchor": "service-exposes-inconsistency-without-becoming-an-entrance-test",
       "question": "What does exceptional achievement refute without making rights conditional?"
+    }
+  ]
+}, {
+  "slug": "the-philosophy-of-composition",
+  "thinker": "poe",
+  "title": "The Philosophy of Composition",
+  "year": 1846,
+  "question": "How do a work’s parts create an experience, and what does that explanation leave unproved?",
+  "description": "Read Poe’s complete essay on intended effect, duration, refrains, escalation, climax, setting, suggestion, and the difference between analysis and a history of creation.",
+  "disciplines": [
+    "Literary criticism",
+    "Poetics",
+    "Creative practice"
+  ],
+  "concepts": [
+    {
+      "name": "Begin with an effect",
+      "anchor": "begin-with-an-effect",
+      "question": "What experience organizes the choice of subject and detail?"
+    },
+    {
+      "name": "Duration and a unified impression",
+      "anchor": "duration-and-a-unified-impression",
+      "question": "Which duration lets an impression develop without dispersing it?"
+    },
+    {
+      "name": "Repetition with a changing application",
+      "anchor": "repetition-with-a-changing-application",
+      "question": "What changes around the words that remain the same?"
+    },
+    {
+      "name": "A fixed answer and an escalating question",
+      "anchor": "a-fixed-answer-and-an-escalating-question",
+      "question": "Who supplies meaning to an unchanging response?"
+    },
+    {
+      "name": "Build the climax and graduate the approach",
+      "anchor": "build-the-climax-and-graduate-the-approach",
+      "question": "Can a local success weaken the force of the whole?"
+    },
+    {
+      "name": "Setting, contrast, and an undercurrent of meaning",
+      "anchor": "setting-contrast-and-an-undercurrent-of-meaning",
+      "question": "How do literal functions prepare an implied meaning?"
     }
   ]
 }];

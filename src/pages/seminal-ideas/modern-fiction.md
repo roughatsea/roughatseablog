@@ -215,6 +215,8 @@ Compare [Hume on cultivated taste](/seminal-ideas/of-the-standard-of-taste/#prac
 
 Compare [Mansfield on perspective and the limits of sympathy](/seminal-ideas/the-garden-party/#perspective-and-the-limits-of-sympathy). The Garden Party lets readers experience Laura’s changing attention while examining what her perspective excludes. This is a comparison of literary methods, not a claim that the story implements Woolf’s essay as a program.
 
+Compare [Poe on beginning with an effect](/seminal-ideas/the-philosophy-of-composition/#begin-with-an-effect). His coordinated design can be read beside Woolf’s concern that accomplished construction may miss the experience a writer needs to convey. This is a comparison of artistic questions, not a documented claim that her essay answers his.
+
 ## Sources
 
 **Primary text, read in full:** Virginia Woolf, “Modern Fiction,” in *The Common Reader* (New York: Harcourt, Brace and Company, 1925), [Project Gutenberg eBook 64457](https://www.gutenberg.org/ebooks/64457), [complete HTML reading text](https://www.gutenberg.org/cache/epub/64457/pg64457-images.html). The reproduced title page and copyright statement identify the American edition. English original, no translation. Use the essay heading and the passage subjects specified above; page references to a different edition are not imported. Gutenberg identifies the text as public domain in the United States. The short quoted expressions here are from Woolf’s text; no modern annotations are reproduced.
