@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-14",
+  "timezone": "America/Phoenix",
+  "authorId": "thurber-james",
+  "authorName": "James Thurber",
+  "category": "American humor: comic reminiscence, short pieces, fables and drawings",
+  "lifespan": {
+    "born": 1894,
+    "died": 1961
+  },
+  "publishingSpan": {
+    "start": 1933,
+    "end": 1956,
+    "scope": "Five selected solo humor books in their original English-language first-book years; not a complete career or a novel-only span."
+  },
+  "works": [
+    [
+      1933,
+      "My Life and Hard Times"
+    ],
+    [
+      1935,
+      "The Middle-Aged Man on the Flying Trapeze"
+    ],
+    [
+      1942,
+      "My World—and Welcome to It"
+    ],
+    [
+      1953,
+      "Thurber Country"
+    ],
+    [
+      1956,
+      "Further Fables for Our Time"
+    ]
+  ],
+  "sources": [
+    {
+      "url": "https://www.encyclopedia.com/arts/encyclopedias-almanacs-transcripts-and-maps/thurber-james-grover",
+      "verified": "Biographical entry records 8 December 1894–2 November 1961 and lists the five selected books in 1933, 1935, 1942, 1953 and 1956. Later Lanterns and Lances (1961) is excluded from this selected window; posthumous collections do not extend it."
+    },
+    {
+      "url": "https://www.thurberhouse.org/james-thurber",
+      "verified": "Thurber House museum biography confirms birth in Columbus on 8 December 1894 and identifies his humor writing and cartooning."
+    },
+    {
+      "url": "https://sf-encyclopedia.com/entry/thurber_james",
+      "verified": "Confirms lifespan 1894–1961, the 1935 Flying Trapeze collection, and Further Fables for Our Time (Simon and Schuster, 1956), distinct from its 2001 reissue. If Grant Had Been Drinking at Appomattox first appeared in The New Yorker on 6 December 1930 before reaching book form in 1935. Dates for unselected works are not used."
+    }
+  ],
+  "note": "Selected solo humor-book first-publication window, from My Life and Hard Times to Further Fables for Our Time, used as a publishing proxy rather than a full career or continuous writing span. These five books include comic reminiscence, short pieces, fables and drawings; this is not a novel-only bar. Markers date original English-language books, not composition, magazine appearances, translations, adaptations or reissues. If Grant Had Been Drinking at Appomattox appeared in The New Yorker in 1930 before its inclusion in the 1935 Flying Trapeze collection. Earlier and later unselected books, collaborations, children's fantasies, plays, biography and posthumous collections are excluded; Lanterns and Lances (1961) lies outside this selection, so 1956 is not his career endpoint."
+}
