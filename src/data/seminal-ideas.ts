@@ -180,6 +180,11 @@ export const thinkers = [{
   "name": "Edgar Allan Poe",
   "years": "1809–1849",
   "introduction": "An American poet, fiction writer, and critic whose analysis of composition makes artistic decisions available for scrutiny. This guide examines intended effects, repetition, structure, suggestion, and the limits of a creator’s retrospective account."
+}, {
+  "slug": "agnes-pockels",
+  "name": "Agnes Pockels",
+  "years": "1862–1935",
+  "introduction": "An experimental investigator of liquid surfaces who developed an adjustable trough outside a university laboratory. This guide examines compression, hidden contamination, operational measurement, and her correction of an early interpretation."
 }];
 
 export const works = [{
@@ -997,6 +1002,50 @@ export const works = [{
       "name": "Setting, contrast, and an undercurrent of meaning",
       "anchor": "setting-contrast-and-an-undercurrent-of-meaning",
       "question": "How do literal functions prepare an implied meaning?"
+    }
+  ]
+}, {
+  "slug": "surface-tension",
+  "thinker": "agnes-pockels",
+  "title": "Surface Tension",
+  "year": 1891,
+  "question": "What can a constant reading conceal, and how can a controlled change reveal it?",
+  "description": "Read Pockels on controlled surfaces, hidden contamination, compression, wave damping, and the difference between a measurement and its explanation.",
+  "disciplines": [
+    "Experimental physics",
+    "Surface science",
+    "Scientific method"
+  ],
+  "concepts": [
+    {
+      "name": "A surface is a system to control",
+      "anchor": "a-surface-is-a-system-to-control",
+      "question": "What does changing the available area make possible to investigate?"
+    },
+    {
+      "name": "A reading is not the property itself",
+      "anchor": "a-reading-is-not-the-property-itself",
+      "question": "What does a separating load establish about a surface?"
+    },
+    {
+      "name": "Equal readings can conceal different states",
+      "anchor": "equal-readings-can-conceal-different-states",
+      "question": "How can matching measurements leave relevant differences concealed?"
+    },
+    {
+      "name": "A threshold becomes an operational measure",
+      "anchor": "a-threshold-becomes-an-operational-measure",
+      "question": "What can the onset of a response reveal that a constant reading cannot?"
+    },
+    {
+      "name": "Two indicators need not change together",
+      "anchor": "two-indicators-need-not-change-together",
+      "question": "Why do equal counts fail to establish equal times?"
+    },
+    {
+      "name": "Controls can correct the interpretation",
+      "anchor": "controls-can-correct-the-interpretation",
+      "question": "How can an improved preparation overturn a proposed explanation?"
     }
   ]
 }];

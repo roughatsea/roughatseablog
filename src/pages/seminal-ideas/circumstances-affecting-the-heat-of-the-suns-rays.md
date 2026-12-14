@@ -209,6 +209,8 @@ Compare [Haldane on geometric similarity and unequal powers](/seminal-ideas/on-b
 
 For the next experimental claim you encounter, identify the measured response, the comparison, the unmeasured conditions, and the step by which the author reaches a larger setting. Make the next question precise enough that an observation could change your answer.
 
+Compare [Pockels on surface measurements and their interpretation](/seminal-ideas/surface-tension/#a-reading-is-not-the-property-itself). Her adjustable trough makes differences visible beyond an initial reading; her later correction shows why detecting an effect and identifying its cause remain separate tasks. This is an editorial comparison, not a claim of historical influence.
+
 ### Sources
 
 - **Primary paper, read in full and visually checked:** Eunice Foote, [“Circumstances affecting the Heat of the Sun’s Rays”](https://courses.seas.harvard.edu/climate/eli/Courses/EPS281r/Sources/Greenhouse-effect/Eunice-Foote/Eunice-Foote-1856.pdf), *The American Journal of Science and Arts*, second series, XXII (1856), article XXXI, pp. 382–383. Harvard-hosted facsimile; English original. The relevant PDF pages are the second and third, with neighboring material excluded. The scan, including all three tables and final gas comparison, was inspected because its extracted text is unreadable. The paper’s August 23 meeting statement is preserved separately from its journal year. No new trial, instrument calibration, or independent replication is claimed here.

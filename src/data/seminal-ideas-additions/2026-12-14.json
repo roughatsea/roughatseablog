@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-14",
+  "workId": "surface-tension",
+  "thinkerId": "agnes-pockels",
+  "lessonPath": "src/pages/seminal-ideas/surface-tension.md",
+  "publicPath": "/seminal-ideas/surface-tension/",
+  "sourceUrls": [
+    "https://dbc.wroc.pl/Content/16923/PDF/19014.pdf",
+    "https://www.nature.com/articles/043437c0",
+    "https://www.uni-kiel.de/anorg/lagaly/group/klausSchiver/pockels.pdf",
+    "https://physicstoday.aip.org/features/organic-thin-films-from-monolayers-on-liquids-to-multilayers-on-solids",
+    "https://www.uni-flensburg.de/en/working-group-physics/histolab/thematical-subsections/hydrostatics/the-slide-trough-on-the-model-of-agnes-pockels"
+  ]
+}
