@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex,nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<base href="/v/24dfbb55b76207cb67ed0c76/">
+<title>Motion review</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--sea:#9be5d7;--ink:#0e1d25;--sub:#b0c5ce;--line:#354955}
+*{box-sizing:border-box}
+body{background:#0a151d;color:#f7f5ed;margin:0;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1152px;padding:clamp(12px,3vw,32px) 12px 28px;margin:auto}
+header,.line,nav,.controls,.segment{display:flex;align-items:center;gap:8px}
+header,.line{justify-content:space-between}
+header{max-width:680px;margin:0 auto 14px}
+h1{font:500 clamp(25px,5vw,34px)/1.15 Georgia,serif;margin:0}
+small{color:var(--sea);font-size:11px;letter-spacing:.14em;font-weight:700;text-transform:uppercase}
+nav,.segment{gap:4px;padding:4px;border-radius:12px;background:var(--ink);border:1px solid var(--line);margin:auto}
+nav{max-width:490px}
+button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{background:#1b313c;border:1px solid var(--line);color:inherit;min-height:44px;border-radius:8px;font:600 14px/1 system-ui;cursor:pointer;padding:0 14px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffb479;outline-offset:2px}
+nav button,.segment button{background:transparent;border:none;flex:1;color:var(--sub)}
+button[aria-pressed=true],#play{background:var(--sea);color:var(--ink)}
+.segment{max-width:330px;border:0;margin-top:10px}
+.segment button{font-size:13px;min-height:38px}
+[hidden]{display:none!important}
+#screen{position:relative;overflow:hidden;background:var(--ink);border-radius:10px;margin:12px auto;width:100%;box-shadow:0 0 0 1px var(--line)}
+#screen[data-view=slow]{max-width:min(472px,43svh)}
+#screen[data-view=left],#screen[data-view=right]{max-width:min(704px,68svh)}
+#screen[data-view=both]{max-width:min(1412px,135svh)}
+canvas,img{width:100%;height:auto;display:block;image-rendering:pixelated}
+#screen:is([data-view=left],[data-view=right]) :is(canvas,img){width:200.568182%;max-width:none;margin-top:-5.965909%}
+#screen[data-view=right] :is(canvas,img){transform:translateX(-50.141643%)}
+.controls{justify-content:center;gap:10px}
+.controls button{min-width:75px}
+#play{min-width:102px}
+#track{display:block;accent-color:var(--sea);width:100%;margin:0;height:36px;cursor:pointer}
+#deck,.line,#msg{max-width:490px;margin:auto}
+.line{margin-top:16px;font-size:13px;color:var(--sub);flex-wrap:wrap;justify-content:center;gap:12px}
+#counter{font:13px ui-monospace,monospace;letter-spacing:.03em;color:var(--sub);text-align:center;margin:0}
+#original,a{font:600 14px system-ui;text-decoration:underline;text-underline-offset:4px;color:var(--sea);border:0;background:none;padding:0}
+#msg{padding:20px 6px;text-align:center;color:var(--sub)}
+#fallback{padding:20px;text-align:center;color:var(--sub)}
+@media(max-width:380px){nav button{padding:0 6px}.controls{gap:6px}.controls button{padding:0 10px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Motion review</h1><small>East steps</small></header>
+<noscript>Open this link in a browser with JavaScript enabled.</noscript>
+<p id="fallback" hidden>Open the complete review link, including the part after #, to unlock these loops.</p>
+<div id="review" hidden>
+<nav aria-label="Playback"><button id="slow">Slow replay</button><button id="town">Game speed</button></nav>
+<div class="segment" id="cameras" aria-label="Camera" hidden>
+<button data-camera="left">Grove</button><button data-camera="right">Plaza</button><button data-camera="both">Both</button>
+</div>
+<p role="status" id="msg"></p>
+<div id="screen" hidden></div>
+<section id="deck" aria-label="Frame controls" hidden>
+<p id="counter"></p>
+<input id="track" type="range" min="0" value="0" aria-label="Animation frame">
+<div class="controls">
+<button id="prev" aria-label="Previous frame">‹ Prev</button>
+<button id="play">Pause</button>
+<button id="next" aria-label="Next frame">Next ›</button>
+</div>
+</section>
+<div class="line"><button id="original">Load original GIF</button><a id="save" hidden download>Save GIF</a><button id="retry" hidden>Try again</button></div>
+</div>
+</main>
+<script src="loop.js"></script>
+<script src="player.js"></script>
+</body>
+</html>
