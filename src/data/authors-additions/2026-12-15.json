@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-15",
+  "timezone": "America/Phoenix",
+  "authorId": "stapledon-olaf",
+  "authorName": "Olaf Stapledon",
+  "category": "Early British science fiction and philosophical fantasy",
+  "lifespan": {
+    "born": 1886,
+    "died": 1950
+  },
+  "publishingSpan": {
+    "start": 1930,
+    "end": 1947,
+    "scope": "Seven selected speculative-fiction books in original English-language first editions, including the shorter The Flames; not a complete career or a novel-only span."
+  },
+  "works": [
+    [
+      1930,
+      "Last and First Men"
+    ],
+    [
+      1932,
+      "Last Men in London"
+    ],
+    [
+      1935,
+      "Odd John"
+    ],
+    [
+      1937,
+      "Star Maker"
+    ],
+    [
+      1942,
+      "Darkness and the Light"
+    ],
+    [
+      1944,
+      "Sirius"
+    ],
+    [
+      1947,
+      "The Flames"
+    ]
+  ],
+  "sources": [
+    {
+      "url": "https://sf-encyclopedia.com/entry/stapledon_olaf",
+      "verified": "Records birth on 10 May 1886 and death on 6 September 1950. Bibliography dates the seven original London books to 1930, 1932, 1935, 1937, 1942, 1944 and 1947. Nebula Maker was apparently drafted in the mid-1930s but published posthumously in 1976, distinct from Star Maker (1937). Later A Man Divided (1950), other unselected fiction, nonfiction and omnibus editions do not extend this selected bar."
+    },
+    {
+      "url": "https://www.mopop.org/sffhof/olaf-stapledon",
+      "verified": "Museum of Pop Culture Hall of Fame confirms lifespan 1886–1950 and independently dates Last and First Men (1930), Odd John (1935), Star Maker (1937) and Sirius (1944). It identifies Last and First Men as his first novel."
+    }
+  ],
+  "note": "Selected speculative-fiction first-book-publication window, from Last and First Men to The Flames, used as a publishing proxy rather than a full career or continuous writing span. Markers use original English-language book years, not composition, serialization, translations, adaptations or later omnibus editions. The selection includes novels and the shorter The Flames, so it is not a novel-only bar. Nebula Maker was apparently drafted in the mid-1930s as part of an early version of Star Maker but first published posthumously in 1976; neither date changes Star Maker's 1937 marker. Unselected fiction, including A Man Divided (1950), poetry, philosophy, other nonfiction and posthumous releases are excluded; 1947 is not his career endpoint."
+}
