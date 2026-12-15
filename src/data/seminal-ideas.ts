@@ -185,6 +185,11 @@ export const thinkers = [{
   "name": "Agnes Pockels",
   "years": "1862–1935",
   "introduction": "An experimental investigator of liquid surfaces who developed an adjustable trough outside a university laboratory. This guide examines compression, hidden contamination, operational measurement, and her correction of an early interpretation."
+}, {
+  "slug": "kant",
+  "name": "Immanuel Kant",
+  "years": "1724–1804",
+  "introduction": "A philosopher whose account of enlightenment links independent judgment to freedom of public criticism. This guide examines guardianship, official roles, future generations, and the political limits of reform under an enlightened ruler."
 }];
 
 export const works = [{
@@ -1046,6 +1051,50 @@ export const works = [{
       "name": "Controls can correct the interpretation",
       "anchor": "controls-can-correct-the-interpretation",
       "question": "How can an improved preparation overturn a proposed explanation?"
+    }
+  ]
+}, {
+  "slug": "what-is-enlightenment",
+  "thinker": "kant",
+  "title": "What Is Enlightenment?",
+  "year": 1784,
+  "question": "How can people develop judgment within institutions that require obedience?",
+  "description": "Read Kant on guardianship, thinking for oneself, public reasoning, official duties, future generations, and the risks of reform under an enlightened ruler.",
+  "disciplines": [
+    "Philosophy",
+    "Political thought",
+    "Education"
+  ],
+  "concepts": [
+    {
+      "name": "Guardianship and the habit of dependence",
+      "anchor": "guardianship-and-the-habit-of-dependence",
+      "question": "How can an authority help produce the dependence it claims to remedy?"
+    },
+    {
+      "name": "Thinking for oneself requires practice and a public",
+      "anchor": "thinking-for-oneself-requires-practice-and-a-public",
+      "question": "What enables people to develop judgment together?"
+    },
+    {
+      "name": "Public reason and official responsibility",
+      "anchor": "public-reason-and-official-responsibility",
+      "question": "In what capacity is someone speaking, and to whom?"
+    },
+    {
+      "name": "Representation has a limit of conscience",
+      "anchor": "representation-has-a-limit-of-conscience",
+      "question": "When does representing a doctrine become impossible to do conscientiously?"
+    },
+    {
+      "name": "No generation may close inquiry forever",
+      "anchor": "no-generation-may-close-inquiry-forever",
+      "question": "May a present agreement remove future people’s right to correct it?"
+    },
+    {
+      "name": "An age of enlightenment is a process",
+      "anchor": "an-age-of-enlightenment-is-a-process",
+      "question": "What separates an opening for development from an achieved condition?"
     }
   ]
 }];
