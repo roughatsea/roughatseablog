@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-16",
+  "timezone": "America/Phoenix",
+  "authorId": "hoffmann-eta",
+  "authorName": "E. T. A. Hoffmann",
+  "category": "German Romantic fantasy",
+  "lifespan": {
+    "born": 1776,
+    "died": 1822
+  },
+  "publishingSpan": {
+    "start": 1814,
+    "end": 1822,
+    "scope": "Five selected fantasy tales in their first German book appearances, including collection appearances; not a full career or novel-only span."
+  },
+  "works": [
+    [
+      1814,
+      "The Golden Pot"
+    ],
+    [
+      1816,
+      "The Nutcracker and the Mouse King"
+    ],
+    [
+      1816,
+      "The Sandman"
+    ],
+    [
+      1819,
+      "Little Zaches, Called Zinnober"
+    ],
+    [
+      1822,
+      "Master Flea (censored first edition)"
+    ]
+  ],
+  "sources": [
+    {
+      "url": "https://etahoffmann.staatsbibliothek-berlin.de/leben-und-werk/literat/werkverzeichnis/",
+      "verified": "Berlin State Library's work catalogue dates The Golden Pot to 1814, Kinder-Mährchen to 1816, The Sandman to 1816, Little Zaches to 1819 and Master Flea to 1822; lists the revised Fantasiestücke collection in 1819."
+    },
+    {
+      "url": "https://etahoffmann.staatsbibliothek-berlin.de/portfolio-item/goldne-topf/",
+      "verified": "Scholarly article specifies first publication in 1814 as volume III of Fantasiestücke, before the title's shortening in the second edition."
+    },
+    {
+      "url": "https://etahoffmann.staatsbibliothek-berlin.de/portfolio-item/nussknacker-und-mausekoenig/",
+      "verified": "Written in November 1816; first published before Christmas 1816 in Kinder-Mährchen; reprinted with minor changes in Serapions-Brüder I (1819). Marker dates first publication, not composition or the reprint."
+    },
+    {
+      "url": "https://blog.staatsbibliothek-berlin.de/de/e-t-a-hoffmann",
+      "verified": "Master Flea first appeared censored in April 1822, before the author's June death. First complete printing was in 1908; that posthumous edition does not extend the bar."
+    },
+    {
+      "url": "https://sf-encyclopedia.com/entry/hoffmann_e_t_a",
+      "verified": "Records birth on 24 January 1776 and death on 25 June 1822. Corroborates the five selected German publication years and distinguishes original books from English translations and the 1908 unexpurgated Master Flea."
+    }
+  ],
+  "note": "Selected fantasy-tale first-book-publication window, from The Golden Pot to Master Flea, used as a publishing proxy rather than a full career or continuous writing span. English labels date original German releases, including tales within collections, not composition, serialization, translation, adaptation or later revisions. The Golden Pot first appeared in Fantasiestücke volume III in 1814, before the revised 1819 collection. The Nutcracker and the Mouse King appeared in Kinder-Mährchen in 1816, before its 1819 Serapions-Brüder reprint. The Sandman uses the first Nachtstücke volume's 1816 release. Master Flea marks the censored April 1822 first edition, published before Hoffmann's June death, rather than the posthumous unexpurgated 1908 edition. Earlier and unselected fiction, criticism, music and other posthumous publications are outside this selection."
+}
