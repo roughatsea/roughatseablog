@@ -190,6 +190,11 @@ export const thinkers = [{
   "name": "Immanuel Kant",
   "years": "1724–1804",
   "introduction": "A philosopher whose account of enlightenment links independent judgment to freedom of public criticism. This guide examines guardianship, official roles, future generations, and the political limits of reform under an enlightened ruler."
+}, {
+  "slug": "rizal",
+  "name": "José Rizal",
+  "years": "1861–1896",
+  "introduction": "A Filipino writer and reformer who challenges colonial explanations of social and economic life. This guide examines historical testimony, coercion, incentives, education, dignity, and collective agency while testing the limits of his generalizations."
 }];
 
 export const works = [{
@@ -1095,6 +1100,50 @@ export const works = [{
       "name": "An age of enlightenment is a process",
       "anchor": "an-age-of-enlightenment-is-a-process",
       "question": "What separates an opening for development from an achieved condition?"
+    }
+  ]
+}, {
+  "slug": "the-indolence-of-the-filipino",
+  "thinker": "rizal",
+  "title": "The Indolence of the Filipino",
+  "year": 1890,
+  "question": "What conditions must be examined before a failure of effort is assigned to character?",
+  "description": "Read Rizal on colonial accusations, historical evidence, coercion, returns to effort, education, dignity, and the conditions that make productive agency possible.",
+  "disciplines": [
+    "Philippine political thought",
+    "Political economy",
+    "Social criticism"
+  ],
+  "concepts": [
+    {
+      "name": "A label is not yet a causal explanation",
+      "anchor": "a-label-is-not-yet-a-causal-explanation",
+      "question": "Does naming a behavior establish what produced it?"
+    },
+    {
+      "name": "History challenges a fixed national character",
+      "anchor": "history-challenges-a-fixed-national-character",
+      "question": "What does earlier activity reveal about an alleged timeless trait?"
+    },
+    {
+      "name": "Coercion can destroy the conditions of work",
+      "anchor": "coercion-can-destroy-the-conditions-of-work",
+      "question": "Where has the labor gone when the field lies neglected?"
+    },
+    {
+      "name": "The return to effort depends on power",
+      "anchor": "the-return-to-effort-depends-on-power",
+      "question": "Who can retain the benefit of additional effort?"
+    },
+    {
+      "name": "Humiliation can reproduce dependence",
+      "anchor": "humiliation-can-reproduce-dependence",
+      "question": "What does an education in subordination teach people to avoid?"
+    },
+    {
+      "name": "Education and association make reform possible",
+      "anchor": "education-and-association-make-reform-possible",
+      "question": "How can isolated complaints become an effective demand for change?"
     }
   ]
 }];

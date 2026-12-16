@@ -226,6 +226,8 @@ Readers using English translations should check how *pueblo*, *hombre natural*, 
 
 Before importing the next admired system, identify one person it expects to serve whose circumstances its designers did not have to understand. Find out what that person knows.
 
+Compare [Rizal on labels and causal explanation](/seminal-ideas/the-indolence-of-the-filipino/#a-label-is-not-yet-a-causal-explanation). His account asks whether conduct blamed on a population was partly produced by the conditions imposed on it. This is an editorial comparison across different histories, not a claim of direct influence.
+
 ## Sources
 
 **Primary text and language:** José Martí, *Nuestra América* (1891), complete Spanish essay in the [University of Puerto Rico at Mayagüez-hosted teaching PDF](https://ecourses.uprm.edu/mod/resource/view.php?id=17454), four pages, undated and without a named editor or specified historical copy-text. All four pages were read. It has apparent transcription errors, and it is not treated as a facsimile or critical edition. References are to PDF pages and paragraph subjects. The nineteenth-century original is public domain in the United States; modern editorial and translated material has separate rights.
