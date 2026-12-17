@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-17",
+  "timezone": "America/Phoenix",
+  "authorId": "cortazar-julio",
+  "authorName": "Julio Cortázar",
+  "category": "Argentine literary short fiction; twentieth-century Latin America",
+  "lifespan": {
+    "born": 1914,
+    "died": 1984
+  },
+  "publishingSpan": {
+    "start": 1951,
+    "end": 1983,
+    "scope": "Selected original Spanish lifetime short-story collections, Bestiario through Deshoras; not the complete publishing career or continuous composition."
+  },
+  "works": [
+    [
+      1951,
+      "Bestiario"
+    ],
+    [
+      1956,
+      "Final del juego"
+    ],
+    [
+      1959,
+      "Las armas secretas"
+    ],
+    [
+      1966,
+      "Todos los fuegos el fuego"
+    ],
+    [
+      1974,
+      "Octaedro"
+    ],
+    [
+      1977,
+      "Alguien que anda por ahí"
+    ],
+    [
+      1980,
+      "Queremos tanto a Glenda"
+    ],
+    [
+      1983,
+      "Deshoras"
+    ]
+  ],
+  "sources": [
+    {
+      "url": "https://www.cervantes.es/bibliotecas_documentacion_espanol/creadores/cortazar_julio.htm",
+      "verified": "Biography gives birth 26 August 1914 and death 12 February 1984."
+    },
+    {
+      "url": "https://www.cervantes.es/bibliotecas_documentacion_espanol/creadores/cortazar_julio_1.htm",
+      "verified": "Chronology confirms Bestiario 1951, Final del juego 1956, Las armas secretas 1959, Todos los fuegos el fuego 1966, Octaedro 1974, Alguien que anda por ahí 1977 and Queremos tanto a Glenda 1980. Its Deshoras 1982 conflicts with the publisher; do not use that date."
+    },
+    {
+      "url": "https://cultura.cervantes.es/toulouse/es/lectura-de-final-de-juego/157060",
+      "verified": "Instituto Cervantes Toulouse identifies Final del juego as the 1956 second story collection and states that its 1964 Sudamericana second edition added nine stories written between 1945 and 1962. Marker uses first book edition, not composition or expansion."
+    },
+    {
+      "url": "https://www.penguinlibros.com/mx/literatura-contemporanea/43605-libro-deshoras-9786073165891",
+      "verified": "Publisher describes Deshoras (1983) as Cortazar's last short-story collection. This historical date is distinct from the current Alfaguara product's April 2018 edition; use 1983, not the conflicting 1982 in the Instituto Cervantes chronology."
+    },
+    {
+      "url": "https://cofubace.bcu.gub.uy/opac_css/index.php?id=2490&lvl=notice_display",
+      "verified": "Library catalog independently records Spanish-language Deshoras, Alfaguara, 1983."
+    }
+  ],
+  "note": "Selected lifetime Spanish short-story collection span, from Bestiario (1951) to Deshoras (1983), used as a publishing proxy rather than a complete career or a claim of uninterrupted work. Markers retain original Spanish titles and first collection-publication years, not composition, earlier magazine appearances of individual stories, translations or later editions. Final del juego first appeared in 1956; its expanded second edition followed in 1964. The window excludes poetry, novels, mixed-genre books and posthumous releases. Deshoras is dated 1983 following its publisher's dating of the collection, rather than the 1982 listed in the Instituto Cervantes chronology."
+}
