@@ -195,6 +195,11 @@ export const thinkers = [{
   "name": "José Rizal",
   "years": "1861–1896",
   "introduction": "A Filipino writer and reformer who challenges colonial explanations of social and economic life. This guide examines historical testimony, coercion, incentives, education, dignity, and collective agency while testing the limits of his generalizations."
+}, {
+  "slug": "sarah-orne-jewett",
+  "name": "Sarah Orne Jewett",
+  "years": "1849–1909",
+  "introduction": "An American writer whose regional fiction gives ordinary encounters and quiet decisions sustained attention. This guide reads A White Heron on local knowledge, affection, possession, a child’s refusal, and the losses an ethical choice can leave unresolved."
 }];
 
 export const works = [{
@@ -1144,6 +1149,50 @@ export const works = [{
       "name": "Education and association make reform possible",
       "anchor": "education-and-association-make-reform-possible",
       "question": "How can isolated complaints become an effective demand for change?"
+    }
+  ]
+}, {
+  "slug": "a-white-heron",
+  "thinker": "sarah-orne-jewett",
+  "title": "A White Heron",
+  "year": 1886,
+  "question": "What responsibility comes with knowledge another person wants to use?",
+  "description": "Read Jewett on local knowledge, affection and possession, the desire for recognition, a costly refusal, and an ending that keeps its losses visible.",
+  "disciplines": [
+    "American literature",
+    "Ethical interpretation",
+    "Narrative"
+  ],
+  "concepts": [
+    {
+      "name": "Familiarity as a form of knowledge",
+      "anchor": "familiarity-as-a-form-of-knowledge",
+      "question": "What can hesitant speech conceal about a person’s understanding?"
+    },
+    {
+      "name": "Affection and the practice of possession",
+      "anchor": "affection-and-the-practice-of-possession",
+      "question": "Does loving something justify acquiring it?"
+    },
+    {
+      "name": "The price of recognition",
+      "anchor": "the-price-of-recognition",
+      "question": "Which benefit is promised, and which is hoped for?"
+    },
+    {
+      "name": "Discovery can change its own purpose",
+      "anchor": "discovery-can-change-its-own-purpose",
+      "question": "Can learning the fact change what we should do with it?"
+    },
+    {
+      "name": "Silence as a costly refusal",
+      "anchor": "silence-as-a-costly-refusal",
+      "question": "What can withholding information protect, and what does it cost?"
+    },
+    {
+      "name": "The narrator and the unsettled cost",
+      "anchor": "the-narrator-and-the-unsettled-cost",
+      "question": "Does endorsing a choice guarantee compensation for its losses?"
     }
   ]
 }];

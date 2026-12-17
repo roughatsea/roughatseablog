@@ -180,6 +180,8 @@ Read the complete short story in the [Pennsylvania transcription](https://digita
 
 For a writing exercise, choose one object in a scene you are drafting. Let it recur after the character’s circumstances change. Explain its significance through the changed relationship before adding any sentence that tells the reader what it symbolizes.
 
+Compare [Jewett’s A White Heron](/seminal-ideas/a-white-heron/#discovery-can-change-its-own-purpose), where a child’s remembered encounter interrupts a planned cooperation. Laura’s pleasure can postpone an ethical question; Sylvia’s experience makes disclosure impossible. These are editorial comparisons of attention and action, not claims of influence. Both stories keep the costs of an encounter visible without guaranteeing a settled future.
+
 ## Sources
 
 **Primary text, read in full:** Katherine Mansfield, “The Garden-Party,” *The Garden Party and Other Stories* (New York: Alfred A. Knopf, eighth printing, December 1923), pp. 59–82, [A Celebration of Women Writers, University of Pennsylvania](https://digital.library.upenn.edu/women/mansfield/garden/garden.html). The transcription reproduces the title, copyright, contents, and printing history: copyright 1922; American publication May 1922. This lesson uses that printing’s original English, not a translation or a purported newspaper facsimile. Scene subjects provide references within the unnumbered story; pagination is not transferred to another edition. The 1922 story is public domain in the United States. The brief hat quotation is from the bedroom scene; the song lyrics are not reproduced here.
