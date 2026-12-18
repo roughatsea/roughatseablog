@@ -1,0 +1,337 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const maybeck = 'https://people.csail.mit.edu/rudolph/Teaching/Articles/kalman_filters_book_ch1.pdf';
+
+const readings = [
+  {
+    id: 'lyons',
+    title: 'Understanding Digital Signal Processing',
+    author: 'Richard G. Lyons',
+    focus: '3rd ed. · Chapters 1–6',
+    url: 'https://www.pearson.com/en-us/subject-catalog/p/understanding-digital-signal-processing/P200000000443?view=educator',
+    note: 'Start here for intuition. Learn to spot aliasing, read a frequency spectrum, and explain why a single tone can appear in several frequency bins. Pay special attention to the windowing examples in Chapter 3.',
+  },
+  {
+    id: 'feedback',
+    title: 'Feedback Systems',
+    author: 'Karl J. Åström & Richard M. Murray',
+    focus: '2nd ed. · Chapters 1–2 and 6–11 · Free book',
+    url: 'https://fbsbook.org/',
+    note: 'Follow a feedback loop from a disturbance to a correction. Read the opening chapters for the big picture, then use Chapters 10 and 11 to connect stability margins with PID control.',
+  },
+  {
+    id: 'maybeck',
+    title: 'Stochastic Models, Estimation, and Control',
+    author: 'Peter S. Maybeck',
+    focus: 'Vol. 1 · Chapter 1, especially §1.5 · Free PDF',
+    url: maybeck,
+    note: 'Two people lost at sea take independent star sightings. One is more precise. How much weight should each get, and what changes as the boat drifts? This is the place to start with Kalman filtering.',
+  },
+  {
+    id: 'aircraft',
+    title: 'Small Unmanned Aircraft: Theory and Practice',
+    author: 'Randal W. Beard & Timothy W. McLain',
+    focus: 'Chapters 1–2 and 6–10',
+    url: 'https://press.princeton.edu/books/hardcover/9780691149219/small-unmanned-aircraft',
+    note: 'Trace one fixed-wing aircraft through the whole system. Use the diagram in Chapter 1 to find where sensor readings become state estimates, where the path becomes a command, and where the autopilot acts.',
+  },
+  {
+    id: 'groves',
+    title: 'Principles of GNSS, Inertial, and Multisensor Integrated Navigation Systems',
+    author: 'Paul D. Groves',
+    focus: '2nd ed. · Chapters 1–5 and the INS/GNSS integration chapter',
+    url: 'https://uk.artechhouse.com/Principles-of-GNSS-Inertial-and-Multisensor-Integrated-Navigation-Systems-Second-Edition-P1557.aspx',
+    note: 'Follow the errors. A small bias in an inertial sensor can grow into a large position error. Learn how satellite measurements help constrain that drift, and what happens when the receiver loses them.',
+  },
+];
+
+const references = [
+  {
+    title: 'Signals and Systems',
+    author: 'Alan V. Oppenheim & Alan S. Willsky with S. Hamid Nawab',
+    url: 'https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/pages/readings/',
+    note: 'For the mathematics shared by signal processing and control. MIT’s reading list maps convolution, frequency response, sampling, and feedback to Chapters 2, 6, 7, and 11.',
+  },
+  {
+    title: 'Discrete-Time Signal Processing',
+    author: 'Alan V. Oppenheim & Ronald W. Schafer',
+    url: 'https://ocw.mit.edu/courses/res-6-dtsp-discrete-time-signal-processing/',
+    note: 'The mathematical companion to Lyons. MIT hosts the full third edition for free. Look up sampling in Chapter 4, filter design in 7, and Fourier analysis in 8–10.',
+  },
+  {
+    title: 'Fundamentals of Statistical Signal Processing',
+    author: 'Steven M. Kay',
+    url: 'https://www.princeton.edu/~cuff/ele530/',
+    note: 'Volume I asks how accurately you can estimate a quantity from noisy data. Volume II asks how to decide whether a signal is present at all. Especially useful for radar, sonar, and communications.',
+  },
+  {
+    title: 'Tactical and Strategic Missile Guidance',
+    author: 'Paul Zarchan',
+    url: 'https://www.mathworks.com/academia/books/tactical-and-strategic-missile-guidance-zarchan.html',
+    note: 'A specialist reference for the terminology and history of missile guidance. Start with Volume 1 of the seventh edition.',
+  },
+  {
+    title: 'Fundamentals of Spacecraft Attitude Determination and Control',
+    author: 'F. Landis Markley & John L. Crassidis',
+    url: 'https://link.springer.com/book/10.1007/978-1-4939-0802-8',
+    note: 'For spacecraft conversations. How does a satellite determine which way it faces, and how does it keep an instrument pointed in the right direction?',
+  },
+];
+
+const landmarks = [
+  {
+    year: 1949, author: 'Norbert Wiener',
+    title: 'Extrapolation, Interpolation, and Smoothing of Stationary Time Series',
+    url: 'https://mitpress.mit.edu/9780262230025/extrapolation-interpolation-and-smoothing-of-stationary-time-series/',
+    note: 'Filtering and prediction when noise obscures the signal.',
+  },
+  {
+    year: 1960, author: 'Rudolf E. Kalman',
+    title: 'A New Approach to Linear Filtering and Prediction Problems',
+    url: 'https://doi.org/10.1115/1.3662552',
+    note: 'The original paper on updating a state estimate and its uncertainty as measurements arrive.',
+  },
+  {
+    year: 1969, author: 'Arthur E. Bryson, Jr. & Yu-Chi Ho',
+    title: 'Applied Optimal Control',
+    url: 'https://books.google.com/books/about/Applied_Optimal_Control.html?id=k_FQAAAAMAAJ',
+    note: 'How to choose a trajectory that meets constraints while minimizing a cost such as fuel or time.',
+  },
+  {
+    year: 1974, author: 'Arthur Gelb, editor',
+    title: 'Applied Optimal Estimation',
+    url: 'https://mitpress.mit.edu/9780262570480/applied-optimal-estimation/',
+    note: 'An engineering treatment of Kalman filtering, error models, and estimator design.',
+  },
+];
+
+const questions = [
+  ['Which part of GNC does what?',
+    'Navigation estimates where the aircraft is, how fast it is moving, and which way it faces. Guidance uses that estimate to decide how to follow a path. Control moves the actuators to carry out the command. In a turn, navigation might report the current bank angle, guidance request a new one, and control move the ailerons.'],
+  ['What can go wrong when sampling a signal?',
+    'Aliasing makes distinct frequencies look identical in the samples. For a baseband signal, sample above twice its highest frequency and filter out higher frequencies before sampling. A discrete Fourier transform (DFT) shows the frequency content of the samples. A fast Fourier transform (FFT) computes that same DFT efficiently.'],
+  ['How do convolution and correlation differ?',
+    'Convolution tells you how a linear time-invariant system responds to an input given its impulse response. Cross-correlation measures how closely two signals match as you shift one in time. Think of filtering a recording versus finding when a known sound occurred.'],
+  ['What distinguishes FIR and IIR filters?',
+    'A finite impulse response (FIR) filter eventually stops responding to a single impulse. An infinite impulse response (IIR) filter feeds previous outputs back into the calculation, so the response can continue indefinitely. FIR designs can give a constant delay across frequencies. IIR designs often achieve a sharp cutoff with fewer calculations.'],
+  ['How do you tell a weak signal from noise?',
+    'Signal-to-noise ratio compares their powers. A power spectral density plot shows how power is distributed over frequency. In a detector, lowering the decision threshold generally catches more real signals at the cost of more false alarms.'],
+  ['What does a Kalman filter trust?',
+    'It predicts the state, then corrects that prediction with a measurement. The relative uncertainties determine the correction. Process noise represents uncertainty in the model’s evolution. Measurement noise represents uncertainty in the observation. An extended Kalman filter uses local linear approximations for nonlinear models.'],
+  ['Why does an inertial navigation system drift?',
+    'An inertial measurement unit (IMU) measures angular rate and specific force. Navigation software tracks orientation, often with a quaternion, and transforms measurements from the vehicle’s frame into a navigation frame. Integrating even a small persistent acceleration error makes velocity and position errors grow. Satellite fixes can help correct them.'],
+  ['What do control engineers mean by state?',
+    'The state summarizes what the model needs to predict the system’s evolution given future inputs. Observability asks whether the available measurements reveal that state over time. Controllability asks whether the available inputs can drive the system between states.'],
+  ['How do you read a feedback loop?',
+    'An open-loop controller acts without checking the result. A closed-loop controller uses feedback. A PID controller responds to the present error, its accumulated history, and its rate of change. A Bode plot shows how the loop’s gain and phase vary with frequency. Gain and phase margins indicate how much additional gain or phase lag the loop can tolerate before it becomes unstable.'],
+  ['Why might a cleaner gyro signal make an autopilot less stable?',
+    'A low-pass filter can suppress vibration while adding phase lag. Near the loop’s gain crossover frequency, that lag can eat into the phase margin. A useful follow-up is “How much phase margin did we have before and after the filter change?”'],
+];
+---
+
+<BaseLayout
+  title="Signal processing & GNC"
+  description="A reading guide to signal processing, guidance, navigation, and control, with chapter selections, classic references, and questions for review."
+  robots="noindex, nofollow"
+>
+  <article id="guide">
+    <header>
+      <div class="kicker">
+        Unlisted reading guide
+        <svg aria-hidden="true" viewBox="0 0 150 32" fill="none">
+          <path d="M0 16H150" opacity=".3" />
+          <path d="M0 16 Q5 15 10 16 T20 16 Q25 12 30 16 T40 16 Q45 3 50 16 T60 16 Q65 -11 70 16 T80 16 Q85 -14 90 16 T100 16 Q105 0 110 16 T120 16 Q125 10 130 16 T140 16 Q145 14 150 16" />
+        </svg>
+      </div>
+      <h1>Signal processing &amp; GNC</h1>
+      <p class="lead">How does a noisy sensor reading become a command to bank an aircraft?
+        These five books follow that question through signal processing, guidance, navigation, and control.</p>
+      <p class="shortcut">For a quick introduction, try <a href={maybeck + '#page=12'}>Maybeck’s two star sightings</a> (PDF, §1.5).</p>
+      <nav aria-label="Reading guide">
+        <a href="#reading">Reading order</a>
+        <a href="#references">References</a>
+        <a href="#history">Landmarks</a>
+        <a href="#review">Review questions</a>
+      </nav>
+    </header>
+
+    <section id="reading">
+      <div class="heading">
+        <h2>Reading order</h2>
+        <output id="progress" hidden></output>
+      </div>
+      <ol>
+        {readings.map((book, i) => (
+          <li id={book.id}>
+            <span class="number" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <h3><a href={book.url}>{book.title}</a></h3>
+              <p class="byline">{book.author}</p>
+              <p>{book.note}</p>
+              <div class="focus">
+                <span>{book.focus}</span>
+                <label><input type="checkbox" value={book.id} aria-label={`Mark ${book.title} as read`} /> Read</label>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section id="references">
+      <h2>Reference shelf</h2>
+      <ul>
+        {references.map(book => (
+          <li>
+            <h3><a href={book.url}>{book.title}</a></h3>
+            <p class="byline">{book.author}</p>
+            <p>{book.note}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="history">
+      <h2>Historical landmarks</h2>
+      <ul>
+        {landmarks.map(work => (
+          <li>
+            <span class="year">{work.year}</span>
+            <div>
+              <h3><a href={work.url}>{work.title}</a></h3>
+              <p class="byline">{work.author}</p>
+              <p>{work.note}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="review">
+      <h2>Review questions</h2>
+      {questions.map(([question, answer]) => (
+        <details>
+          <summary>{question}</summary>
+          <p>{answer}</p>
+        </details>
+      ))}
+      <p class="shortcut">For a real example of the last trade-off, see the
+        <a href="https://docs.px4.io/main/en/config_mc/filter_tuning">PX4 guide to filter tuning and control latency</a>.</p>
+      <a class="back" href="#guide">Back to the reading guide ↑</a>
+    </section>
+  </article>
+</BaseLayout>
+
+<script>
+  const checks = document.querySelectorAll<HTMLInputElement>('#reading input');
+  const progress = document.querySelector<HTMLOutputElement>('#progress')!;
+  const key = 'roughatsea:signal-processing-and-gnc:';
+  let persistent = true;
+
+  function updateProgress() {
+    const count = Array.from(checks).filter(check => check.checked).length;
+    progress.textContent = `${count} of ${checks.length} read · ${persistent ? 'This browser' : 'This visit'}`;
+    progress.hidden = false;
+  }
+
+  checks.forEach(check => {
+    try {
+      check.checked = localStorage.getItem(key + check.value) === '1';
+    } catch {
+      persistent = false;
+    }
+    check.addEventListener('change', () => {
+      try {
+        if (check.checked) localStorage.setItem(key + check.value, '1');
+        else localStorage.removeItem(key + check.value);
+      } catch {
+        persistent = false;
+      }
+      updateProgress();
+    });
+  });
+  updateProgress();
+</script>
+
+<style>
+  article {
+    --ink: color-mix(in srgb, var(--link-color) 78%, var(--text-primary));
+    --rule: 1px solid var(--border-color);
+    overflow-wrap: anywhere;
+  }
+  article, section, li { scroll-margin-top: 6rem; }
+  p { margin: 0; }
+  .kicker, .heading, .focus, nav, label { display: flex; align-items: center; }
+  .kicker {
+    gap: 1rem;
+    color: var(--ink);
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  svg { width: min(23vw, 8rem); stroke: currentColor; stroke-width: 1.7; }
+  h1, h2, .number, .year { font-family: var(--font-serif); }
+  h1 {
+    font-size: clamp(2.35rem, 7vw, 3.65rem);
+    letter-spacing: -.035em;
+    line-height: 1.1;
+    margin: .65rem 0 1.15rem;
+    text-wrap: balance;
+  }
+  .lead { font-size: clamp(1.05rem, 2.5vw, 1.2rem); line-height: 1.6; text-wrap: pretty; }
+  .shortcut { font-size: .93rem; margin-top: .9rem; color: var(--text-secondary); }
+  a { color: var(--ink); text-underline-offset: .2em; }
+  a:hover, a:focus-visible, .shortcut a { text-decoration: underline; }
+  nav {
+    gap: .45rem 1.5rem;
+    flex-wrap: wrap;
+    border-block: var(--rule);
+    padding: .85rem 0;
+    margin: 1.65rem 0 2.2rem;
+    font-size: .88rem;
+    font-weight: 500;
+  }
+  section + section { margin-top: 3rem; }
+  .heading, .focus { flex-wrap: wrap; justify-content: space-between; gap: .35rem 1rem; }
+  h2 { font-size: clamp(1.65rem, 5vw, 2rem); letter-spacing: -.02em; margin: 0; }
+  output, .byline, label { color: var(--text-secondary); font-size: .84rem; }
+  ol, ul { list-style: none; margin-top: 1rem; border-top: var(--rule); }
+  li { padding: 1.25rem 0; border-bottom: var(--rule); }
+  ol li, #history li {
+    display: grid;
+    grid-template-columns: 3.2rem minmax(0, 1fr);
+    gap: .85rem;
+  }
+  .number, .year { color: var(--ink); font-variant-numeric: lining-nums; line-height: 1.1; }
+  .number { font-size: 2rem; }
+  .year { font-size: 1.2rem; }
+  h3 { font-size: 1.05rem; line-height: 1.4; margin: 0; }
+  ol h3 { font-size: 1.16rem; }
+  h3 a { color: var(--text-primary); }
+  h3 a::after { content: ' ↗'; font-size: .8em; color: var(--ink); }
+  h3 a:hover { color: var(--ink); }
+  .byline { margin: .25rem 0 .65rem; }
+  li p:last-of-type, details p { font-size: .96rem; line-height: 1.7; }
+  .focus { margin-top: .7rem; color: var(--ink); font-size: .84rem; font-weight: 500; }
+  label { cursor: pointer; gap: .45rem; padding: .4rem 0; }
+  input { width: 1.1rem; height: 1.1rem; accent-color: var(--ink); cursor: pointer; }
+  label:has(:checked) { color: var(--ink); }
+  #review h2 { margin-bottom: 1rem; }
+  details { border-top: var(--rule); }
+  details:last-of-type { border-bottom: var(--rule); }
+  summary { padding: 1rem 0; cursor: pointer; font-weight: 500; }
+  summary::marker { color: var(--ink); }
+  details p { margin-bottom: 1.15rem; }
+  .back { display: inline-block; margin-top: 2rem; font-size: .9rem; }
+  @media (max-width: 540px) {
+    ol li { grid-template-columns: 1.8rem minmax(0, 1fr); gap: .6rem; }
+    .number { font-size: 1.35rem; }
+    #history li { display: block; }
+    .year { display: block; margin-bottom: .45rem; }
+    .focus { align-items: flex-start; flex-direction: column; }
+    nav { display: grid; grid-template-columns: repeat(2, 1fr); gap: .3rem .8rem; }
+    nav a { padding-block: .2rem; }
+  }
+</style>

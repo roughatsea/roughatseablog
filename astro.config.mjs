@@ -14,7 +14,10 @@ export default defineConfig({
   integrations: [
     mdx(),
     react(),
-    sitemap(),
+    sitemap({
+      // Keep the unlisted reading guide out of the public sitemap.
+      filter: (url) => new URL(url).pathname.replace(/\/$/, "") !== "/signal-processing-and-gnc",
+    }),
   ],
   markdown: {
     remarkPlugins: [remarkMath],
