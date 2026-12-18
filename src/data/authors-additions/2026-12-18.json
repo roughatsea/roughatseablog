@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-18",
+  "timezone": "America/Phoenix",
+  "authorId": "wyndham-john",
+  "authorName": "John Wyndham",
+  "category": "British postwar science fiction",
+  "lifespan": {
+    "born": 1903,
+    "died": 1969,
+    "scope": "Conventional 1903–1969 lifespan used by Oxford DNB and Liverpool's archive exhibition; SFE flags a scholarly alternative birth year of 1902."
+  },
+  "publishingSpan": {
+    "start": 1951,
+    "end": 1968,
+    "scope": "Selected postwar SF novel first-book-publication window; excludes earlier aliases, shorter fiction, linked-story collections and posthumous books."
+  },
+  "works": [
+    [
+      1951,
+      "The Day of the Triffids (book edition)"
+    ],
+    [
+      1953,
+      "The Kraken Wakes (book edition)"
+    ],
+    [
+      1955,
+      "The Chrysalids"
+    ],
+    [
+      1957,
+      "The Midwich Cuckoos"
+    ],
+    [
+      1960,
+      "Trouble with Lichen"
+    ],
+    [
+      1968,
+      "Chocky (book edition)"
+    ]
+  ],
+  "sources": [
+    {
+      "url": "https://libguides.liverpool.ac.uk/library/sca/wyndhamexhib",
+      "verified": "Archive exhibition identifies 1903–1969 and the six selected novels' publication years; distinguishes earlier career and posthumous Web."
+    },
+    {
+      "url": "https://academic.oup.com/oxford-dictionary-of-national-biography/reference/63486/reference-article-abstract/580641262",
+      "verified": "Brian W. Aldiss's Oxford DNB extract gives birth 10 July 1903 and lifespan 1903–1969."
+    },
+    {
+      "url": "https://sf-encyclopedia.com/entry/wyndham_john",
+      "verified": "Checklist verifies all six book years: 1951, 1953, 1955, 1957, 1960, 1968. Records Triffids serial January–February 1951, Kraken serial 1952–1953, Chocky early version March 1963, Re-Birth/Chrysalids national titles in 1955, death 11 March 1969, and posthumous Web 1979 and Plan for Chaos 2009 (written circa 1950). The Outward Urge is a linked-story collection. Notes Ketterer's argument for birth in 1902; conventional 1903 retained with disclosure."
+    }
+  ],
+  "note": "Selected postwar science-fiction novel first-book-publication window, from The Day of the Triffids to Chocky, used as a publishing proxy rather than a full career or continuous writing span. Markers use English-language book years and familiar British titles, not composition, magazine versions, translations, adaptations or reissues. Triffids ran as Revolt of the Triffids in Collier's in January–February 1951 before its 1951 books. The Kraken Wakes ran as The Things from the Deep in Everybody's in 1952–1953 before its 1953 book. The Chrysalids also appeared as Re-Birth in 1955. Chocky had an earlier magazine version in March 1963 before its 1968 book. Earlier novels under other names, short fiction, collections and the linked-story volume The Outward Urge are outside this selection. Web (1979) and Plan for Chaos (2009, written circa 1950) appeared posthumously and do not extend the bar. The lifespan uses Oxford DNB's and Liverpool's conventional 1903 birth year; the SFE notes a scholarly argument for 1902."
+}
