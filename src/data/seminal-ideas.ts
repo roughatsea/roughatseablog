@@ -200,6 +200,11 @@ export const thinkers = [{
   "name": "Sarah Orne Jewett",
   "years": "1849–1909",
   "introduction": "An American writer whose regional fiction gives ordinary encounters and quiet decisions sustained attention. This guide reads A White Heron on local knowledge, affection, possession, a child’s refusal, and the losses an ethical choice can leave unresolved."
+}, {
+  "slug": "sunzi",
+  "name": "Sunzi tradition",
+  "years": "Ancient China; authorship and dates uncertain",
+  "introduction": "An ancient Chinese strategic tradition associated with Master Sun. This guide reads The Art of War on conditions, costs, preparation, adaptation, and information while questioning its guarantees, coercive leadership, and transfer to ordinary cooperation."
 }];
 
 export const works = [{
@@ -1193,6 +1198,50 @@ export const works = [{
       "name": "The narrator and the unsettled cost",
       "anchor": "the-narrator-and-the-unsettled-cost",
       "question": "Does endorsing a choice guarantee compensation for its losses?"
+    }
+  ]
+}, {
+  "slug": "the-art-of-war",
+  "thinker": "sunzi",
+  "title": "The Art of War",
+  "year": "Ancient China; composition date uncertain",
+  "question": "How should action answer to conditions rather than determination alone?",
+  "description": "Read the Sunzi on comparison, the costs of conflict, preparation, adaptation, information, and the ethical limits of treating life as a contest.",
+  "disciplines": [
+    "Chinese strategic thought",
+    "Practical reasoning",
+    "Political ethics"
+  ],
+  "concepts": [
+    {
+      "name": "Compare conditions before committing",
+      "anchor": "compare-conditions-before-committing",
+      "question": "Which relevant comparison is missing from a favorable self-description?"
+    },
+    {
+      "name": "Count the cost of continuing",
+      "anchor": "count-the-cost-of-continuing",
+      "question": "What does another interval consume, and who bears that cost?"
+    },
+    {
+      "name": "Separate an objective from a confrontation",
+      "anchor": "separate-an-objective-from-a-confrontation",
+      "question": "Could a different method achieve the purpose at a lower cost?"
+    },
+    {
+      "name": "Preparation and opportunity are different achievements",
+      "anchor": "preparation-and-opportunity-are-different-achievements",
+      "question": "Which conditions can be prepared, and which must still arise?"
+    },
+    {
+      "name": "Adapt to relations rather than repeat a formula",
+      "anchor": "adapt-to-relations-rather-than-repeat-a-formula",
+      "question": "Which circumstances made the earlier method work?"
+    },
+    {
+      "name": "Information has sources and limits",
+      "anchor": "information-has-sources-and-limits",
+      "question": "What missing fact cannot be supplied by calculation alone?"
     }
   ]
 }];

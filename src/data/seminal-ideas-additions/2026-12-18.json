@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-18",
+  "workId": "the-art-of-war",
+  "thinkerId": "sunzi",
+  "lessonPath": "src/pages/seminal-ideas/the-art-of-war.md",
+  "publicPath": "/seminal-ideas/the-art-of-war/",
+  "sourceUrls": [
+    "https://www.gutenberg.org/cache/epub/17405/pg17405-images.html",
+    "https://www.gutenberg.org/ebooks/17405",
+    "https://www.cambridge.org/core/books/abs/sun-tzu-in-the-west/conclusion/7189F38611A5464B06F743BCA4418716",
+    "https://www.cambridge.org/core/books/abs/challenges-in-intelligence-analysis/sun-tzu/6ACBF38554F542303AF01CED47037CEF"
+  ]
+}

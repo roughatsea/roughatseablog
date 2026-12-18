@@ -241,6 +241,8 @@ Read [Nightingale on continuity](/seminal-ideas/notes-on-nursing/#petty-manageme
 
 For a practical editorial exercise, choose one recurring instruction. Before changing it, ask the people who carry it out which assumptions it makes, what they must do to make it work, and which conditions should trigger review. Record one change their answers produce. If no answer could alter the plan, reconsider whether the process is an inquiry.
 
+Compare [the Sunzi on coordination, care, and manipulation](/seminal-ideas/the-art-of-war/#coordination-care-and-manipulation). Its commander-centered account makes a sharp contrast with Follett’s joint inquiry: who may withhold information, who helps form the purpose, and who bears the cost of obedience? This is an editorial comparison, not a claim of influence.
+
 ## Sources
 
 **Primary work and publication:** Mary Parker Follett, *The Giving of Orders*, presented January 1925 and published in *Scientific Foundations of Business Administration*, edited by Henry C. Metcalf (Baltimore: Williams and Wilkins, 1926). The [Speaking While Female transcription and source note](https://speakingwhilefemale.co/business-follett/) identify the delivery date and 1926 volume, and also list a 1973 collected reprint. The catalogue’s 1926 is the publication date. No translator is involved.
